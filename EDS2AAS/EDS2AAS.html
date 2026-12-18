@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EDS2AAS</title>
+<meta name="claude:search" content="EDS2AAS reads an EtherNet/IP Electronic Data Sheet (EDS), either as a single file or as the manufacturer's ZIP package with icons, and shows the device like a product catalogue page with icon, identification, network interface, I/O connections, assemblies, parameters and CIP objects. It then builds an Asset Administration Shell package (AASX) with Digital Nameplate, Technical Data and Handover Documentation, with the EDS and uploaded manuals, data sheets, certificates or CAD files attached as documents. A converter and viewer for ODVA CIP device descriptions into AAS, with built-in instructions, disclaimer and GPL license notice.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0a2540;--bg2:#08203a;--bg3:#0d2c4d;--panel:#11365f;--line:rgba(143,211,255,.2);--ink:#fff;--mute:#a9c4dc;--sky:#8fd3ff;--pink:#ff5c8a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+h1,h2,h3{font-weight:300;line-height:1.05;margin:0}
+h2{font-size:clamp(26px,3.2vw,36px)}
+a{color:var(--sky)}
+button,.btn{font:inherit;font-size:16px;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+button:hover,.btn:hover{border-color:var(--sky)}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.pri{background:var(--pink);border-color:var(--pink);color:#2a0612;font-weight:700}
+.pri:hover{border-color:#fff}
+input,select{font:inherit;font-size:16px;min-height:44px;width:100%;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);color:var(--ink)}
+label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+.mute{color:var(--mute)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);font-size:14px;color:var(--mute)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--sky);font-size:14px;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--sky)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{border-bottom:1px solid var(--line)}
+header .w{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding-block:14px}
+.arena{background:#fff;border-radius:8px;padding:0 12px;height:44px;display:inline-flex;align-items:center;flex:none}
+.arena img{height:26px;width:auto;display:block}
+@media(max-width:480px){.arena img{height:20px}}
+.logo{font-size:24px;font-weight:700;letter-spacing:-.01em;margin-right:auto}
+.logo b{color:var(--pink);font-weight:700}
+#drop{position:fixed;inset:0;pointer-events:none;background:rgba(10,37,64,.92);border:3px dashed var(--sky);display:none;place-items:center;font-size:28px;z-index:9;text-align:center;padding:20px}
+#drop.on{display:grid}
+#finder{display:none;border-bottom:1px solid var(--line);background:var(--bg3)}
+#finder.on{display:block}
+#finder .w{padding-block:20px;display:grid;gap:14px}
+#finder ol{margin:0;padding-left:22px;display:grid;gap:4px}
+#err{display:none;background:var(--pink);color:#2a0612;font-weight:600}
+#err.on{display:block}
+#err .w{padding-block:10px}
+</style>
+<header><div class="w">
+  <a class="arena" href="https://arena2036.de/" target="_blank" rel="noopener" title="ARENA2036 e.V."><img alt="ARENA2036" src="data:image/webp;base64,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" width="188" height="26"></a>
+  <div class="logo">EDS<b>2</b>AAS</div>
+  <label class="btn" for="file" style="color:var(--ink);font-size:16px;display:inline-flex">Open EDS file…</label>
+  <input id="file" type="file" accept=".eds,.zip,.ico,.txt,image/*,application/zip" multiple hidden>
+  <button id="finderBtn" aria-expanded="false">Where to get an EDS</button>
+  <button id="aboutBtn" aria-haspopup="dialog">About</button>
+</div></header>
+<div id="finder"><div class="w">
+  <h3 style="font-size:22px">Get the EDS of an EtherNet/IP device</h3>
+  <ol>
+    <li>Open the download area of the device manufacturer and search for the product or catalog number. EDS files are usually listed as <i>EDS</i>, <i>Electronic Data Sheet</i> or <i>configuration file</i>, often under <i>Software</i>.</li>
+    <li>Download the package. It is usually a ZIP with one or more <code>.eds</code> files (one per product and firmware revision) and the device icons (<code>.ico</code>).</li>
+    <li>Drop that ZIP anywhere on this page, or use <b>Open EDS file…</b>. You can also select the EDS together with its ICO file.</li>
+  </ol>
+  <p class="mute" style="margin:0;font-size:14px">Many devices also serve their EDS from their own web page or from the Identity object (EDS file object), and engineering tools keep the EDS files they have registered in their own folders. The ZIP is better than the bare EDS when the icon is not embedded in the file.</p>
+</div></div>
+<div id="err" role="alert"><div class="w" id="errMsg"></div></div>
+<div id="drop">Drop the EDS (file or ZIP) · documents go in the box under “Save as AASX”</div>
+
+<style>
+#hero{padding-block:clamp(24px,4vw,48px)}
+#hero .w{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,48px);align-items:center}
+@media(max-width:760px){#hero .w{grid-template-columns:minmax(0,1fr)}}
+.pic{background:#fff;border-radius:14px;aspect-ratio:1;display:grid;place-items:center;overflow:hidden;position:relative}
+.pic img{width:72%;height:72%;object-fit:contain}
+.pic img.px{width:40%;height:40%;image-rendering:pixelated}
+.pic .ph{color:#0a2540;text-align:center;padding:20px;font-size:15px}
+.vend{display:flex;align-items:center;gap:12px;color:var(--mute);margin-bottom:10px;flex-wrap:wrap}
+#pname{font-size:clamp(36px,5.4vw,52px);font-weight:300}
+#ptext{font-size:20px;color:var(--sky);margin:8px 0 18px}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));grid-auto-flow:dense;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:20px}
+.facts div{padding:12px 14px;box-shadow:1px 1px 0 var(--line)}
+.facts span{display:block;font-size:13px;color:var(--mute)}
+.facts b{font-size:20px;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.vars button{min-height:36px;font-size:14px;padding:0 12px}
+.vars button[aria-pressed=true]{border-color:var(--sky);background:var(--sky);color:#0a2540}
+#sampleNote{font-size:13px;color:var(--mute);margin-top:14px}
+</style>
+<section id="hero"><div class="w">
+  <div class="pic" id="pic"></div>
+  <div>
+    <div class="vend" id="vend"></div>
+    <h1 id="pname">No EDS loaded</h1>
+    <p id="ptext"></p>
+    <div class="facts" id="facts"></div>
+    <div class="row" style="margin-bottom:14px">
+      <button class="pri" id="saveTop">Save as AASX</button>
+    </div>
+    <div class="row" id="catLink" style="margin-bottom:12px"></div>
+    <div class="row vars" id="vars"></div>
+    <p id="sampleNote"></p>
+  </div>
+</div></section>
+
+<style>
+#details{background:var(--bg2);border-block:1px solid var(--line);padding-block:clamp(28px,4vw,48px)}
+#details .w{display:grid;gap:36px}
+.sec{display:grid;gap:14px}
+.sec header{all:unset;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:baseline}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:4px 32px}
+.kv div{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.kv span{color:var(--mute);font-size:14px}
+#pfilter{max-width:320px}
+td .id{font-size:13px;color:var(--mute)}
+.num{white-space:nowrap}
+.tag{font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);white-space:nowrap;color:var(--mute)}
+.tag.on{border-color:var(--pink);color:var(--pink)}
+.acc{font-size:13px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.acc.rw{border-color:var(--pink);color:var(--pink)}
+.conn{border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:10px;background:var(--bg)}
+.conn h3{font-size:20px;font-weight:600}
+.dirs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.dir{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--mute)}
+.dir b{display:block;color:var(--ink);font-size:16px;font-weight:600}
+.bits{display:flex;height:30px;border-radius:6px;overflow:hidden;border:1px solid var(--line);margin-top:8px}
+.bits div{display:grid;place-items:center;font-size:12px;color:#0a2540;border-right:1px solid var(--bg);overflow:hidden;white-space:nowrap;padding:0 4px}
+</style>
+<section id="details"><div class="w">
+  <div class="sec">
+    <header><h2>Identification and network</h2></header>
+    <div class="kv" id="ident"></div>
+  </div>
+  <div class="sec">
+    <header><h2>I/O connections</h2><span class="mute" id="connNote"></span></header>
+    <div id="conns" style="display:grid;gap:14px"></div>
+  </div>
+  <div class="sec">
+    <header><h2>Assemblies</h2></header>
+    <div class="scroll"><table class="stack" id="assems"><thead><tr><th>Instance</th><th>Name</th><th>Size</th><th>Members</th></tr></thead><tbody></tbody></table></div>
+  </div>
+  <div class="sec">
+    <header><h2>Parameters</h2><span class="mute" id="parCount"></span>
+      <input id="pfilter" type="search" placeholder="Filter by name, number or group" aria-label="Filter parameters" style="margin-left:auto"></header>
+    <div class="scroll"><table class="stack" id="params"><thead><tr><th>No.</th><th>Name</th><th>Access</th><th>Type</th><th>Default</th><th>Values</th></tr></thead><tbody></tbody></table></div>
+  </div>
+  <div class="sec">
+    <header><h2>CIP objects</h2><span class="mute">Classes declared in the EDS</span></header>
+    <div id="objs" class="row"></div>
+  </div>
+</div></section>
+
+<style>
+#export{background:var(--bg3);padding-block:clamp(28px,4vw,48px)}
+#export .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+@media(max-width:860px){#export .w{grid-template-columns:minmax(0,1fr)}}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form .full{grid-column:1/-1}
+@media(max-width:480px){.form{grid-template-columns:minmax(0,1fr)}}
+.checks{display:grid;gap:6px}
+.checks label{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:36px}
+.checks input{width:22px;min-height:22px;height:22px;accent-color:var(--pink)}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0}
+legend{color:var(--sky);font-size:14px;padding:0 6px}
+#status{min-height:24px;font-size:15px}
+.tree{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;max-height:620px;overflow:auto}
+.tree details{margin-left:14px}
+.tree>details{margin-left:0}
+.tree summary{cursor:pointer;padding:2px 0}
+.tree .el{margin-left:14px;padding:2px 0;display:flex;gap:8px;flex-wrap:wrap}
+.tree .k{color:var(--sky)}
+.tree .t{color:var(--mute);font-size:12px}
+.tree .v{overflow-wrap:anywhere}
+#docZone{display:grid;gap:10px}
+#docZone.over{border-color:var(--pink);background:rgba(255,92,138,.08)}
+.doc{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;background:var(--bg)}
+.doc .hd{grid-column:1/-1;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.doc .hd b{font-weight:600;overflow-wrap:anywhere}
+.doc .hd button{min-height:36px;font-size:14px;padding:0 12px}
+.doc .full{grid-column:1/-1}
+@media(max-width:480px){.doc{grid-template-columns:minmax(0,1fr)}}
+#xmlBox{display:none}
+#xmlBox pre{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;max-height:420px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<section id="export"><div class="w">
+  <div style="display:grid;gap:16px;align-content:start">
+    <h2>Save as AASX</h2>
+    <p class="mute" style="margin:0">The package holds the AAS (metamodel V3.0, XML) with Digital Nameplate 3.0, Technical Data 1.2 and Handover Documentation 1.2. The EDS itself is attached as a handover document. Every value taken from the EDS carries an <code>EDS:Source</code> qualifier naming where it came from.</p>
+    <div class="form">
+      <label class="full">ID base (IRI prefix for AAS, asset and submodel ids)<input id="base" value="https://example.com/aas"></label>
+      <label>Manufacturer name<input id="manu"></label>
+      <label>Asset kind<select id="kind"><option value="Type">Type (device type)</option><option value="Instance">Instance (one device)</option></select></label>
+      <label class="inst">Serial number<input id="serial" placeholder="Identity object, attribute 6"></label>
+      <label class="inst">Hardware version<input id="hw" placeholder="from the type label"></label>
+      <label class="inst">Firmware version<input id="fw" placeholder="Identity object, attribute 4"></label>
+      <label class="full">Online product catalogue URL (written to URIOfTheProduct)<input id="uri" type="url" inputmode="url" placeholder="https://… product page in the manufacturer's catalogue"><span id="uriHint" style="font-size:13px"></span></label>
+      <label>Street<input id="street"></label>
+      <label>Postcode<input id="zip"></label>
+      <label>City<input id="city"></label>
+      <label>Country code<input id="country" placeholder="DE"></label>
+    </div>
+    <fieldset class="checks"><legend>Submodels and files</legend>
+      <label><input type="checkbox" id="smNp" checked> Digital Nameplate</label>
+      <label><input type="checkbox" id="smTd" checked> Technical Data</label>
+      <label><input type="checkbox" id="incConn" checked> I/O connections and assemblies in Technical Data</label>
+      <label><input type="checkbox" id="smHo" checked> EDS as handover document</label>
+      <label><input type="checkbox" id="incZip" checked> Also attach the original EDS package (if loaded from a ZIP)</label>
+      <label><input type="checkbox" id="incImg" checked> Attach device icon</label>
+    </fieldset>
+    <fieldset id="docZone"><legend>Additional documents</legend>
+      <p class="mute" style="margin:0;font-size:14px">Manuals, data sheets, certificates, CAD files, drawings. Each file becomes a document in the Handover Documentation, classified by VDI 2770. Drop files on this box or add them here.</p>
+      <div class="row"><label class="btn" for="docFile" style="color:var(--ink);font-size:16px;display:inline-flex">Add files…</label><span class="mute" id="docSum" style="font-size:14px"></span></div>
+      <input id="docFile" type="file" multiple hidden>
+      <div id="docList" style="display:grid;gap:10px"></div>
+    </fieldset>
+    <div class="row"><button class="pri" id="save">Save as AASX</button><button id="showXml">Show data.xml</button></div>
+    <div id="status" role="status"></div>
+  </div>
+  <div style="display:grid;gap:12px;align-content:start">
+    <h3 style="font-size:22px">What the AAS will contain</h3>
+    <div class="tree" id="tree"></div>
+    <div id="xmlBox"><div class="row" style="margin-bottom:8px"><button id="copyXml">Copy XML</button></div><pre id="xmlPre"></pre></div>
+  </div>
+</div></section>
+
+<style>
+#about{width:min(860px,calc(100vw - 24px));max-height:calc(100vh - 40px);padding:0;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink)}
+#about::backdrop{background:rgba(4,16,30,.75)}
+#about .top{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:16px 20px 0;display:grid;gap:12px;z-index:1}
+#about .top div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#about h2{font-size:30px}
+#about nav{display:flex;gap:4px;overflow-x:auto}
+#about nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--mute);padding:0 14px}
+#about nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--pink)}
+#about .body{padding:8px 20px 24px}
+#about .body h3{font-size:20px;font-weight:600;margin:22px 0 6px}
+#about .body p,#about .body li{color:#dce9f5;max-width:70ch}
+#about .body ol,#about .body ul{padding-left:22px}
+#about .body li{margin:4px 0}
+#about [role=tabpanel][hidden]{display:none}
+#about .note{border-left:3px solid var(--pink);padding:8px 14px;background:var(--bg2);border-radius:0 8px 8px 0}
+#about pre{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:13px;white-space:pre-wrap}
+</style>
+<dialog id="about" aria-labelledby="aboutTitle">
+  <div class="top">
+    <div><h2 id="aboutTitle">About EDS2AAS</h2><button id="aboutClose" aria-label="Close">Close</button></div>
+    <nav role="tablist">
+      <button role="tab" id="t-manual" aria-controls="p-manual" aria-selected="true">Instructions</button>
+      <button role="tab" id="t-legal" aria-controls="p-legal" aria-selected="false">Disclaimer</button>
+      <button role="tab" id="t-license" aria-controls="p-license" aria-selected="false">License</button>
+    </nav>
+  </div>
+  <div class="body">
+    <section role="tabpanel" id="p-manual" aria-labelledby="t-manual">
+      <p>EDS2AAS turns the Electronic Data Sheet (EDS) of an EtherNet/IP device into an Asset Administration Shell (AAS) and saves it as an AASX package. It also shows the device like a product catalogue page. Everything runs in your browser: no file is uploaded to a server.</p>
+      <h3>1. Load an EDS</h3>
+      <ul>
+        <li><b>From a file:</b> click <b>Open EDS file…</b> or drop a file anywhere on the page. Both the bare <code>.eds</code> file and the manufacturer's ZIP package work. Select the ICO file together with a bare EDS to get the device icon, unless the EDS embeds it.</li>
+        <li>If a ZIP holds several EDS files, for example for several products or firmware revisions, choose one with the buttons below the facts.</li>
+        <li><b>Where to get an EDS</b> explains where manufacturers publish their EDS files.</li>
+      </ul>
+      <h3>2. Check the device</h3>
+      <ul>
+        <li>The top shows icon, vendor, product name and key facts.</li>
+        <li><b>Identification and network</b>, <b>I/O connections</b> (with sizes, RPI and connection types), <b>Assemblies</b>, <b>Parameters</b> (filterable, with groups and value texts) and <b>CIP objects</b> list what the EDS defines.</li>
+      </ul>
+      <h3>3. Set up the AAS</h3>
+      <ul>
+        <li><b>ID base</b> is the IRI prefix for the AAS, asset and submodel ids. Replace the example.com default with your own namespace.</li>
+        <li><b>Asset kind:</b> <i>Type</i> describes the device type. <i>Instance</i> describes one device and asks for serial number and hardware and firmware versions. A device reports its serial number and revision in the Identity object.</li>
+        <li><b>Online product catalogue URL:</b> the device's page in the manufacturer's online catalogue. It is written to <code>URIOfTheProduct</code> in the Digital Nameplate and shown as a link at the top of the page. Left empty, the asset id is used instead.</li>
+        <li><b>Manufacturer name</b> and address go into the Digital Nameplate. The EDS often holds only a short vendor name, so enter the legal name.</li>
+        <li>Choose the submodels: Digital Nameplate 3.0, Technical Data 1.2 (optionally with connections and assemblies), and the EDS as a document in Handover Documentation 1.2.</li>
+        <li><b>Additional documents:</b> add manuals, data sheets, certificates, CAD files or drawings. Each becomes its own document in the Handover Documentation. Check the guessed VDI 2770 class, title, language and version.</li>
+      </ul>
+      <h3>4. Save</h3>
+      <ul>
+        <li>The tree on the right shows what the AAS will contain. <b>Show data.xml</b> shows the raw AAS XML.</li>
+        <li>Click <b>Save as AASX</b>. If the viewer only allows known file types, the file arrives as <code>.aasx.zip</code>: remove <code>.zip</code> to open it in an AAS tool such as AASX Package Explorer.</li>
+      </ul>
+      <h3>How EDS data is mapped</h3>
+      <ul>
+        <li><b>Nameplate:</b> vendor name, product name, device type, catalog number (order code and article number), major and minor revision as firmware version, home URL.</li>
+        <li><b>Technical Data:</b> device icon, CIP Vendor ID, device type and product code, revision, networks, Ethernet ports, DLR, QoS and LLDP support, connection capacity, RPI range, and optionally every I/O connection (application type, sizes, connection types, RPI, path) and assembly.</li>
+        <li><b>Handover Documentation:</b> the EDS file (and optionally its ZIP), classified as VDI 2770 02-01 and 03-01 and as "EDS", plus your additional documents.</li>
+        <li>Device icons (ICO, file or embedded <code>IconContents</code>) are converted to PNG for the AASX.</li>
+        <li>Every value taken from the EDS carries a qualifier <code>EDS:Source</code> that names the section and keyword it came from.</li>
+        <li>Electrical and mechanical data (supply voltage, current, housing, ambient temperature) are not part of an EDS. Add them from the data sheet.</li>
+      </ul>
+    </section>
+    <section role="tabpanel" id="p-legal" aria-labelledby="t-legal" hidden>
+      <h3>No warranty</h3>
+      <p>EDS2AAS is provided "as is", without warranty of any kind, express or implied, including fitness for a particular purpose. Use is at your own risk. To the extent permitted by law, the authors accept no liability for damage resulting from its use or from the files it creates.</p>
+      <h3>Check the results</h3>
+      <p>The AAS is generated automatically from the EDS and from what you enter. It may be incomplete or contain errors. Check every generated package before using it in engineering, operation, procurement or any safety-related context. The generated files do not replace the manufacturer's official documentation, data sheets or declarations. Use the original EDS, not the AAS, to configure an EtherNet/IP scanner.</p>
+      <p class="note">Semantic ids for EtherNet/IP and CIP specific properties use the placeholder namespace https://example.com/semantics/ethernetip/, and ids use example.com unless you change the ID base. Before you use the files productively, check the ECLASS IRDIs and IDTA template ids against the official IDTA submodel templates.</p>
+      <h3>Third-party content</h3>
+      <p>EDS files, device icons and documents belong to their manufacturers and remain subject to their terms. Load and distribute only material you are allowed to use. The sample shown at start ("DemoLink EIP 8DI/8DQ" by "Sample Automation") is a fictional device written for this app; it describes no real product.</p>
+      <h3>Trademarks and affiliation</h3>
+      <p>EtherNet/IP, CIP and DeviceNet are trademarks of ODVA, Inc. Asset Administration Shell submodel templates are published by the Industrial Digital Twin Association (IDTA). All other names and trademarks belong to their owners. EDS2AAS is an independent tool, not affiliated with or endorsed by any of these organisations or by device manufacturers. The ARENA2036 name and logo belong to ARENA2036 e.V.</p>
+      <h3>Privacy</h3>
+      <p>Files you load are processed only in your browser. EDS2AAS sends no data to a server. Fonts and the ZIP library are loaded from public CDNs (fonts.googleapis.com, cdnjs.cloudflare.com).</p>
+    </section>
+    <section role="tabpanel" id="p-license" aria-labelledby="t-license" hidden>
+      <h3>GNU General Public License, version 3 or later</h3>
+      <pre>EDS2AAS – EDS to Asset Administration Shell converter
+Copyright (C) 2026 Markus Rentschler, ARENA2036 e.V.
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see &lt;https://www.gnu.org/licenses/&gt;.</pre>
+      <p>Full license text: <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">gnu.org/licenses/gpl-3.0.html</a>. In short: you may use, study, share and change EDS2AAS. If you pass on the tool or a changed version, you must do so under the same license and make the source code available. This page is its own source code.</p>
+      <p>The license covers the EDS2AAS program. AASX files you create with it are your output: the GPL does not apply to them. Third-party content inside them, such as EDS files, icons and documents, keeps its own terms.</p>
+      <h3>Third-party components</h3>
+      <ul>
+        <li><b>JSZip</b> 3.10.1, © Stuart Knightley and contributors, dual-licensed under MIT or GPLv3. Used here under GPLv3.</li>
+        <li><b>Hanken Grotesk</b> typeface, SIL Open Font License 1.1, served by Google Fonts.</li>
+        <li><b>ARENA2036 logo</b>, © ARENA2036 e.V. The logo is not covered by the GPL. If you redistribute a changed version of EDS2AAS, you may need ARENA2036 e.V.'s permission to keep the logo.</li>
+      </ul>
+    </section>
+  </div>
+</dialog>
+<footer style="border-top:1px solid var(--line)"><div class="w mute" style="padding-block:18px;font-size:14px">EDS2AAS · reads EtherNet/IP Electronic Data Sheets (EDS file or ZIP) · writes AAS V3.0 XML in an AASX package. Semantic ids for EtherNet/IP and CIP specific properties use the placeholder namespace https://example.com/semantics/ethernetip/ until a standard mapping exists. · Free software under GPL-3.0-or-later, without warranty. <a href="#about" id="aboutLink">About, disclaimer and license</a></div></footer>
+
+<script type="text/plain" id="sampleEds">$ Fictional sample device written for EDS2AAS. It describes no real product.
+
+[File]
+        DescText = "EDS for DemoLink EIP 8DI/8DQ, a fictional EtherNet/IP I/O block";
+        CreateDate = 03-14-2025;
+        CreateTime = 09:30:00;
+        ModDate = 11-20-2026;
+        ModTime = 16:45:00;
+        Revision = 1.4;
+        HomeURL = "https://example.com/demolink";
+
+[Device]
+        VendCode = 65535;
+        VendName = "Sample Automation";
+        ProdType = 7;
+        ProdTypeStr = "General Purpose Discrete I/O";
+        ProdCode = 4201;
+        MajRev = 3;
+        MinRev = 2;
+        ProdName = "DemoLink EIP 8DI/8DQ";
+        Catalog = "DL-EIP-8DIO";
+        Icon = "DemoLink.ico";
+
+[Device Classification]
+        Class1 = EtherNetIP;
+
+[Params]
+        Param1 =
+                0,                      $ reserved
+                ,,                      $ link path size, link path
+                0x0000,                 $ descriptor
+                0xC8,                   $ data type UDINT
+                4,                      $ data size
+                "RPI",                  $ name
+                "microsecond",          $ units
+                "Requested packet interval",
+                1000,3200000,10000,     $ min, max, default
+                ,,,,
+                ,,,,
+                ;
+        Param2 =
+                0,,,0x0010,0xD1,1,
+                "Inputs DI0 to DI7",
+                "",
+                "State of the eight digital inputs, one bit per channel",
+                ,,0,
+                ,,,,
+                ,,,,
+                ;
+        Param3 =
+                0,,,0x0000,0xD1,1,
+                "Outputs DQ0 to DQ7",
+                "",
+                "State of the eight digital outputs, one bit per channel",
+                ,,0,
+                ,,,,
+                ,,,,
+                ;
+        Param4 =
+                0,,,0x0002,0xC6,1,
+                "Input filter",
+                "",
+                "Debounce time of the digital inputs",
+                0,3,1,
+                ,,,,
+                ,,,,
+                ;
+        Enum4 = 0,"none",1,"1 ms",2,"3 ms",3,"10 ms";
+        Param5 =
+                0,,,0x0002,0xC6,1,
+                "Output fault mode",
+                "",
+                "Behaviour of the outputs when the connection is lost",
+                0,2,0,
+                ,,,,
+                ,,,,
+                ;
+        Enum5 = 0,"switch off",1,"hold last state",2,"switch on";
+        Param6 =
+                0,,,0x0002,0xC6,1,
+                "Output idle mode",
+                "",
+                "Behaviour of the outputs while the controller is in program mode",
+                0,2,0,
+                ,,,,
+                ,,,,
+                ;
+        Enum6 = 0,"switch off",1,"hold last state",2,"switch on";
+        Param7 =
+                0,,,0x0010,0xC7,2,
+                "Diagnostic status",
+                "",
+                "Bit 0 sensor supply short circuit, bit 1 output overload, bit 2 actuator supply missing",
+                0,65535,0,
+                ,,,,
+                ,,,,
+                ;
+        Param8 =
+                0,,,0x0014,0xC7,2,
+                "Module temperature",
+                "°C",
+                "Internal temperature of the I/O block",
+                -400,1250,0,
+                1,10,1,0,
+                ,,,,
+                1;
+
+[Groups]
+        Group1 = "Configuration", 3, 4, 5, 6;
+        Group2 = "Status", 2, 7, 8;
+        Group3 = "I/O data", 2, 2, 3;
+
+[Assembly]
+        Object_Name = "Assembly Object";
+        Object_Class_Code = 0x04;
+        Assem100 =
+                "Input assembly",
+                "",
+                4,
+                0x0000,
+                ,,
+                8,Param2,
+                8,,
+                16,Param7;
+        Assem150 =
+                "Output assembly",
+                "",
+                2,
+                0x0001,
+                ,,
+                8,Param3,
+                8,;
+        Assem151 =
+                "Configuration assembly",
+                "",
+                3,
+                0x0001,
+                ,,
+                8,Param4,
+                8,Param5,
+                8,Param6;
+
+[Connection Manager]
+        Object_Name = "Connection Manager Object";
+        Object_Class_Code = 0x06;
+        Connection1 =
+                0x84010002,             $ server, exclusive owner, cyclic, class 1
+                0x44640405,             $ fixed sizes, O->T run/idle header, P2P/multicast, scheduled
+                Param1,,Assem150,       $ O->T RPI, size, format
+                Param1,,Assem100,       $ T->O RPI, size, format
+                ,,                      $ config #1 size, format
+                ,Assem151,              $ config #2 size, format
+                "Exclusive Owner",
+                "Controls the outputs and reads the inputs",
+                "20 04 24 97 2C 96 2C 64";
+        Connection2 =
+                0x82010002,             $ server, input only, cyclic, class 1
+                0x44640305,
+                Param1,0,,
+                Param1,,Assem100,
+                ,,
+                ,Assem151,
+                "Input Only",
+                "Reads the inputs without controlling the outputs",
+                "20 04 24 97 2C C6 2C 64";
+        Connection3 =
+                0x81010002,             $ server, listen only, cyclic, class 1
+                0x44240305,
+                Param1,0,,
+                Param1,,Assem100,
+                ,,
+                ,,
+                "Listen Only",
+                "Listens to an existing multicast connection",
+                "20 04 24 97 2C C7 2C 64";
+
+[Port]
+        Port1 = TCP, "EtherNet/IP", "20 F5 24 01", 2;
+
+[Capacity]
+        MaxMsgConnections = 8;
+        MaxIOProduceConsume = 4;
+        MaxIOMcastProducers = 1;
+        MaxIOMcastConsumers = 2;
+        MaxConsumersPerMcast = 4;
+        TSpec1 = TxRx, 4, 1000;
+        TSpec2 = TxRx, 2, 1000;
+
+[TCP/IP Interface Class]
+        Revision = 4;
+        Object_Name = "TCP/IP Interface Object";
+        Object_Class_Code = 0xF5;
+        MaxInst = 1;
+        Number_Of_Static_Instances = 1;
+        Max_Number_Of_Dynamic_Instances = 0;
+
+[Ethernet Link Class]
+        Revision = 4;
+        Object_Name = "Ethernet Link Object";
+        Object_Class_Code = 0xF6;
+        MaxInst = 2;
+        Number_Of_Static_Instances = 2;
+        Max_Number_Of_Dynamic_Instances = 0;
+        InterfaceLabel1 = "X1 Port 1";
+        InterfaceLabel2 = "X2 Port 2";
+
+[Identity Class]
+        Revision = 1;
+        Object_Name = "Identity Object";
+        Object_Class_Code = 0x01;
+        MaxInst = 1;
+        Number_Of_Static_Instances = 1;
+        Max_Number_Of_Dynamic_Instances = 0;
+
+[QoS Class]
+        Revision = 1;
+        Object_Name = "QoS Object";
+        Object_Class_Code = 0x48;
+        MaxInst = 1;
+        Number_Of_Static_Instances = 1;
+        Max_Number_Of_Dynamic_Instances = 0;
+
+[DLR Class]
+        Revision = 3;
+        Object_Name = "Device Level Ring Object";
+        Object_Class_Code = 0x47;
+        MaxInst = 1;
+        Number_Of_Static_Instances = 1;
+        Max_Number_Of_Dynamic_Instances = 0;
+
+[LLDP Management Class]
+        Revision = 1;
+        Object_Name = "LLDP Management Object";
+        Object_Class_Code = 0x109;
+        MaxInst = 1;
+        Number_Of_Static_Instances = 1;
+        Max_Number_Of_Dynamic_Instances = 0;
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SAMPLE_NAME='SampleAutomation_DemoLink_8DIO_v3_2.eds';
+const SAMPLE_SVG=`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600"><defs><linearGradient id="b" x1="0" x2="1"><stop offset="0" stop-color="#3b4a5a"/><stop offset="1" stop-color="#22303d"/></linearGradient></defs><rect x="150" y="60" width="300" height="480" rx="22" fill="url(#b)"/><rect x="172" y="84" width="256" height="54" rx="6" fill="#0a2540"/><text x="300" y="119" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#8fd3ff" text-anchor="middle">DemoLink</text><g fill="#0d1620"><rect x="180" y="158" width="110" height="64" rx="5"/><rect x="310" y="158" width="110" height="64" rx="5"/></g><g fill="#c9d2da"><rect x="196" y="170" width="78" height="40" rx="2"/><rect x="326" y="170" width="78" height="40" rx="2"/></g><g fill="#0d1620"><rect x="216" y="196" width="38" height="14"/><rect x="346" y="196" width="38" height="14"/></g><g font-family="Arial,sans-serif" font-size="14" fill="#c9d2da" text-anchor="middle"><text x="235" y="242">X1</text><text x="365" y="242">X2</text></g><g fill="#46d16b"><circle cx="196" cy="268" r="7"/><circle cx="226" cy="268" r="7"/></g><circle cx="256" cy="268" r="7" fill="#ffb020"/><g font-family="Arial,sans-serif" font-size="12" fill="#c9d2da"><text x="276" y="272">MS  NS  LNK</text></g>${Array.from({length:8},(_,j)=>{const x=j%2?352:248,y=310+Math.floor(j/2)*56;return `<circle cx="${x}" cy="${y}" r="22" fill="#11161c"/><circle cx="${x}" cy="${y}" r="14" fill="#5a6672"/><circle cx="${x}" cy="${y}" r="5" fill="#11161c"/><circle cx="${x+(j%2?-34:34)}" cy="${y-16}" r="5" fill="${j<4?'#46d16b':'#ff5c8a'}"/>`}).join('')}</svg>`;
+const CIPTYPE={0:'Generic Device',2:'AC Drive',3:'Motor Overload',4:'Limit Switch',5:'Inductive Proximity Switch',6:'Photoelectric Sensor',7:'General Purpose Discrete I/O',9:'Resolver',12:'Communications Adapter',14:'Programmable Logic Controller',16:'Position Controller',19:'DC Drive',21:'Contactor',22:'Motor Starter',23:'Soft Start',24:'Human-Machine Interface',27:'Pneumatic Valve',34:'Encoder',35:'Safety Discrete I/O Device',37:'CIP Motion Drive',43:'Generic Device (keyable)',44:'Managed Ethernet Switch'};
+const CIPDT={0xC1:['BOOL',1],0xC2:['SINT',1],0xC3:['INT',2],0xC4:['DINT',4],0xC5:['LINT',8],0xC6:['USINT',1],0xC7:['UINT',2],0xC8:['UDINT',4],0xC9:['ULINT',8],0xCA:['REAL',4],0xCB:['LREAL',8],0xCC:['STIME',4],0xCD:['DATE',2],0xCE:['TIME_OF_DAY',4],0xCF:['DATE_AND_TIME',6],0xD0:['STRING',0],0xD1:['BYTE',1],0xD2:['WORD',2],0xD3:['DWORD',4],0xD4:['LWORD',8],0xD5:['STRING2',0],0xD6:['FTIME',4],0xD7:['LTIME',8],0xD8:['ITIME',2],0xD9:['STRINGN',0],0xDA:['SHORT_STRING',0],0xDB:['TIME',4],0xDC:['EPATH',0],0xDD:['ENGUNIT',2],0xDE:['STRINGI',0]};
+const RTF={0:'modeless',1:'zero-length data',2:'format 2',3:'heartbeat',4:'32-bit run/idle header',5:'safety',6:'format 6',7:'format 7'};
+const MIME={eds:'text/plain',xml:'application/xml',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',bmp:'image/bmp',ico:'image/x-icon',svg:'image/svg+xml',zip:'application/zip',pdf:'application/pdf',txt:'text/plain',html:'text/html',htm:'text/html',csv:'text/csv',json:'application/json',
+  doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  step:'model/step',stp:'model/step',stpz:'model/step+zip',igs:'model/iges',iges:'model/iges',stl:'model/stl','3mf':'model/3mf',dxf:'image/vnd.dxf',dwg:'image/vnd.dwg',tif:'image/tiff',tiff:'image/tiff',webp:'image/webp',mp4:'video/mp4'};
+const VDI={'01-01':['Identification','Identifikation'],'02-01':['Technical specification','Technische Spezifikation'],'02-02':['Drawings, plans','Zeichnungen, Pläne'],'02-03':['Assemblies','Bauteile'],'02-04':['Certificates, declarations','Zeugnisse, Zertifikate, Bescheinigungen'],'03-01':['Commissioning, de-commissioning','Inbetriebnahme, Außerbetriebnahme'],'03-02':['Operation','Bedienung'],'03-03':['General safety','Allgemeine Sicherheit'],'03-04':['Inspection, maintenance, testing','Inspektion, Wartung, Prüfung'],'03-05':['Repair','Instandsetzung'],'03-06':['Spare parts','Ersatzteile'],'04-01':['Contract documents','Vertragsunterlagen']};
+const DOCLANGS=['en','de','fr','es','it','zh','ja','ko','pt','nl','pl','cs','sv','tr','ru'];
+function guessClass(n){
+  const s=n.toLowerCase(),e=ext(n);
+  if(['step','stp','stpz','igs','iges','stl','3mf','dxf','dwg','edz','sat','x_t','jt','prt','sldprt','ipt'].includes(e)||/cad|zeichnung|drawing|ma(ß|ss)bild|dimension/.test(s)) return '02-02';
+  if(/zertifikat|certificate|declaration|erkl(ä|ae)rung|konformit|conformity|\bce\b|\bul\b|atex|reach|rohs|test.?report|pr(ü|ue)fbericht/.test(s)) return '02-04';
+  if(/datenblatt|data.?sheet|datasheet|spec/.test(s)) return '02-01';
+  if(/montage|mounting|install|inbetrieb|commission|quick.?start|kurzanleitung/.test(s)) return '03-01';
+  if(/safety|sicherheit/.test(s)) return '03-03';
+  if(/wartung|maintenance|inspect/.test(s)) return '03-04';
+  if(/spare|ersatzteil/.test(s)) return '03-06';
+  if(/manual|handbuch|anleitung|instruction|bedien|user.?guide|operating/.test(s)) return '03-02';
+  return '02-01';
+}
+function guessLang(n){const m=n.toLowerCase().match(/(?:^|[_\-. ])(en|de|fr|es|it|zh|ja|ko|pt|nl|pl|cs|sv|tr|ru)(?=[_\-. ]|$)/);return m?m[1]:(/\b(daten|anleitung|handbuch|zeichnung|zertifikat|erklärung)/i.test(n)?'de':'en')}
+let DOCS=[];
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const ext=n=>(n.match(/\.([^.\\/]+)$/)||[,''])[1].toLowerCase();
+const base=n=>String(n||'').split(/[\\/]/).pop();
+const stem=n=>base(n).toLowerCase().replace(/\.(bmp|png|jpe?g|gif|svg|ico|tiff?|webp)$/i,'');
+
+let S={eds:[],v:0,files:{},zip:null,zipName:'',sample:false};
+const urls={};
+
+/* ---------- reading the EDS text ---------- */
+function decodeText(bytes){
+  if(bytes[0]===0xEF&&bytes[1]===0xBB&&bytes[2]===0xBF) return new TextDecoder('utf-8').decode(bytes.subarray(3));
+  if(bytes[0]===0xFF&&bytes[1]===0xFE) return new TextDecoder('utf-16le').decode(bytes);
+  try{return new TextDecoder('utf-8',{fatal:true}).decode(bytes)}catch{return new TextDecoder('windows-1252').decode(bytes)}
+}
+// Tokenizer for the EDS syntax: [Section], Keyword = field, field, ...; with $ comments and "quoted" strings (adjacent strings are joined).
+function tokenize(text){
+  const secs=[];let cur=null,buf='',inQ=false;
+  const field=raw=>{
+    const t=raw.trim();
+    if(t.includes('"')){let s='';for(const m of t.matchAll(/"((?:[^"\\]|\\.)*)"/g))s+=m[1].replace(/\\(.)/g,(_,c)=>c==='n'?'\n':c==='t'?'\t':c);return {v:s,q:true}}
+    return {v:t,q:false};
+  };
+  const flush=()=>{
+    const s=buf.trim();buf='';if(!s)return;
+    let i=0,q=false;for(;i<s.length;i++){const c=s[i];if(c==='"')q=!q;else if(c==='='&&!q)break}
+    if(i>=s.length) return;
+    const key=s.slice(0,i).trim(),rest=s.slice(i+1);
+    const fields=[];let f='';q=false;
+    for(const c of rest){if(c==='"')q=!q;if(c===','&&!q){fields.push(field(f));f=''}else f+=c}
+    fields.push(field(f));
+    if(cur) cur.entries.push({key,fields});
+  };
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(inQ){buf+=c;if(c==='\\'&&i+1<text.length){buf+=text[++i];continue}if(c==='"')inQ=false;continue}
+    if(c==='"'){inQ=true;buf+=c;continue}
+    if(c==='$'){while(i<text.length&&text[i]!=='\n')i++;buf+='\n';continue}
+    if(c==='['&&!buf.trim()){const j=text.indexOf(']',i);if(j<0)break;cur={name:text.slice(i+1,j).trim(),entries:[]};secs.push(cur);i=j;continue}
+    if(c===';'){flush();continue}
+    buf+=c;
+  }
+  flush();
+  return secs;
+}
+const num=v=>{if(v==null)return null;const s=String(v).trim();if(s==='')return null;const n=/^-?0x[0-9a-f]+$/i.test(s)?parseInt(s,16):Number(s);return isNaN(n)?null:n};
+const edsDate=s=>{const m=String(s||'').match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);return m?`${m[3]}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}`:''};
+
+function parseEDS(text){
+  const secs=tokenize(text);
+  const sec=n=>secs.find(s=>s.name.toLowerCase()===n.toLowerCase());
+  if(!sec('Device')) throw new Error('This file is not an EDS: it has no [Device] section.');
+  const ent=(s,k)=>(s?.entries||[]).find(e=>e.key.toLowerCase()===k.toLowerCase());
+  const v1=(s,k)=>ent(sec(s),k)?.fields[0]?.v??null;
+  const vs=(s,k)=>{const e=ent(sec(s),k);return e?e.fields.map(f=>f.v).join(''):null};
+  const byPrefix=(s,p)=>(s?.entries||[]).map(e=>{const m=e.key.match(new RegExp('^'+p+'(\\d+)$','i'));return m?{n:+m[1],key:e.key,f:e.fields.map(x=>x.v)}:null}).filter(Boolean).sort((a,b)=>a.n-b.n);
+  // parameters and enums
+  const P=sec('Params');
+  const enums={};for(const e of byPrefix(P,'Enum')){const l=[];for(let i=0;i+1<e.f.length;i+=2)l.push({v:e.f[i],t:e.f[i+1]});enums[e.n]=l}
+  const params={};
+  for(const e of byPrefix(P,'Param')){
+    const f=e.f,dt=num(f[4]),desc=num(f[3])||0;
+    params[e.n]={n:e.n,desc,type:dt,typeName:CIPDT[dt]?.[0]||(f[4]||''),size:num(f[5]),name:f[6]||'',units:f[7]||'',help:f[8]||'',min:f[9]||'',max:f[10]||'',def:f[11]||'',
+      scale:[f[12],f[13],f[14],f[15]].map(num),dec:num(f[20]),enum:enums[e.n]||null,ro:!!(desc&0x10),monitor:!!(desc&0x20),groups:[]};
+  }
+  const groups=byPrefix(sec('Groups'),'Group').map(g=>({n:g.n,name:g.f[0],params:g.f.slice(2).map(num).filter(x=>x!=null)}));
+  for(const g of groups) for(const p of g.params) params[p]?.groups.push(g.name);
+  // assemblies
+  const assems={};
+  for(const a of byPrefix(sec('Assembly'),'Assem')){
+    const f=a.f,members=[];for(let i=6;i+1<f.length||i<f.length;i+=2){if(f[i]===''&&(f[i+1]??'')==='')continue;members.push({bits:num(f[i]),ref:f[i+1]||''})}
+    const bits=members.reduce((s,m)=>s+(m.bits||0),0);
+    assems[a.n]={n:a.n,name:f[0]||'',path:f[1]||'',size:num(f[2])??(bits?Math.ceil(bits/8):null),desc:f[3]||'',members};
+  }
+  const refSize=r=>{const m=String(r||'').match(/^(Assem|Param)(\d+)$/i);if(!m)return null;return /^a/i.test(m[1])?assems[+m[2]]?.size??null:params[+m[2]]?.size??null};
+  const rpiOf=r=>{const m=String(r||'').match(/^Param(\d+)$/i);if(m){const p=params[+m[1]];return p?{min:num(p.min),max:num(p.max),def:num(p.def),ref:r}:{ref:r}}const n=num(r);return n!=null?{def:n,min:n,max:n}:null};
+  // connections
+  const conns=byPrefix(sec('Connection Manager'),'Connection').map(c=>{
+    const f=c.f,tt=num(f[0])>>>0,cp=num(f[1])>>>0;
+    const L=f.length;
+    const name=L>=15?f[12]:f[L-3],help=L>=15?f[13]:f[L-2],path=f[L-1]||'';
+    const app=[[24,'Listen only'],[25,'Input only'],[26,'Exclusive owner'],[27,'Redundant owner']].filter(([b])=>tt&(1<<b)).map(x=>x[1]);
+    const cls=[...Array(16).keys()].filter(b=>tt&(1<<b));
+    const trig=[[16,'cyclic'],[17,'change of state'],[18,'application']].filter(([b])=>tt&(1<<b)).map(x=>x[1]);
+    const ctype=sh=>[[0,'null'],[1,'multicast'],[2,'point-to-point']].filter(([b])=>cp&(1<<(sh+b))).map(x=>x[1]);
+    const prio=sh=>[[0,'low'],[1,'high'],[2,'scheduled']].filter(([b])=>cp&(1<<(sh+b))).map(x=>x[1]);
+    const dir=(rpi,size,fmt,szBit,varBit,rtf,ct,pr)=>{const s=num(size)??refSize(fmt);return {rpi:rpiOf(rpi),size:s,fmt:fmt||'',fixed:!!(cp&(1<<szBit)),variable:!!(cp&(1<<varBit)),rtf:RTF[(cp>>rtf)&7],types:ctype(ct),prio:prio(pr)}};
+    const cfg=[[f[8],f[9]],[f[10],f[11]]].map(([s,fm])=>({size:num(s)??refSize(fm),fmt:fm||''})).filter(x=>x.fmt||x.size);
+    return {n:c.n,tt:f[0],cp:f[1],name,help,path,app,cls,trig,server:!!(tt&0x80000000),
+      ot:dir(f[2],f[3],f[4],0,1,8,16,24),to:dir(f[5],f[6],f[7],2,3,12,20,28),cfg};
+  });
+  // other sections
+  const ports=byPrefix(sec('Port'),'Port').map(p=>({n:p.n,type:p.f[0],name:p.f[1],path:p.f[2],num:p.f[3]}));
+  const objects=secs.filter(s=>ent(s,'Object_Class_Code')).map(s=>({sec:s.name,name:ent(s,'Object_Name')?.fields[0].v||s.name,code:ent(s,'Object_Class_Code').fields[0].v,rev:ent(s,'Revision')?.fields[0].v||'',maxInst:ent(s,'MaxInst')?.fields[0].v||''}));
+  const eth=sec('Ethernet Link Class');
+  const labels=byPrefix(eth,'InterfaceLabel').map(x=>x.f[0]);
+  const ethInst=num(v1('Ethernet Link Class','Number_Of_Static_Instances'))??num(v1('Ethernet Link Class','MaxInst'));
+  const cap={};for(const e of sec('Capacity')?.entries||[]) if(!/^TSpec/i.test(e.key)) cap[e.key]=e.fields[0].v;
+  const tspec=byPrefix(sec('Capacity'),'TSpec').map(t=>({dir:t.f[0],size:t.f[1],rate:t.f[2]}));
+  const has=n=>!!sec(n);
+  const icon=vs('Device','IconContents');
+  const dev={
+    secs:secs.map(s=>s.name),
+    file:{desc:v1('File','DescText')||'',created:edsDate(v1('File','CreateDate')),modified:edsDate(v1('File','ModDate')),rev:v1('File','Revision')||'',home:v1('File','HomeURL')||''},
+    vendCode:v1('Device','VendCode'),vendName:v1('Device','VendName')||'',prodType:v1('Device','ProdType'),prodTypeStr:v1('Device','ProdTypeStr')||'',prodCode:v1('Device','ProdCode'),
+    maj:v1('Device','MajRev'),min:v1('Device','MinRev'),prodName:v1('Device','ProdName')||'',catalog:v1('Device','Catalog')||'',icon:v1('Device','Icon')||'',iconContents:icon?icon.replace(/\s+/g,''):'',
+    classes:byPrefix(sec('Device Classification'),'Class').map(x=>x.f[0]),
+    params,groups,assems,conns,ports,objects,labels,ethInst,cap,tspec,
+    dlr:has('DLR Class'),qos:has('QoS Class'),lldp:has('LLDP Management Class'),tcp:has('TCP/IP Interface Class'),
+    safety:secs.some(s=>/safety/i.test(s.name)),modular:has('Modular'),motion:secs.some(s=>/motion/i.test(s.name))
+  };
+  if(!dev.prodName&&!dev.vendCode) throw new Error('The [Device] section of this EDS has neither ProdName nor VendCode.');
+  dev.typeName=dev.prodTypeStr||CIPTYPE[num(dev.prodType)]||'';
+  dev.rev=dev.maj!=null?`${dev.maj}.${dev.min??0}`:'';
+  dev.nPorts=dev.labels.length||dev.ethInst||(dev.ports.some(p=>/tcp/i.test(p.type))?1:0);
+  const rp=dev.conns.flatMap(c=>[c.ot.rpi,c.to.rpi]).filter(Boolean);
+  const mins=rp.map(r=>r.min).filter(x=>x!=null),maxs=rp.map(r=>r.max).filter(x=>x!=null);
+  dev.rpiMin=mins.length?Math.min(...mins):null;dev.rpiMax=maxs.length?Math.max(...maxs):null;
+  return dev;
+}
+const fmtUs=n=>n==null?'':n>=1000?(n/1000).toLocaleString('en',{maximumFractionDigits:3})+' ms':n+' µs';
+const hex=(n,w)=>{const v=num(n);return v==null?'':'0x'+v.toString(16).toUpperCase().padStart(w||4,'0')};
+
+/* ---------- images: ICO and SVG become PNG ---------- */
+function toPng(data,mime,w0){
+  return new Promise(res=>{
+    const u=URL.createObjectURL(new Blob([data],{type:mime}));const im=new Image();
+    im.onload=()=>{try{const w=w0||im.naturalWidth||600,h=w0?Math.round(w0*(im.naturalHeight||1)/(im.naturalWidth||1)):im.naturalHeight||600;const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);c.toBlob(async b=>res(b?new Uint8Array(await b.arrayBuffer()):null),'image/png')}catch{URL.revokeObjectURL(u);res(null)}};
+    im.onerror=()=>{URL.revokeObjectURL(u);res(null)};im.src=u;
+  });
+}
+async function convertImages(fm){
+  for(const k of Object.keys(fm)){
+    const f=fm[k],e=ext(f.name);if(e!=='bmp'&&e!=='ico')continue;
+    const png=await toPng(f.data,MIME[e]);
+    if(png){delete fm[k];const n=f.name.replace(/\.(bmp|ico)$/i,'.png');fm[n.toLowerCase()]={name:n,data:png,from:f.name}}
+  }
+  return fm;
+}
+// Icon for one EDS: the file named by Icon, else IconContents (base64 ICO), else the only picture in the package
+async function iconFor(e){
+  const d=e.dev,f=fileFor(d.icon);
+  if(f) return f;
+  if(d.iconContents){
+    try{const b=atob(d.iconContents),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);
+      const png=await toPng(a,'image/x-icon');if(png)return {name:(d.icon?d.icon.replace(/\.[^.]+$/,''):(d.catalog||'device').replace(/[^A-Za-z0-9._-]/g,'_'))+'.png',data:png,from:'IconContents'}}catch{}
+  }
+  const pics=Object.values(S.files).filter(x=>/\.(png|jpe?g|gif|webp|svg)$/i.test(x.name));
+  return S.eds.length===1&&pics.length===1?pics[0]:null;
+}
+
+/* ---------- loading ---------- */
+const isEds=t=>/^\s*\[Device\]/im.test(t)&&/^\s*\[File\]/im.test(t)||/^\s*\[Device\]/im.test(t)&&/ProdName|VendCode/i.test(t);
+async function handleFiles(list){
+  hideErr();
+  const files=[...list];if(!files.length)return;
+  try{
+    const zipF=files.find(f=>/\.zip$/i.test(f.name));
+    if(zipF){
+      const buf=await zipF.arrayBuffer();
+      const z=await JSZip.loadAsync(buf);
+      const entries=Object.values(z.files).filter(f=>!f.dir&&!/(^|\/)__MACOSX\//.test(f.name));
+      const eds=[];
+      for(const f of entries.filter(f=>/\.(eds|txt)$/i.test(f.name))){const b=await f.async('uint8array');const t=decodeText(b);if(isEds(t))eds.push({name:base(f.name),bytes:b,text:t})}
+      if(!eds.length) throw new Error('The ZIP contains no EDS (no .eds file with a [Device] section).');
+      const fm={};
+      for(const f of entries.filter(f=>!/\.(eds|txt)$/i.test(f.name))) fm[base(f.name).toLowerCase()]={name:base(f.name),data:await f.async('uint8array')};
+      await load(eds,fm,{blob:new Blob([buf],{type:'application/zip'}),name:zipF.name},false);
+    }else{
+      const fm={},eds=[];
+      for(const f of files){
+        const b=new Uint8Array(await f.arrayBuffer());
+        if(/\.(eds|txt)$/i.test(f.name)||!/\.(ico|png|bmp|jpe?g|gif|svg|webp)$/i.test(f.name)){const t=decodeText(b);if(isEds(t)){eds.push({name:f.name,bytes:b,text:t});continue}}
+        fm[f.name.toLowerCase()]={name:f.name,data:b};
+      }
+      if(!eds.length) throw new Error('No EDS found: the file has no [Device] section. Select an .eds file or the manufacturer\'s ZIP.');
+      await load(eds,fm,null,false);
+    }
+  }catch(e){showErr(e.message||String(e))}
+}
+async function load(list,files,zip,sample){
+  const parsed=[];const bad=[];
+  for(const x of list){try{parsed.push({...x,dev:parseEDS(x.text)})}catch(e){bad.push(x.name+': '+e.message)}}
+  if(!parsed.length) throw new Error(bad[0]||'No readable EDS.');
+  parsed.sort((a,b)=>a.dev.prodName.localeCompare(b.dev.prodName)||((num(b.dev.maj)||0)-(num(a.dev.maj)||0))||((num(b.dev.min)||0)-(num(a.dev.min)||0)));
+  await convertImages(files);
+  for(const k in urls){URL.revokeObjectURL(urls[k]);delete urls[k]}
+  S={eds:parsed,v:0,files,zip:zip?.blob||null,zipName:zip?.name||'',sample,bad};
+  for(const e of parsed) e.icon=await iconFor(e);
+  if(!sample){$('#uri').value=''}
+  onVariant();
+}
+function onVariant(){const d=cur().dev;$('#manu').value=d.vendName;$('#fw').value=d.rev;render()}
+function fileFor(name){
+  if(!name) return null;
+  const n=base(name).toLowerCase();
+  if(S.files[n]) return S.files[n];
+  const s=stem(n);
+  return Object.values(S.files).find(f=>stem(f.name)===s)||null;
+}
+function imgUrl(f){
+  if(!f)return null;
+  return urls[f.name]||(urls[f.name]=URL.createObjectURL(new Blob([f.data],{type:MIME[ext(f.name)]||'application/octet-stream'})));
+}
+const cur=()=>S.eds[S.v]||S.eds[0];
+
+/* ---------- rendering ---------- */
+function fact(k,v){return v?`<div${String(v).length>14?' style="grid-column:span 2"':''}><span>${esc(k)}</span><b style="overflow-wrap:anywhere">${esc(v)}</b></div>`:''}
+const yesno=b=>b?'yes':'no';
+const rangeTxt=d=>d.rpiMin!=null&&d.rpiMax!=null?`${fmtUs(d.rpiMin)} – ${fmtUs(d.rpiMax)}`:d.rpiMin!=null?'from '+fmtUs(d.rpiMin):d.rpiMax!=null?'up to '+fmtUs(d.rpiMax):'';
+function render(){
+  const e=cur(),d=e.dev;
+  const pic=imgUrl(e.icon);
+  $('#pic').innerHTML=pic?`<img alt="${esc(d.prodName)}" src="${esc(pic)}">`:`<div class="ph"><b>${esc(d.prodName||'Device')}</b><br>No device icon in this file.<br>Load the EDS as ZIP, or select its ICO file together with the EDS.</div>`;
+  const im=$('#pic img');if(im)im.onload=()=>{if(im.naturalWidth<128)im.classList.add('px')};
+  $('#vend').innerHTML=`<span>${esc(d.vendName)}</span>${d.typeName?`<span>·</span><span>${esc(d.typeName)}</span>`:''}${d.classes.length?`<span>·</span><span>${esc(d.classes.join(', '))}</span>`:''}`;
+  $('#pname').textContent=d.prodName||'Unnamed device';
+  $('#ptext').textContent=d.file.desc;
+  const nIO=d.conns.length;
+  $('#facts').innerHTML=fact('Catalog number',d.catalog)+fact('Revision',d.rev)+fact('Device type',d.typeName?`${d.typeName} (${d.prodType})`:d.prodType)+fact('Ethernet ports',d.nPorts?String(d.nPorts):'')+fact('I/O connections',nIO?String(nIO):'none')+fact('RPI range',rangeTxt(d))+fact('Device Level Ring',d.dlr?'supported':'')+fact('Vendor ID / Product code',`${d.vendCode??'?'} / ${d.prodCode??'?'}`);
+  $('#vars').innerHTML=S.eds.length>1?`<span class="mute" style="font-size:14px">EDS files in this package</span>`+S.eds.map((x,i)=>`<button data-v="${i}" aria-pressed="${i===S.v}">${esc(x.dev.prodName||x.name)} · ${esc(x.dev.rev)}</button>`).join(''):'';
+  $('#sampleNote').textContent=S.sample?'Sample loaded at start: a fictional EDS written for this app (DemoLink EIP 8DI/8DQ by Sample Automation). Open your own EDS above.':`Loaded: ${S.zipName?S.zipName+' › ':''}${e.name}${S.bad?.length?' · could not read: '+S.bad.join('; '):''}`;
+  const cap=Object.entries(d.cap).map(([k,v])=>`${k} ${v}`).join(', ');
+  const kv=[['Vendor',d.vendName],['Vendor ID',d.vendCode!=null?`${d.vendCode} (${hex(d.vendCode)})`:''],['Product name',d.prodName],['Catalog number',d.catalog],['Device type',d.prodType!=null?`${d.typeName||'–'} (${d.prodType})`:''],['Product code',d.prodCode!=null?`${d.prodCode} (${hex(d.prodCode)})`:''],['Revision',d.rev?`major ${d.maj}, minor ${d.min}`:''],['Networks',d.classes.join(', ')],
+    ['Ethernet ports',d.labels.length?d.labels.join(', '):d.nPorts?String(d.nPorts):''],['CIP ports',d.ports.map(p=>`${p.name||p.type} (${p.type}, port ${p.num})`).join(', ')],['Device Level Ring',yesno(d.dlr)],['QoS',yesno(d.qos)],['LLDP',yesno(d.lldp)],['CIP Safety',d.safety?'sections for CIP Safety present':''],['CIP Motion',d.motion?'sections for CIP Motion present':''],['Modular device',d.modular?'yes, [Modular] section present':''],
+    ['Connection capacity',cap],['RPI range',rangeTxt(d)],
+    ['EDS file',[d.file.rev&&'revision '+d.file.rev,d.file.created&&'created '+d.file.created,d.file.modified&&'modified '+d.file.modified].filter(Boolean).join(' · ')],['Home URL',d.file.home],['EDS sections',d.secs.length+' sections']];
+  $('#ident').innerHTML=kv.filter(r=>r[1]).map(([k,x])=>`<div><span>${esc(k)}</span><b style="font-weight:400;overflow-wrap:anywhere">${k==='Home URL'&&/^https?:\/\//i.test(x)?`<a href="${esc(x)}" target="_blank" rel="noopener">${esc(x)}</a>`:esc(x)}</b></div>`).join('')+'<div id="identCat"></div>';
+  renderCat();renderConns();renderAssems();renderParams();renderObjs();renderTree();
+}
+const rpiTxt=r=>{if(!r)return '';const rg=r.min!=null&&r.max!=null?(r.min!==r.max?`${fmtUs(r.min)} – ${fmtUs(r.max)}`:''):r.min!=null?'min. '+fmtUs(r.min):r.max!=null?'max. '+fmtUs(r.max):'';return r.def!=null||rg?`RPI ${r.def!=null?fmtUs(r.def):''}${rg?(r.def!=null?` (${rg})`:rg):''}`:''};
+function pathTxt(p){
+  const b=String(p).trim().split(/\s+/);const out=[];let cls=null,cp=0;
+  for(let i=0;i+1<b.length;i+=2){const t=b[i].toUpperCase(),v=parseInt(b[i+1],16);if(isNaN(v))continue;
+    if(t==='20'){cls=v;out.push('class '+v)}else if(t==='24')out.push((cls===4?'configuration instance ':'instance ')+v);
+    else if(t==='2C'){out.push((cls===4?(cp===0?'O→T point ':'T→O point '):'connection point ')+v);cp++}else if(t==='30')out.push('attribute '+v)}
+  return out.join(', ');
+}
+function bitbar(a){
+  if(!a||!a.members.length||!a.size) return '';
+  const cols=['#8fd3ff','#ff5c8a','#c7e9ff','#ffb3c7','#5fb7ee','#ff86a7'];
+  const d=cur().dev,tot=a.size*8;let k=0;
+  const segs=[];for(const m of a.members){const p=/^Param(\d+)$/i.exec(m.ref);const n=p?d.params[+p[1]]?.name:m.ref?m.ref:'padding';const last=segs[segs.length-1];if(last&&last.n===n)last.l+=m.bits||0;else segs.push({n,l:m.bits||0})}
+  return `<div class="bits" aria-hidden="true">${segs.map(s=>`<div title="${esc(s.n)}" style="width:${s.l/tot*100}%;background:${s.n==='padding'?'#2a4a6b':cols[k++%cols.length]}">${esc(s.n)}</div>`).join('')}</div>`;
+}
+const assemOf=r=>{const m=/^Assem(\d+)$/i.exec(r||'');return m?cur().dev.assems[+m[1]]:null};
+function renderConns(){
+  const d=cur().dev;
+  $('#connNote').textContent=d.conns.length?`${d.conns.length} defined in [Connection Manager]`:'';
+  const dir=(x,label)=>{
+    const a=assemOf(x.fmt);
+    return `<div class="dir"><b>${label} · ${x.size!=null?x.size+' byte':'size not stated'}</b>${a?`Assembly ${a.n} "${esc(a.name)}"`:x.fmt?esc(x.fmt):''}${x.types.length?`<br>${esc(x.types.join(' or '))}`:''}${x.rtf?` · ${esc(x.rtf)}`:''}${x.rpi?`<br>${esc(rpiTxt(x.rpi))}`:''}${a&&x.size?bitbar(a):''}</div>`;
+  };
+  $('#conns').innerHTML=d.conns.map(c=>`<div class="conn"><div class="row" style="justify-content:space-between"><h3>${esc(c.name||'Connection '+c.n)}</h3><div class="row">${c.app.map(a=>`<span class="tag on">${esc(a)}</span>`).join('')}${c.cls.length?`<span class="tag">class ${c.cls.join(', ')}</span>`:''}${c.trig.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div></div>
+    ${c.help?`<div class="mute" style="font-size:14px">${esc(c.help)}</div>`:''}
+    <div class="dirs">${dir(c.ot,'O→T (scanner to device)')}${dir(c.to,'T→O (device to scanner)')}${c.cfg.map(x=>{const a=assemOf(x.fmt);return `<div class="dir"><b>Configuration · ${x.size!=null?x.size+' byte':'size not stated'}</b>${a?`Assembly ${a.n} "${esc(a.name)}"`:esc(x.fmt)}</div>`}).join('')}</div>
+    <div class="mute" style="font-size:13px">Path <code>${esc(c.path)}</code>${pathTxt(c.path)?' = '+esc(pathTxt(c.path)):''} · trigger/transport ${esc(c.tt)} · parameters ${esc(c.cp)}</div></div>`).join('')||'<p class="mute" style="margin:0">This EDS defines no I/O connections.</p>';
+}
+function renderAssems(){
+  const d=cur().dev,a=Object.values(d.assems);
+  $('#assems tbody').innerHTML=a.map(x=>`<tr><td class="num">${x.n}${x.path?`<div class="id">${esc(x.path)}</div>`:''}</td><td>${esc(x.name)}</td><td class="num">${x.size!=null?x.size+' byte':'–'}</td><td>${esc(x.members.map(m=>{const p=/^Param(\d+)$/i.exec(m.ref);return `${p?d.params[+p[1]]?.name||m.ref:m.ref||'padding'} (${m.bits} bit)`}).filter((s,i,l)=>l.indexOf(s)===i||true).reduce((acc,s)=>{const l=acc[acc.length-1];if(l&&l[0]===s)l[1]++;else acc.push([s,1]);return acc},[]).map(([s,n])=>n>1?`${n} × ${s}`:s).join(', '))}</td></tr>`).join('')||`<tr><td colspan="4" class="mute">No assemblies defined.</td></tr>`;
+}
+const scaled=(p,v)=>{const n=num(v);if(n==null)return v;const [mu,di,ba,of]=p.scale;if(mu==null&&di==null&&ba==null&&of==null)return v;const r=((n+(of||0))*(mu??1)*(ba??1))/(di||1);return r.toFixed(p.dec??0)};
+function renderParams(){
+  const d=cur().dev,q=$('#pfilter').value.trim().toLowerCase(),all=Object.values(d.params);
+  const rows=all.filter(p=>!q||String(p.n).includes(q)||p.name.toLowerCase().includes(q)||p.groups.join(' ').toLowerCase().includes(q));
+  $('#parCount').textContent=`${all.length} parameter${all.length===1?'':'s'}${d.groups.length?` in ${d.groups.length} groups`:''}`;
+  $('#params tbody').innerHTML=rows.map(p=>{
+    const en=p.enum?.find(x=>x.v===p.def);
+    const vals=p.enum?p.enum.map(x=>`${x.v} = ${x.t}`).join('; '):(p.min!==''||p.max!=='')?`${scaled(p,p.min)} … ${scaled(p,p.max)}${p.units?' '+p.units:''}`:'';
+    return `<tr><td class="num">${p.n}</td><td>${esc(p.name)}${p.groups.length?` <span class="tag">${esc(p.groups.join(', '))}</span>`:''}<div class="id">${esc(p.help)}</div></td><td><span class="acc ${p.ro?'':'rw'}">${p.ro?'ro':'rw'}</span></td><td class="num">${esc(p.typeName)}${p.size?' · '+p.size+' byte':''}</td><td>${esc(en?`${p.def} = ${en.t}`:p.def!==''?scaled(p,p.def)+(p.units?' '+p.units:''):'')}</td><td>${esc(vals)}</td></tr>`}).join('')||`<tr><td colspan="6" class="mute">${all.length?'No parameters match.':'This EDS defines no parameters.'}</td></tr>`;
+}
+function renderObjs(){
+  const d=cur().dev;
+  $('#objs').innerHTML=d.objects.map(o=>`<span class="chip"><b style="color:var(--ink);font-weight:600">${esc(o.name)}</b> class ${esc(o.code)}${o.rev?' · rev '+esc(o.rev):''}${o.maxInst?' · '+esc(o.maxInst)+' inst.':''}</span>`).join('')||'<p class="mute" style="margin:0">No object classes declared.</p>';
+}
+
+/* ---------- AAS generation ---------- */
+const EIP='https://example.com/semantics/ethernetip/1/0/';
+const TD='https://admin-shell.io/ZVEI/TechnicalData/';
+const idS=s=>{let r=String(s).replace(/[^A-Za-z0-9_]/g,'_').replace(/_+$/,'');if(!/^[A-Za-z]/.test(r))r='X'+r;if(r.length<2)r+='0';return r};
+const slug=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const sem=i=>`<semanticId><type>ExternalReference</type><keys><key><type>GlobalReference</type><value>${esc(i)}</value></key></keys></semanticId>`;
+const qual=s=>s?`<qualifiers><qualifier><kind>ConceptQualifier</kind><type>EDS:Source</type><valueType>xs:string</valueType><value>${esc(s)}</value></qualifier></qualifiers>`:'';
+const ls=m=>Object.entries(m).filter(([,t])=>t!=null&&String(t).trim()).map(([l,t])=>`<langStringTextType><language>${esc(l)}</language><text>${esc(String(t).slice(0,1023))}</text></langStringTextType>`).join('');
+const dsc=m=>m&&ls(m)?`<description>${ls(m)}</description>`:'';
+const P=(id,v,s,o={})=>`<property><idShort>${id}</idShort>${dsc(o.d)}${sem(s)}${qual(o.src)}<valueType>${o.vt||'xs:string'}</valueType>${v!=null&&String(v)!==''?`<value>${esc(v)}</value>`:''}</property>`;
+const M=(id,m,s,o={})=>ls(m)?`<multiLanguageProperty><idShort>${id}</idShort>${dsc(o.d)}${sem(s)}${qual(o.src)}<value>${ls(m)}</value></multiLanguageProperty>`:'';
+const F=(id,path,mime,s,o={})=>`<file><idShort>${id}</idShort>${dsc(o.d)}${sem(s)}${qual(o.src)}<value>${esc(path)}</value><contentType>${esc(mime)}</contentType></file>`;
+const C=(id,els,s,o={})=>{const v=els.filter(Boolean).join('');return `<submodelElementCollection><idShort>${id}</idShort>${dsc(o.d)}${s?sem(s):''}${qual(o.src)}${v?`<value>${v}</value>`:''}</submodelElementCollection>`};
+const RE=(id,keys,s,d)=>`<referenceElement><idShort>${id}</idShort>${dsc(d)}${sem(s)}<value><type>ModelReference</type><keys>${keys.map(([t,v])=>`<key><type>${t}</type><value>${esc(v)}</value></key>`).join('')}</keys></value></referenceElement>`;
+const SM=(id,idShort,s,ver,rev,els)=>`<submodel><idShort>${idShort}</idShort><administration><version>${ver}</version><revision>${rev}</revision></administration><id>${esc(id)}</id><kind>Instance</kind>${sem(s)}<submodelElements>${els.filter(Boolean).join('')}</submodelElements></submodel>`;
+const EN=s=>({en:s});
+const safeName=n=>String(n).replace(/[^A-Za-z0-9._-]/g,'_');
+const isInt=v=>num(v)!=null&&Number.isInteger(num(v));
+
+function opts(){
+  const g=id=>$('#'+id).value.trim();
+  return {base:g('base').replace(/\/+$/,'')||'https://example.com/aas',manu:g('manu')||cur().dev.vendName||'',kind:g('kind'),serial:g('serial'),hw:g('hw'),fw:g('fw'),uri:okUrl(g('uri'))?g('uri'):'',street:g('street'),zip:g('zip'),city:g('city'),country:g('country'),
+    np:$('#smNp').checked,td:$('#smTd').checked,conn:$('#incConn').checked&&$('#smTd').checked,ho:$('#smHo').checked,incZip:$('#incZip').checked&&$('#smHo').checked&&!!S.zip,incImg:$('#incImg').checked};
+}
+function packFiles(o){
+  const e=cur(),out=[];
+  if(o.ho) out.push({key:'eds',path:'/aasx/files/'+safeName(e.name||'device.eds'),mime:'text/plain',data:e.bytes});
+  if(o.incZip) out.push({key:'zip',path:'/aasx/files/'+safeName(S.zipName||'eds.zip'),mime:'application/zip',data:S.zip});
+  if(o.incImg&&e.icon) out.push({key:'img',path:'/aasx/files/'+safeName(e.icon.name),mime:MIME[ext(e.icon.name)]||'image/png',data:e.icon.data,src:e.icon.from||e.icon.name});
+  const used=new Set(out.map(x=>x.path.toLowerCase()));
+  DOCS.forEach((doc,i)=>{
+    let q='/aasx/files/docs/'+safeName(doc.name),k=1;
+    while(used.has(q.toLowerCase())) q='/aasx/files/docs/'+safeName(doc.name).replace(/(\.[^.]+)?$/,`_${++k}$1`);
+    used.add(q.toLowerCase());
+    out.push({key:'doc'+i,doc,path:q,mime:MIME[ext(doc.name)]||'application/octet-stream',data:doc.data});
+  });
+  return out;
+}
+
+function buildXml(o,files){
+  const e=cur(),d=e.dev,L=['en'];
+  const f=k=>files.find(x=>x.key===k);
+  const root=`${o.base}/${slug(d.vendName||'vendor')}/${slug(d.catalog||d.prodName||'device')}`;
+  const inst=o.kind==='Instance';
+  const assetId=root+'/asset'+(inst?'/'+(slug(o.serial)||'instance-1'):'');
+  const aasId=root+'/aas'+(inst?'/'+(slug(o.serial)||'instance-1'):'');
+  const smId=k=>`${aasId}/sm/${k}`;
+  const manu={en:o.manu};
+  const sms=[];
+  const fw=inst?o.fw:d.rev;
+  const home=/^https?:\/\//i.test(d.file.home)?d.file.home:'';
+  if(o.np) sms.push(SM(smId('nameplate'),'Nameplate','https://admin-shell.io/idta/nameplate/3/0/Nameplate',3,0,[
+    P('URIOfTheProduct',o.uri||assetId,'0173-1#02-AAY811#001'),
+    M('ManufacturerName',manu,'0173-1#02-AAO677#002',{src:'[Device] VendName'}),
+    M('ManufacturerProductDesignation',EN([d.prodName,d.typeName].filter(Boolean).join(' - ')),'0173-1#02-AAW338#001',{src:'[Device] ProdName, ProdTypeStr'}),
+    C('ContactInformation',[
+      M('Company',manu,'0173-1#02-AAW001#001'),
+      o.street&&M('Street',EN(o.street),'0173-1#02-AAO128#002'),
+      o.zip&&M('Zipcode',EN(o.zip),'0173-1#02-AAO129#002'),
+      o.city&&M('CityTown',EN(o.city),'0173-1#02-AAO132#002'),
+      o.country&&M('NationalCode',EN(o.country),'0173-1#02-AAO134#002'),
+      home&&P('AddressOfAdditionalLink',home,'0173-1#02-AAQ326#002',{src:'[File] HomeURL'})
+    ],'https://admin-shell.io/zvei/nameplate/1/0/ContactInformations/ContactInformation'),
+    d.typeName&&M('ManufacturerProductFamily',EN(d.typeName),'0173-1#02-AAU731#001',{src:'[Device] ProdTypeStr (CIP device type)'}),
+    d.prodName&&M('ManufacturerProductType',EN(d.prodName),'0173-1#02-AAO057#002',{src:'[Device] ProdName'}),
+    d.catalog&&P('OrderCodeOfManufacturer',d.catalog,'0173-1#02-AAO227#002',{src:'[Device] Catalog'}),
+    d.catalog&&P('ProductArticleNumberOfManufacturer',d.catalog,'0173-1#02-AAO676#003',{src:'[Device] Catalog'}),
+    inst&&P('SerialNumber',o.serial,'0173-1#02-AAM556#002',{src:'Identity object, attribute 6 (entered by the user)'}),
+    inst&&o.hw&&P('HardwareVersion',o.hw,'0173-1#02-AAN270#002',{src:'Entered by the user'}),
+    fw&&P('FirmwareVersion',fw,'0173-1#02-AAM985#002',{src:inst?'Identity object, attribute 4 (entered by the user)':'[Device] MajRev.MinRev'})
+  ]));
+  if(o.td){
+    const img=f('img');
+    const comm=C('EtherNetIPCommunication',[
+      P('CIPVendorID',d.vendCode,EIP+'VendorID',{vt:isInt(d.vendCode)?'xs:unsignedShort':'xs:string',src:'[Device] VendCode'}),
+      P('CIPDeviceType',d.prodType,EIP+'DeviceType',{vt:isInt(d.prodType)?'xs:unsignedShort':'xs:string',src:'[Device] ProdType',d:d.typeName?EN(d.typeName):null}),
+      P('CIPProductCode',d.prodCode,EIP+'ProductCode',{vt:isInt(d.prodCode)?'xs:unsignedShort':'xs:string',src:'[Device] ProdCode'}),
+      d.maj!=null&&P('MajorRevision',d.maj,EIP+'MajorRevision',{vt:isInt(d.maj)?'xs:unsignedByte':'xs:string',src:'[Device] MajRev'}),
+      d.min!=null&&P('MinorRevision',d.min,EIP+'MinorRevision',{vt:isInt(d.min)?'xs:unsignedByte':'xs:string',src:'[Device] MinRev'}),
+      d.classes.length&&P('Networks',d.classes.join(' '),EIP+'Networks',{src:'[Device Classification] ClassN'}),
+      P('NumberOfEthernetPorts',d.nPorts,EIP+'NumberOfEthernetPorts',{vt:'xs:unsignedByte',src:d.labels.length?'[Ethernet Link Class] InterfaceLabelN':'[Ethernet Link Class] Number_Of_Static_Instances'}),
+      d.labels.length&&P('EthernetPortLabels',d.labels.join('; '),EIP+'EthernetPortLabels',{src:'[Ethernet Link Class] InterfaceLabelN'}),
+      P('DLRSupported',String(d.dlr),EIP+'DLRSupported',{vt:'xs:boolean',src:'[DLR Class]'}),
+      P('QoSSupported',String(d.qos),EIP+'QoSSupported',{vt:'xs:boolean',src:'[QoS Class]'}),
+      P('LLDPSupported',String(d.lldp),EIP+'LLDPSupported',{vt:'xs:boolean',src:'[LLDP Management Class]'}),
+      d.safety&&P('CIPSafety','true',EIP+'CIPSafety',{vt:'xs:boolean',src:'Section name containing "Safety"'}),
+      P('NumberOfIOConnections',d.conns.length,EIP+'NumberOfIOConnections',{vt:'xs:unsignedShort',src:'[Connection Manager] ConnectionN'}),
+      d.rpiMin!=null&&P('MinRPI',d.rpiMin,EIP+'MinRPI',{vt:'xs:double',src:'RPI parameter of the connections',d:EN('Microseconds')}),
+      d.rpiMax!=null&&P('MaxRPI',d.rpiMax,EIP+'MaxRPI',{vt:'xs:double',src:'RPI parameter of the connections',d:EN('Microseconds')}),
+      ...Object.entries(d.cap).map(([k,v])=>isInt(v)&&P(idS(k),v,EIP+'Capacity/'+idS(k),{vt:'xs:unsignedInt',src:'[Capacity] '+k}))
+    ],EIP+'Communication');
+    const connEls=o.conn?d.conns.map((c,k)=>{
+      const dir=(x,id,lab)=>{const a=assemOf(x.fmt);return C(id,[
+        x.size!=null&&P('Size',x.size,EIP+'Connection/Size',{vt:'xs:unsignedShort',src:`Connection${c.n} ${lab} size or format`,d:EN('Bytes')}),
+        a&&P('AssemblyInstance',a.n,EIP+'Connection/AssemblyInstance',{vt:'xs:unsignedInt',src:`Connection${c.n} ${lab} format = ${x.fmt}`}),
+        a&&M('AssemblyName',EN(a.name),EIP+'Connection/AssemblyName'),
+        x.types.length&&P('ConnectionTypes',x.types.join(' '),EIP+'Connection/ConnectionTypes',{src:`Connection${c.n} connection parameters`}),
+        x.prio.length&&P('Priorities',x.prio.join(' '),EIP+'Connection/Priorities',{src:`Connection${c.n} connection parameters`}),
+        x.rtf&&P('RealTimeFormat',x.rtf,EIP+'Connection/RealTimeFormat',{src:`Connection${c.n} connection parameters`}),
+        x.rpi?.def!=null&&P('RPIDefault',x.rpi.def,EIP+'Connection/RPIDefault',{vt:'xs:double',d:EN('Microseconds'),src:x.rpi.ref?`${x.rpi.ref} default`:`Connection${c.n} ${lab} RPI`}),
+        x.rpi?.min!=null&&P('RPIMin',x.rpi.min,EIP+'Connection/RPIMin',{vt:'xs:double',d:EN('Microseconds')}),
+        x.rpi?.max!=null&&P('RPIMax',x.rpi.max,EIP+'Connection/RPIMax',{vt:'xs:double',d:EN('Microseconds')})
+      ],EIP+'Connection/'+id)};
+      return C('Connection'+String(k+1).padStart(2,'0'),[
+        M('Name',EN(c.name),EIP+'Connection/Name',{src:`[Connection Manager] Connection${c.n}`}),
+        c.help&&M('Description',EN(c.help),EIP+'Connection/Help'),
+        c.app.length&&P('ApplicationType',c.app.join(', '),EIP+'Connection/ApplicationType',{src:`Connection${c.n} trigger and transport, bits 24 to 27`}),
+        c.cls.length&&P('TransportClass',c.cls.join(' '),EIP+'Connection/TransportClass',{src:`Connection${c.n} trigger and transport, bits 0 to 15`}),
+        c.trig.length&&P('Triggers',c.trig.join(', '),EIP+'Connection/Triggers',{src:`Connection${c.n} trigger and transport, bits 16 to 18`}),
+        dir(c.ot,'OriginatorToTarget','O->T'),
+        dir(c.to,'TargetToOriginator','T->O'),
+        ...c.cfg.map((x,j)=>{const a=assemOf(x.fmt);return C('Configuration'+(j+1),[x.size!=null&&P('Size',x.size,EIP+'Connection/Size',{vt:'xs:unsignedShort',d:EN('Bytes')}),a&&P('AssemblyInstance',a.n,EIP+'Connection/AssemblyInstance',{vt:'xs:unsignedInt'})],EIP+'Connection/Configuration')}),
+        c.path&&P('Path',c.path,EIP+'Connection/Path',{src:`Connection${c.n} path`,d:pathTxt(c.path)?EN(pathTxt(c.path)):null})
+      ],EIP+'Connection');
+    }):[];
+    const assemEls=o.conn&&Object.keys(d.assems).length?C('Assemblies',Object.values(d.assems).map(a=>C(idS('Assembly'+a.n),[
+      M('Name',EN(a.name),EIP+'Assembly/Name',{src:`[Assembly] Assem${a.n}`}),
+      P('Instance',a.n,EIP+'Assembly/Instance',{vt:'xs:unsignedInt',src:`[Assembly] Assem${a.n}`}),
+      a.size!=null&&P('Size',a.size,EIP+'Assembly/Size',{vt:'xs:unsignedShort',d:EN('Bytes')})
+    ],EIP+'Assembly')),EIP+'Assemblies',{d:EN('Assembly instances of the EDS. Member layout and parameters stay in the attached EDS.')}):'';
+    sms.push(SM(smId('technicaldata'),'TechnicalData',TD+'Submodel/1/2',1,2,[
+      C('GeneralInformation',[
+        P('ManufacturerName',o.manu,'0173-1#02-AAO677#002',{src:'[Device] VendName'}),
+        img&&F('ProductImage',img.path,img.mime,TD+'ProductImage/1/1',{src:`[Device] Icon or IconContents (${img.src})`}),
+        d.catalog&&P('ManufacturerOrderCode',d.catalog,'0173-1#02-AAO227#002',{src:'[Device] Catalog'}),
+        d.catalog&&P('ManufacturerPartNumber',d.catalog,'0173-1#02-AAO676#003',{src:'[Device] Catalog'}),
+        M('ManufacturerProductDesignation',EN([d.prodName,d.typeName].filter(Boolean).join(' - ')),'0173-1#02-AAW338#001',{src:'[Device] ProdName, ProdTypeStr'})
+      ],TD+'GeneralInformation/1/1'),
+      C('ProductClassifications',[],TD+'ProductClassifications/1/1',{d:EN('No product class in the EDS. Add an ECLASS or IEC CDD class from the manufacturer data.')}),
+      C('TechnicalProperties',[
+        comm,...connEls,assemEls,
+        o.ho&&RE('DeviceDescription',[['Submodel',smId('handover')],['SubmodelElementCollection','Document01']],EIP+'EDSReference',EN('The EDS these values come from, in the Handover Documentation'))
+      ],TD+'TechnicalProperties/1/1'),
+      C('FurtherInformation',[
+        M('TextStatement01',EN(`Values derived from ${e.name} (EDS revision ${d.file.rev||'?'}) by EDS2AAS. Electrical and mechanical data such as supply voltage, current consumption, housing or ambient temperature are not part of an EDS; add them from the data sheet. Use the original EDS to configure an EtherNet/IP scanner.`),TD+'TextStatement/1/1'),
+        (d.file.modified||d.file.created)&&P('ValidDate',d.file.modified||d.file.created,TD+'ValidDate/1/1',{vt:'xs:date',src:d.file.modified?'[File] ModDate':'[File] CreateDate'})
+      ],TD+'FurtherInformation/1/1')
+    ]));
+  }
+  const hoDocs=files.filter(x=>x.doc);
+  if(o.ho||hoDocs.length){
+    const cls=(n,id,names,sys)=>C('DocumentClassification'+String(n).padStart(2,'0'),[P('ClassId',id,'0173-1#02-ABH996#001'),M('ClassName',names,'0173-1#02-AAO102#003'),P('ClassificationSystem',sys,'0173-1#02-ABH997#001')],'0173-1#02-ABI502#001/0173-1#01-AHF581#001');
+    const vdi=(n,c)=>cls(n,c,{en:VDI[c][0],de:VDI[c][1]},'VDI2770:2018');
+    const DF='0173-1#02-ABI504#001/0173-1#01-AHF583#001';
+    const docs=[];
+    if(o.ho){
+      const g=f('eds'),zip=f('zip'),img=f('img');
+      docs.push([
+        C('DocumentId01',[P('DocumentDomainId','EtherNet/IP EDS','0173-1#02-ABH994#001'),P('ValueId',e.name.replace(/\.eds$/i,''),'0173-1#02-AAO099#002'),P('IsPrimary','true','0173-1#02-ABH995#001',{vt:'xs:boolean'})],'0173-1#02-ABI501#001/0173-1#01-AHF580#001'),
+        vdi(1,'02-01'),vdi(2,'03-01'),
+        cls(3,'EDS',{en:'Electronic Data Sheet',de:'Elektronisches Datenblatt'},'CIP'),
+        C('DocumentVersion01',[
+          P('Language01','en','0173-1#02-AAN468#006'),
+          P('DocumentVersionId',d.file.rev||'1','0173-1#02-AAO100#002',{src:'[File] Revision'}),
+          M('Title',EN('EDS '+(d.prodName||d.catalog)+(d.rev?' rev. '+d.rev:'')),'0173-1#02-AAO105#002'),
+          M('Summary',EN(`EtherNet/IP Electronic Data Sheet of ${d.vendName} ${d.prodName}${d.catalog?' ('+d.catalog+')':''}, device revision ${d.rev}${d.file.desc?'. '+d.file.desc:''}`),'0173-1#02-AAO106#002'),
+          M('KeyWords',EN(`EDS, EtherNet/IP, CIP, VendorID ${d.vendCode}, ProductCode ${d.prodCode}`),'0173-1#02-ABH999#001'),
+          P('StatusSetDate',d.file.modified||d.file.created||today(),'0173-1#02-ABI000#001',{vt:'xs:date',src:d.file.modified?'[File] ModDate':d.file.created?'[File] CreateDate':''}),
+          P('StatusValue','Released','0173-1#02-ABI001#001'),
+          P('OrganizationName',d.vendName||o.manu,'0173-1#02-ABI002#001',{src:'[Device] VendName'}),
+          P('OrganizationOfficialName',o.manu,'0173-1#02-ABI004#001'),
+          F('DigitalFile01',g.path,g.mime,DF),
+          zip&&F('DigitalFile02',zip.path,zip.mime,DF,{d:EN('Original EDS package with icons')}),
+          img&&F('PreviewFile',img.path,img.mime,'0173-1#02-ABI505#001/0173-1#01-AHF584#001')
+        ],'0173-1#02-ABI503#001/0173-1#01-AHF582#001')
+      ]);
+    }
+    for(const x of hoDocs){
+      const dc=x.doc,t=dc.title||dc.name.replace(/\.[^.]+$/,'');
+      docs.push([
+        C('DocumentId01',[P('DocumentDomainId',o.manu||'Manufacturer','0173-1#02-ABH994#001'),P('ValueId',dc.id||dc.name,'0173-1#02-AAO099#002'),P('IsPrimary','true','0173-1#02-ABH995#001',{vt:'xs:boolean'})],'0173-1#02-ABI501#001/0173-1#01-AHF580#001'),
+        vdi(1,dc.cls),
+        C('DocumentVersion01',[
+          P('Language01',dc.lang,'0173-1#02-AAN468#006'),
+          P('DocumentVersionId',dc.ver||'1','0173-1#02-AAO100#002'),
+          M('Title',{[dc.lang]:t},'0173-1#02-AAO105#002'),
+          M('Summary',{[dc.lang]:`${VDI[dc.cls][dc.lang==='de'?1:0]}: ${t} (${d.prodName||d.catalog})`},'0173-1#02-AAO106#002'),
+          M('KeyWords',{[dc.lang]:[VDI[dc.cls][dc.lang==='de'?1:0],d.prodName,d.catalog].filter(Boolean).join(', ')},'0173-1#02-ABH999#001'),
+          P('StatusSetDate',dc.date||today(),'0173-1#02-ABI000#001',{vt:'xs:date'}),
+          P('StatusValue','Released','0173-1#02-ABI001#001'),
+          P('OrganizationName',d.vendName||o.manu,'0173-1#02-ABI002#001'),
+          P('OrganizationOfficialName',o.manu,'0173-1#02-ABI004#001'),
+          F('DigitalFile01',x.path,x.mime,DF)
+        ],'0173-1#02-ABI503#001/0173-1#01-AHF582#001')
+      ]);
+    }
+    sms.push(SM(smId('handover'),'HandoverDocumentation','0173-1#01-AHF578#001',1,2,
+      docs.map((els,k)=>C('Document'+String(k+1).padStart(2,'0'),els,'0173-1#02-ABI500#001/0173-1#01-AHF579#001'))));
+  }
+  const img=f('img');
+  const ids=[o.np&&smId('nameplate'),o.td&&smId('technicaldata'),(o.ho||hoDocs.length)&&smId('handover')].filter(Boolean);
+  const sids=[['ManufacturerPartId',d.catalog],['CIPVendorID',d.vendCode],['CIPDeviceType',d.prodType],['CIPProductCode',d.prodCode],inst&&o.serial&&['SerialNumber',o.serial]].filter(x=>x&&x[1]!=null&&x[1]!=='');
+  const aas=`<assetAdministrationShell><idShort>${idS(d.prodName||d.catalog||'EtherNetIPDevice')}</idShort>${dsc(EN([d.prodName,d.typeName].filter(Boolean).join(' - ')+' (generated from EDS)'))}<id>${esc(aasId)}</id><assetInformation><assetKind>${inst?'Instance':'Type'}</assetKind><globalAssetId>${esc(assetId)}</globalAssetId>${sids.length?`<specificAssetIds>${sids.map(([n,x])=>`<specificAssetId><name>${n}</name><value>${esc(x)}</value></specificAssetId>`).join('')}</specificAssetIds>`:''}${img?`<defaultThumbnail><path>${esc(img.path)}</path><contentType>${img.mime}</contentType></defaultThumbnail>`:''}</assetInformation>${ids.length?`<submodels>${ids.map(x=>`<reference><type>ModelReference</type><keys><key><type>Submodel</type><value>${esc(x)}</value></key></keys></reference>`).join('')}</submodels>`:''}</assetAdministrationShell>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<environment xmlns="https://admin-shell.io/aas/3/0"><assetAdministrationShells>${aas}</assetAdministrationShells>${sms.length?`<submodels>${sms.join('')}</submodels>`:''}</environment>`;
+}
+async function buildAASX(){
+  const o=opts(),files=packFiles(o),xml=buildXml(o,files);
+  const z=new JSZip();
+  const rel=(id,type,t)=>`<Relationship Type="${type}" Target="${esc(t)}" Id="${id}"/>`;
+  const rels=r=>`<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${r}</Relationships>`;
+  const img=files.find(x=>x.key==='img');
+  const defaults={rels:'application/vnd.openxmlformats-package.relationships+xml',xml:'application/xml'};
+  const overrides=[];
+  for(const x of files){const e=ext(x.path);if(e&&!/[^a-z0-9]/.test(e)&&(!defaults[e]||defaults[e]===x.mime))defaults[e]=x.mime;else overrides.push(x)}
+  const opt={createFolders:false};
+  z.file('[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">${Object.entries(defaults).map(([e,m])=>`<Default Extension="${e}" ContentType="${m}"/>`).join('')}<Override PartName="/aasx/aasx-origin" ContentType="text/plain"/>${overrides.map(x=>`<Override PartName="${esc(x.path)}" ContentType="${esc(x.mime)}"/>`).join('')}</Types>`,opt);
+  z.file('_rels/.rels',rels(rel('rOrigin','http://admin-shell.io/aasx/relationships/aasx-origin','/aasx/aasx-origin')+(img?rel('rThumb','http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail',img.path):'')),opt);
+  z.file('aasx/aasx-origin','Intentionally empty.',opt);
+  z.file('aasx/_rels/aasx-origin.rels',rels(rel('rSpec','http://admin-shell.io/aasx/relationships/aas-spec','/aasx/data.xml')),opt);
+  z.file('aasx/data.xml',xml,opt);
+  z.file('aasx/_rels/data.xml.rels',rels(files.map((x,k)=>rel('rSuppl'+k,'http://admin-shell.io/aasx/relationships/aas-suppl',x.path)).join('')),opt);
+  for(const x of files) z.file(x.path.slice(1),x.data,opt);
+  return z.generateAsync({type:'blob',compression:'DEFLATE',mimeType:'application/zip'});
+}
+function fileName(){const d=cur().dev;return (safeName((d.vendName||'EDS')+'_'+(d.prodName||d.catalog||'device')).replace(/_+/g,'_'))+'.aasx'}
+
+/* ---------- preview tree ---------- */
+function renderTree(){
+  if(!S.eds.length) return;
+  let xml;try{const o=opts();xml=buildXml(o,packFiles(o))}catch(e){$('#tree').textContent='Could not build the AAS: '+e.message;return}
+  const doc=new DOMParser().parseFromString(xml,'application/xml');
+  const kid=(e,n)=>[...e.children].find(c=>c.localName===n);
+  const val=e=>{
+    const t=e.localName,v=kid(e,'value');
+    if(t==='multiLanguageProperty'&&v) return [...v.children].map(l=>`${kid(l,'language').textContent}: ${kid(l,'text').textContent}`).join(' | ');
+    if(t==='file') return v?.textContent+' ('+kid(e,'contentType')?.textContent+')';
+    if(t==='referenceElement') return [...(v?.getElementsByTagNameNS('*','value')||[])].map(x=>x.textContent).join(' › ');
+    return v?.textContent||'';
+  };
+  const short={property:'Prop',multiLanguageProperty:'MLP',file:'File',range:'Range',referenceElement:'Ref',submodelElementCollection:'SMC'};
+  const node=e=>{
+    const id=kid(e,'idShort')?.textContent||'';
+    if(e.localName==='submodelElementCollection'){const v=kid(e,'value');const ch=v?[...v.children]:[];return `<details><summary><span class="k">${esc(id)}</span> <span class="t">SMC · ${ch.length}</span></summary>${ch.map(node).join('')}</details>`}
+    const vv=val(e),lk=e.localName==='property'&&/^https?:\/\//i.test(vv);
+    return `<div class="el"><span class="k">${esc(id)}</span><span class="t">${short[e.localName]||e.localName}</span>${lk?`<a class="v" href="${esc(vv)}" target="_blank" rel="noopener">${esc(vv)}</a>`:`<span class="v">${esc(vv)}</span>`}</div>`;
+  };
+  const aas=doc.getElementsByTagNameNS('*','assetAdministrationShell')[0];
+  const ai=kid(aas,'assetInformation');
+  let h=`<div class="el"><span class="k">AAS</span><span class="v">${esc(kid(aas,'id').textContent)}</span></div><div class="el"><span class="k">Asset</span><span class="t">${esc(kid(ai,'assetKind').textContent)}</span><span class="v">${esc(kid(ai,'globalAssetId').textContent)}</span></div>`;
+  for(const sm of doc.getElementsByTagNameNS('*','submodel')){
+    const els=[...kid(sm,'submodelElements').children];
+    h+=`<details open><summary><span class="k">${esc(kid(sm,'idShort').textContent)}</span> <span class="t">Submodel · ${els.length}</span></summary>${els.map(node).join('')}</details>`;
+  }
+  $('#tree').innerHTML=h;
+  if($('#xmlBox').style.display==='block') $('#xmlPre').textContent=xml;
+}
+
+/* ---------- saving ---------- */
+const dlP=(window.claude&&window.claude.use)?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
+const status=m=>$('#status').textContent=m;
+async function save(){
+  if(!S.eds.length) return;
+  status('Building the AASX…');
+  let blob;try{blob=await buildAASX()}catch(e){status('Could not build the AASX: '+e.message);return}
+  const fn=fileName(),kb=Math.round(blob.size/1024);
+  const dl=await Promise.race([dlP,new Promise(r=>setTimeout(()=>r(null),4000))]);
+  if(dl){
+    try{await dl.save({filename:fn,data:blob});status(`Saved ${fn} (${kb} KB).`)}
+    catch(e){
+      if(e&&(e.code==='rejected_extension'||e.code==='extension_not_enabled')){
+        try{await dl.save({filename:fn+'.zip',data:blob});status(`Saved as ${fn}.zip (${kb} KB), because this viewer only saves known file types. Remove the .zip ending to open it in an AAS tool.`)}
+        catch(e2){status(msg(e2))}
+      }else status(msg(e));
+    }
+  }else{
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),20000);
+    status(`Download of ${fn} (${kb} KB) started. If nothing happens, open this page in a browser tab.`);
+  }
+}
+const msg=e=>({declined:'Saving was cancelled.',rate_limited:'A save prompt is already open. Try again in a moment.',host_unavailable:'This app cannot save files. Open the page in a browser or on a computer.',too_large:'The file is too large for this viewer.'}[e?.code]||'Saving is not available here'+(e?.message?': '+e.message:'.'));
+
+/* ---------- product catalogue link ---------- */
+const okUrl=u=>/^https?:\/\/[^\s/$.?#][^\s]*$/i.test(u);
+function renderCat(){
+  const u=$('#uri').value.trim();
+  $('#catLink').innerHTML=okUrl(u)?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Open in product catalogue ↗</a><span class="mute" style="font-size:14px;overflow-wrap:anywhere">${esc(u.replace(/^https?:\/\//,''))}</span>`:'';
+  $('#uriHint').textContent=!u?'Left empty: the asset id is used as URIOfTheProduct.':okUrl(u)?'':'Enter a full web address starting with https://';
+  $('#uriHint').style.color=u&&!okUrl(u)?'var(--pink)':'var(--mute)';
+  const r=$('#identCat');if(r){r.innerHTML=okUrl(u)?`<span>Product catalogue</span><a href="${esc(u)}" target="_blank" rel="noopener" style="overflow-wrap:anywhere">${esc(u)}</a>`:'';r.style.display=okUrl(u)?'':'none'}
+}
+$('#uri').addEventListener('input',renderCat);
+
+/* ---------- additional documents ---------- */
+const kbs=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+async function addDocs(list){
+  for(const fl of [...list]){
+    if(!fl.size) continue;
+    DOCS.push({name:fl.name,data:new Uint8Array(await fl.arrayBuffer()),size:fl.size,title:fl.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' '),cls:guessClass(fl.name),lang:guessLang(fl.name),ver:'1',date:today()});
+  }
+  renderDocs();renderTree();
+}
+function renderDocs(){
+  const tot=DOCS.reduce((a,x)=>a+x.size,0);
+  $('#docSum').textContent=DOCS.length?`${DOCS.length} file${DOCS.length>1?'s':''} · ${kbs(tot)}`:'No files added';
+  $('#docList').innerHTML=DOCS.map((x,i)=>`<div class="doc">
+    <div class="hd"><b>${esc(x.name)} <span class="mute" style="font-weight:400;font-size:13px">${kbs(x.size)}</span></b><button data-rm="${i}" aria-label="Remove ${esc(x.name)}">Remove</button></div>
+    <label class="full">Title<input data-i="${i}" data-f="title" value="${esc(x.title)}"></label>
+    <label class="full">Document class (VDI 2770)<select data-i="${i}" data-f="cls">${Object.entries(VDI).map(([k,n])=>`<option value="${k}" ${k===x.cls?'selected':''}>${k} ${esc(n[0])}</option>`).join('')}</select></label>
+    <label>Language<select data-i="${i}" data-f="lang">${DOCLANGS.map(l=>`<option ${l===x.lang?'selected':''}>${l}</option>`).join('')}</select></label>
+    <label>Version<input data-i="${i}" data-f="ver" value="${esc(x.ver)}"></label>
+    <label>Document number (optional)<input data-i="${i}" data-f="id" value="${esc(x.id||'')}" placeholder="file name is used"></label>
+    <label>Status date<input type="date" data-i="${i}" data-f="date" value="${esc(x.date)}"></label>
+  </div>`).join('');
+}
+const docEdit=e=>{const t=e.target;if(t.dataset.i==null)return;const x=DOCS[+t.dataset.i];if(x)x[t.dataset.f]=t.value};
+$('#docList').addEventListener('input',docEdit);
+$('#docList').addEventListener('change',docEdit);
+$('#docList').addEventListener('click',e=>{const b=e.target.closest('button[data-rm]');if(b){DOCS.splice(+b.dataset.rm,1);renderDocs();renderTree()}});
+$('#docFile').addEventListener('change',e=>{addDocs(e.target.files);e.target.value=''});
+renderDocs();
+
+/* ---------- about dialog ---------- */
+const dlg=$('#about');
+const openAbout=tab=>{selTab(tab||'manual');try{dlg.showModal()}catch{dlg.setAttribute('open','')}};
+const selTab=k=>{for(const t of dlg.querySelectorAll('[role=tab]')){const on=t.id==='t-'+k;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;$('#'+t.getAttribute('aria-controls')).hidden=!on}dlg.scrollTop=0};
+$('#aboutBtn').addEventListener('click',()=>openAbout('manual'));
+$('#aboutLink').addEventListener('click',e=>{e.preventDefault();openAbout('legal')});
+$('#aboutClose').addEventListener('click',()=>dlg.close?dlg.close():dlg.removeAttribute('open'));
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+dlg.querySelector('nav').addEventListener('click',e=>{const t=e.target.closest('[role=tab]');if(t)selTab(t.id.slice(2))});
+dlg.querySelector('nav').addEventListener('keydown',e=>{if(!/Arrow(Left|Right)/.test(e.key))return;const ts=[...dlg.querySelectorAll('[role=tab]')],i=ts.findIndex(t=>t.getAttribute('aria-selected')==='true'),n=ts[(i+(e.key==='ArrowRight'?1:ts.length-1))%ts.length];selTab(n.id.slice(2));n.focus()});
+
+/* ---------- errors & events ---------- */
+function showErr(m){$('#errMsg').textContent=m;$('#err').classList.add('on')}
+function hideErr(){$('#err').classList.remove('on')}
+$('#file').addEventListener('change',e=>{handleFiles(e.target.files);e.target.value=''});
+$('#finderBtn').addEventListener('click',()=>{const on=$('#finder').classList.toggle('on');$('#finderBtn').setAttribute('aria-expanded',on)});
+$('#vars').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b){S.v=+b.dataset.v;onVariant()}});
+$('#pfilter').addEventListener('input',renderParams);
+$('#save').addEventListener('click',save);
+$('#saveTop').addEventListener('click',save);
+$('#showXml').addEventListener('click',()=>{const b=$('#xmlBox'),on=b.style.display!=='block';b.style.display=on?'block':'none';$('#showXml').textContent=on?'Hide data.xml':'Show data.xml';renderTree()});
+$('#copyXml').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#xmlPre').textContent);$('#copyXml').textContent='Copied'}catch{$('#copyXml').textContent='Copy failed, select the text instead'}setTimeout(()=>$('#copyXml').textContent='Copy XML',2000)});
+const syncInst=()=>document.querySelectorAll('.inst').forEach(e=>e.style.display=$('#kind').value==='Instance'?'':'none');
+$('#kind').addEventListener('change',syncInst);
+$('#export').addEventListener('input',e=>{if(e.target.id!=='xmlPre')renderTree()});
+$('#export').addEventListener('change',renderTree);
+const inDoc=e=>!!(e.target&&e.target.closest&&e.target.closest('#docZone'));
+const hasFiles=e=>[...(e.dataTransfer?.types||[])].includes('Files');
+addEventListener('dragover',e=>{if(!hasFiles(e))return;e.preventDefault();const d=inDoc(e);$('#drop').classList.toggle('on',!d);$('#docZone').classList.toggle('over',d)});
+addEventListener('dragleave',e=>{if(!e.relatedTarget){$('#drop').classList.remove('on');$('#docZone').classList.remove('over')}});
+addEventListener('drop',e=>{e.preventDefault();$('#drop').classList.remove('on');$('#docZone').classList.remove('over');if(!e.dataTransfer?.files?.length)return;if(inDoc(e))addDocs(e.dataTransfer.files);else handleFiles(e.dataTransfer.files)});
+syncInst();
+(async()=>{
+  try{
+    const png=await toPng(new TextEncoder().encode(SAMPLE_SVG),'image/svg+xml',512);
+    const fm=png?{'demolink.png':{name:'DemoLink.png',data:png,from:'built-in sample picture'}}:{};
+    const t=$('#sampleEds').textContent.replace(/^\s+/,'');
+    await load([{name:SAMPLE_NAME,bytes:new TextEncoder().encode(t),text:t}],fm,null,true);
+  }catch(e){showErr(e.message)}
+})();
+}
+</script>
+</body>
+</html>
