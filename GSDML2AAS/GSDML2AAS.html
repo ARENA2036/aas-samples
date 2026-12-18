@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GSDML2AAS</title>
+<meta name="claude:search" content="GSDML2AAS reads a PROFINET device description (GSDML), either as XML or as the ZIP package from the manufacturer, and shows the device like a product catalogue page with picture, identification, interface and ports, device access points, module catalogue with I/O data and parameters, and diagnosis texts. It then builds an Asset Administration Shell package (AASX) with Digital Nameplate, Technical Data and Handover Documentation, with the GSDML and uploaded manuals, data sheets, certificates or CAD files attached as documents. A converter and viewer for PROFINET GSD files into AAS, with built-in instructions, disclaimer and GPL license notice.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0a2540;--bg2:#08203a;--bg3:#0d2c4d;--panel:#11365f;--line:rgba(143,211,255,.2);--ink:#fff;--mute:#a9c4dc;--sky:#8fd3ff;--pink:#ff5c8a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+h1,h2,h3{font-weight:300;line-height:1.05;margin:0}
+h2{font-size:clamp(26px,3.2vw,36px)}
+a{color:var(--sky)}
+button,.btn{font:inherit;font-size:16px;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+button:hover,.btn:hover{border-color:var(--sky)}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.pri{background:var(--pink);border-color:var(--pink);color:#2a0612;font-weight:700}
+.pri:hover{border-color:#fff}
+input,select{font:inherit;font-size:16px;min-height:44px;width:100%;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);color:var(--ink)}
+label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+.mute{color:var(--mute)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);font-size:14px;color:var(--mute)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--sky);font-size:14px;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--sky)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{border-bottom:1px solid var(--line)}
+header .w{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding-block:14px}
+.arena{background:#fff;border-radius:8px;padding:0 12px;height:44px;display:inline-flex;align-items:center;flex:none}
+.arena img{height:26px;width:auto;display:block}
+@media(max-width:480px){.arena img{height:20px}}
+.logo{font-size:24px;font-weight:700;letter-spacing:-.01em;margin-right:auto}
+.logo b{color:var(--pink);font-weight:700}
+#drop{position:fixed;inset:0;pointer-events:none;background:rgba(10,37,64,.92);border:3px dashed var(--sky);display:none;place-items:center;font-size:28px;z-index:9;text-align:center;padding:20px}
+#drop.on{display:grid}
+#finder{display:none;border-bottom:1px solid var(--line);background:var(--bg3)}
+#finder.on{display:block}
+#finder .w{padding-block:20px;display:grid;gap:14px}
+#finder ol{margin:0;padding-left:22px;display:grid;gap:4px}
+#err{display:none;background:var(--pink);color:#2a0612;font-weight:600}
+#err.on{display:block}
+#err .w{padding-block:10px}
+</style>
+<header><div class="w">
+  <a class="arena" href="https://arena2036.de/" target="_blank" rel="noopener" title="ARENA2036 e.V."><img alt="ARENA2036" src="data:image/webp;base64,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" width="188" height="26"></a>
+  <div class="logo">GSDML<b>2</b>AAS</div>
+  <label class="btn" for="file" style="color:var(--ink);font-size:16px;display:inline-flex">Open GSDML file…</label>
+  <input id="file" type="file" accept=".xml,.zip,.gsdx,application/xml,application/zip,image/*" multiple hidden>
+  <button id="finderBtn" aria-expanded="false">Where to get a GSDML</button>
+  <button id="aboutBtn" aria-haspopup="dialog">About</button>
+</div></header>
+<div id="finder"><div class="w">
+  <h3 style="font-size:22px">Get the GSDML of a PROFINET device</h3>
+  <ol>
+    <li>Open the download area of the device manufacturer and search for the product or order number. GSDML files are usually listed as <i>GSD</i>, <i>GSDML</i> or <i>device description</i>, often under <i>Software</i> or <i>Configuration files</i>.</li>
+    <li>Download the package. It is usually a ZIP with the GSDML XML (named like <code>GSDML-V2.43-Vendor-Device-20240101.xml</code>) and the device bitmaps.</li>
+    <li>Drop that ZIP anywhere on this page, or use <b>Open GSDML file…</b>. You can also select the XML together with its BMP files.</li>
+  </ol>
+  <p class="mute" style="margin:0;font-size:14px">Engineering tools keep the GSDML files they have installed in their own folders, so you can also take the file from there. A GSDX container (GSDML V2.43 or later) works too. The ZIP is better than the bare XML: it carries the device picture.</p>
+</div></div>
+<div id="err" role="alert"><div class="w" id="errMsg"></div></div>
+<div id="drop">Drop the GSDML (ZIP, GSDX or XML) · documents go in the box under “Save as AASX”</div>
+
+<style>
+#hero{padding-block:clamp(24px,4vw,48px)}
+#hero .w{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,48px);align-items:center}
+@media(max-width:760px){#hero .w{grid-template-columns:minmax(0,1fr)}}
+.pic{background:#fff;border-radius:14px;aspect-ratio:1;display:grid;place-items:center;overflow:hidden;position:relative}
+.pic img{width:72%;height:72%;object-fit:contain}
+.pic .ph{color:#0a2540;text-align:center;padding:20px;font-size:15px}
+.vend{display:flex;align-items:center;gap:12px;color:var(--mute);margin-bottom:10px;flex-wrap:wrap}
+#pname{font-size:clamp(36px,5.4vw,52px);font-weight:300}
+#ptext{font-size:20px;color:var(--sky);margin:8px 0 18px}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));grid-auto-flow:dense;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:20px}
+.facts div{padding:12px 14px;box-shadow:1px 1px 0 var(--line)}
+.facts span{display:block;font-size:13px;color:var(--mute)}
+.facts b{font-size:20px;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.vars button{min-height:36px;font-size:14px;padding:0 12px}
+.vars button[aria-pressed=true]{border-color:var(--sky);background:var(--sky);color:#0a2540}
+#sampleNote{font-size:13px;color:var(--mute);margin-top:14px}
+</style>
+<section id="hero"><div class="w">
+  <div class="pic" id="pic"></div>
+  <div>
+    <div class="vend" id="vend"></div>
+    <h1 id="pname">No GSDML loaded</h1>
+    <p id="ptext"></p>
+    <div class="facts" id="facts"></div>
+    <div class="row" style="margin-bottom:14px">
+      <button class="pri" id="saveTop">Save as AASX</button>
+      <label style="display:flex;align-items:center;gap:8px;width:auto">Language
+        <select id="lang" style="width:auto;min-width:80px"></select></label>
+    </div>
+    <div class="row" id="catLink" style="margin-bottom:12px"></div>
+    <div class="row vars" id="vars"></div>
+    <p id="sampleNote"></p>
+  </div>
+</div></section>
+
+<style>
+#details{background:var(--bg2);border-block:1px solid var(--line);padding-block:clamp(28px,4vw,48px)}
+#details .w{display:grid;gap:36px}
+.sec{display:grid;gap:14px}
+.sec header{all:unset;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:baseline}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:4px 32px}
+.kv div{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.kv span{color:var(--mute);font-size:14px}
+#mfilter{max-width:320px}
+td .id{font-size:13px;color:var(--mute)}
+.num{white-space:nowrap}
+td details{margin-top:6px;font-size:14px}
+td details summary{cursor:pointer;color:var(--sky);font-size:13px}
+td details ul{margin:6px 0 0;padding-left:18px;color:var(--mute)}
+td details li{margin:2px 0}
+td details b{color:var(--ink);font-weight:600}
+.tag{font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);white-space:nowrap;color:var(--mute)}
+.tag.on{border-color:var(--pink);color:var(--pink)}
+</style>
+<section id="details"><div class="w">
+  <div class="sec">
+    <header><h2>Identification and communication</h2></header>
+    <div class="kv" id="ident"></div>
+  </div>
+  <div class="sec">
+    <header><h2>Interface and ports</h2><span class="mute" id="ifNote"></span></header>
+    <div class="kv" id="iface"></div>
+    <div class="scroll"><table class="stack" id="ports"><thead><tr><th>Port</th><th>Subslot</th><th>Ident number</th><th>Medium (MAU type)</th><th>Rx / Tx delay</th></tr></thead><tbody></tbody></table></div>
+  </div>
+  <div class="sec">
+    <header><h2>Modules</h2><span class="mute" id="modCount"></span>
+      <input id="mfilter" type="search" placeholder="Filter by name, order number or category" aria-label="Filter modules" style="margin-left:auto"></header>
+    <div class="scroll"><table class="stack" id="mods"><thead><tr><th>Slots</th><th>Module</th><th>Order number</th><th>Ident number</th><th>Input</th><th>Output</th></tr></thead><tbody></tbody></table></div>
+  </div>
+  <div class="sec">
+    <header><h2>Diagnosis</h2></header>
+    <div id="diag"></div>
+  </div>
+</div></section>
+
+<style>
+#export{background:var(--bg3);padding-block:clamp(28px,4vw,48px)}
+#export .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+@media(max-width:860px){#export .w{grid-template-columns:minmax(0,1fr)}}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form .full{grid-column:1/-1}
+@media(max-width:480px){.form{grid-template-columns:minmax(0,1fr)}}
+.checks{display:grid;gap:6px}
+.checks label{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:36px}
+.checks input{width:22px;min-height:22px;height:22px;accent-color:var(--pink)}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0}
+legend{color:var(--sky);font-size:14px;padding:0 6px}
+#status{min-height:24px;font-size:15px}
+.tree{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;max-height:620px;overflow:auto}
+.tree details{margin-left:14px}
+.tree>details{margin-left:0}
+.tree summary{cursor:pointer;padding:2px 0}
+.tree .el{margin-left:14px;padding:2px 0;display:flex;gap:8px;flex-wrap:wrap}
+.tree .k{color:var(--sky)}
+.tree .t{color:var(--mute);font-size:12px}
+.tree .v{overflow-wrap:anywhere}
+#docZone{display:grid;gap:10px}
+#docZone.over{border-color:var(--pink);background:rgba(255,92,138,.08)}
+.doc{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;background:var(--bg)}
+.doc .hd{grid-column:1/-1;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.doc .hd b{font-weight:600;overflow-wrap:anywhere}
+.doc .hd button{min-height:36px;font-size:14px;padding:0 12px}
+.doc .full{grid-column:1/-1}
+@media(max-width:480px){.doc{grid-template-columns:minmax(0,1fr)}}
+#xmlBox{display:none}
+#xmlBox pre{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;max-height:420px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<section id="export"><div class="w">
+  <div style="display:grid;gap:16px;align-content:start">
+    <h2>Save as AASX</h2>
+    <p class="mute" style="margin:0">The package holds the AAS (metamodel V3.0, XML) with Digital Nameplate 3.0, Technical Data 1.2 and Handover Documentation 1.2 for the selected device access point. The GSDML itself is attached as a handover document. Every value taken from the GSDML carries a <code>GSDML:Source</code> qualifier naming where it came from.</p>
+    <div class="form">
+      <label class="full">ID base (IRI prefix for AAS, asset and submodel ids)<input id="base" value="https://example.com/aas"></label>
+      <label>Manufacturer name<input id="manu"></label>
+      <label>Asset kind<select id="kind"><option value="Type">Type (device type)</option><option value="Instance">Instance (one device)</option></select></label>
+      <label class="inst">Serial number<input id="serial" placeholder="I&amp;M0 serial number"></label>
+      <label class="inst">Hardware version<input id="hw" placeholder="I&amp;M0 hardware revision"></label>
+      <label class="inst">Firmware version<input id="fw" placeholder="I&amp;M0 software revision"></label>
+      <label class="full">Online product catalogue URL (written to URIOfTheProduct)<input id="uri" type="url" inputmode="url" placeholder="https://… product page in the manufacturer's catalogue"><span id="uriHint" style="font-size:13px"></span></label>
+      <label>Street<input id="street"></label>
+      <label>Postcode<input id="zip"></label>
+      <label>City<input id="city"></label>
+      <label>Country code<input id="country" placeholder="DE"></label>
+    </div>
+    <fieldset class="checks"><legend>Submodels and files</legend>
+      <label><input type="checkbox" id="smNp" checked> Digital Nameplate</label>
+      <label><input type="checkbox" id="smTd" checked> Technical Data</label>
+      <label><input type="checkbox" id="incMods" checked> Module catalogue in Technical Data</label>
+      <label><input type="checkbox" id="smHo" checked> GSDML as handover document</label>
+      <label><input type="checkbox" id="incZip" checked> Also attach the original GSDML package (if loaded from a ZIP)</label>
+      <label><input type="checkbox" id="incImg" checked> Attach device picture</label>
+    </fieldset>
+    <fieldset id="docZone"><legend>Additional documents</legend>
+      <p class="mute" style="margin:0;font-size:14px">Manuals, data sheets, certificates, CAD files, drawings. Each file becomes a document in the Handover Documentation, classified by VDI 2770. Drop files on this box or add them here.</p>
+      <div class="row"><label class="btn" for="docFile" style="color:var(--ink);font-size:16px;display:inline-flex">Add files…</label><span class="mute" id="docSum" style="font-size:14px"></span></div>
+      <input id="docFile" type="file" multiple hidden>
+      <div id="docList" style="display:grid;gap:10px"></div>
+    </fieldset>
+    <div class="row"><button class="pri" id="save">Save as AASX</button><button id="showXml">Show data.xml</button></div>
+    <div id="status" role="status"></div>
+  </div>
+  <div style="display:grid;gap:12px;align-content:start">
+    <h3 style="font-size:22px">What the AAS will contain</h3>
+    <div class="tree" id="tree"></div>
+    <div id="xmlBox"><div class="row" style="margin-bottom:8px"><button id="copyXml">Copy XML</button></div><pre id="xmlPre"></pre></div>
+  </div>
+</div></section>
+
+<style>
+#about{width:min(860px,calc(100vw - 24px));max-height:calc(100vh - 40px);padding:0;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink)}
+#about::backdrop{background:rgba(4,16,30,.75)}
+#about .top{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:16px 20px 0;display:grid;gap:12px;z-index:1}
+#about .top div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#about h2{font-size:30px}
+#about nav{display:flex;gap:4px;overflow-x:auto}
+#about nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--mute);padding:0 14px}
+#about nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--pink)}
+#about .body{padding:8px 20px 24px}
+#about .body h3{font-size:20px;font-weight:600;margin:22px 0 6px}
+#about .body p,#about .body li{color:#dce9f5;max-width:70ch}
+#about .body ol,#about .body ul{padding-left:22px}
+#about .body li{margin:4px 0}
+#about [role=tabpanel][hidden]{display:none}
+#about .note{border-left:3px solid var(--pink);padding:8px 14px;background:var(--bg2);border-radius:0 8px 8px 0}
+#about pre{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:13px;white-space:pre-wrap}
+</style>
+<dialog id="about" aria-labelledby="aboutTitle">
+  <div class="top">
+    <div><h2 id="aboutTitle">About GSDML2AAS</h2><button id="aboutClose" aria-label="Close">Close</button></div>
+    <nav role="tablist">
+      <button role="tab" id="t-manual" aria-controls="p-manual" aria-selected="true">Instructions</button>
+      <button role="tab" id="t-legal" aria-controls="p-legal" aria-selected="false">Disclaimer</button>
+      <button role="tab" id="t-license" aria-controls="p-license" aria-selected="false">License</button>
+    </nav>
+  </div>
+  <div class="body">
+    <section role="tabpanel" id="p-manual" aria-labelledby="t-manual">
+      <p>GSDML2AAS turns the PROFINET device description (GSDML) of a device into an Asset Administration Shell (AAS) and saves it as an AASX package. It also shows the device like a product catalogue page. Everything runs in your browser: no file is uploaded to a server.</p>
+      <h3>1. Load a GSDML</h3>
+      <ul>
+        <li><b>From a file:</b> click <b>Open GSDML file…</b> or drop a file anywhere on the page. The bare GSDML XML, the manufacturer's ZIP package and a GSDX container all work (GSDML V2.1 and later). The ZIP is better: it also brings the device bitmap. With a bare XML, you can select the BMP files together with it.</li>
+        <li>If a ZIP holds several GSDML files, the one with the newest date in its file name is loaded.</li>
+        <li><b>Where to get a GSDML</b> explains where manufacturers publish their GSDML files.</li>
+      </ul>
+      <h3>2. Check the device</h3>
+      <ul>
+        <li>A GSDML can describe several <b>device access points (DAPs)</b>, for example interface modules with different firmware versions. Pick the DAP with the buttons below the facts: the AAS is built for the selected DAP.</li>
+        <li><b>Language</b> switches between the languages in the GSDML.</li>
+        <li><b>Identification and communication</b>, <b>Interface and ports</b>, <b>Modules</b> (filterable, with I/O data and parameters) and <b>Diagnosis</b> list what the GSDML defines for the selected DAP.</li>
+      </ul>
+      <h3>3. Set up the AAS</h3>
+      <ul>
+        <li><b>ID base</b> is the IRI prefix for the AAS, asset and submodel ids. Replace the example.com default with your own namespace.</li>
+        <li><b>Asset kind:</b> <i>Type</i> describes the device type. <i>Instance</i> describes one device and asks for serial number and hardware and firmware versions, which a device reports in its I&amp;M0 record.</li>
+        <li><b>Online product catalogue URL:</b> the device's page in the manufacturer's online catalogue. It is written to <code>URIOfTheProduct</code> in the Digital Nameplate and shown as a link at the top of the page. Left empty, the asset id is used instead.</li>
+        <li><b>Manufacturer name</b> and address go into the Digital Nameplate. The GSDML often holds only a short vendor name, so enter the legal name.</li>
+        <li>Choose the submodels: Digital Nameplate 3.0, Technical Data 1.2 (optionally with the module catalogue), and the GSDML as a document in Handover Documentation 1.2.</li>
+        <li><b>Additional documents:</b> add manuals, data sheets, certificates, CAD files or drawings. Each becomes its own document in the Handover Documentation. Check the guessed VDI 2770 class, title, language and version.</li>
+      </ul>
+      <h3>4. Save</h3>
+      <ul>
+        <li>The tree on the right shows what the AAS will contain. <b>Show data.xml</b> shows the raw AAS XML.</li>
+        <li>Click <b>Save as AASX</b>. If the viewer only allows known file types, the file arrives as <code>.aasx.zip</code>: remove <code>.zip</code> to open it in an AAS tool such as AASX Package Explorer.</li>
+      </ul>
+      <h3>How GSDML data is mapped</h3>
+      <ul>
+        <li><b>Nameplate:</b> vendor name, DAP name and info text, product family, order number (order code and article number), hardware and software release of the DAP.</li>
+        <li><b>Technical Data:</b> device picture, PROFINET Vendor ID and Device ID, PNIO version, conformance, netload and application class, RT classes, send clock, minimum device interval, media redundancy, ports and media, maximum I/O lengths, and optionally the catalogue of usable modules with order numbers and I/O lengths.</li>
+        <li><b>Handover Documentation:</b> the GSDML XML (and optionally its ZIP), classified as VDI 2770 02-01 and 03-01 and as "GSDML", plus your additional documents.</li>
+        <li>Device bitmaps (BMP) are converted to PNG for the AASX.</li>
+        <li>Every value taken from the GSDML carries a qualifier <code>GSDML:Source</code> that names where in the GSDML it came from.</li>
+        <li>Electrical and mechanical data (supply voltage, current, housing, ambient temperature) are not part of a GSDML. Add them from the data sheet.</li>
+      </ul>
+    </section>
+    <section role="tabpanel" id="p-legal" aria-labelledby="t-legal" hidden>
+      <h3>No warranty</h3>
+      <p>GSDML2AAS is provided "as is", without warranty of any kind, express or implied, including fitness for a particular purpose. Use is at your own risk. To the extent permitted by law, the authors accept no liability for damage resulting from its use or from the files it creates.</p>
+      <h3>Check the results</h3>
+      <p>The AAS is generated automatically from the GSDML and from what you enter. It may be incomplete or contain errors. Check every generated package before using it in engineering, operation, procurement or any safety-related context. The generated files do not replace the manufacturer's official documentation, data sheets or declarations. Use the original GSDML, not the AAS, to configure a PROFINET controller.</p>
+      <p class="note">Semantic ids for PROFINET specific properties use the placeholder namespace https://example.com/semantics/profinet/, and ids use example.com unless you change the ID base. Before you use the files productively, check the ECLASS IRDIs and IDTA template ids against the official IDTA submodel templates.</p>
+      <h3>Third-party content</h3>
+      <p>GSDML files, device pictures and documents belong to their manufacturers and remain subject to their terms. Load and distribute only material you are allowed to use. The sample shown at start ("DemoStation" by "Sample Automation") is a fictional device written for this app; it describes no real product.</p>
+      <h3>Trademarks and affiliation</h3>
+      <p>PROFINET is a registered trademark of PROFIBUS Nutzerorganisation e.V. (PNO). GSDML is specified by PROFIBUS &amp; PROFINET International (PI). Asset Administration Shell submodel templates are published by the Industrial Digital Twin Association (IDTA). All other names and trademarks belong to their owners. GSDML2AAS is an independent tool, not affiliated with or endorsed by any of these organisations or by device manufacturers. The ARENA2036 name and logo belong to ARENA2036 e.V.</p>
+      <h3>Privacy</h3>
+      <p>Files you load are processed only in your browser. GSDML2AAS sends no data to a server. Fonts and the ZIP library are loaded from public CDNs (fonts.googleapis.com, cdnjs.cloudflare.com).</p>
+    </section>
+    <section role="tabpanel" id="p-license" aria-labelledby="t-license" hidden>
+      <h3>GNU General Public License, version 3 or later</h3>
+      <pre>GSDML2AAS – GSDML to Asset Administration Shell converter
+Copyright (C) 2026 Markus Rentschler, ARENA2036 e.V.
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see &lt;https://www.gnu.org/licenses/&gt;.</pre>
+      <p>Full license text: <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">gnu.org/licenses/gpl-3.0.html</a>. In short: you may use, study, share and change GSDML2AAS. If you pass on the tool or a changed version, you must do so under the same license and make the source code available. This page is its own source code.</p>
+      <p>The license covers the GSDML2AAS program. AASX files you create with it are your output: the GPL does not apply to them. Third-party content inside them, such as GSDML files, pictures and documents, keeps its own terms.</p>
+      <h3>Third-party components</h3>
+      <ul>
+        <li><b>JSZip</b> 3.10.1, © Stuart Knightley and contributors, dual-licensed under MIT or GPLv3. Used here under GPLv3.</li>
+        <li><b>Hanken Grotesk</b> typeface, SIL Open Font License 1.1, served by Google Fonts.</li>
+        <li><b>ARENA2036 logo</b>, © ARENA2036 e.V. The logo is not covered by the GPL. If you redistribute a changed version of GSDML2AAS, you may need ARENA2036 e.V.'s permission to keep the logo.</li>
+      </ul>
+    </section>
+  </div>
+</dialog>
+<footer style="border-top:1px solid var(--line)"><div class="w mute" style="padding-block:18px;font-size:14px">GSDML2AAS · reads PROFINET GSDML V2.x (XML, ZIP or GSDX) · writes AAS V3.0 XML in an AASX package. Semantic ids for PROFINET specific properties use the placeholder namespace https://example.com/semantics/profinet/ until a standard mapping exists. · Free software under GPL-3.0-or-later, without warranty. <a href="#about" id="aboutLink">About, disclaimer and license</a></div></footer>
+
+<script type="text/plain" id="sampleXml"><?xml version="1.0" encoding="UTF-8"?>
+<ISO15745Profile xmlns="http://www.profibus.com/GSDML/2003/11/DeviceProfile" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.profibus.com/GSDML/2003/11/DeviceProfile ..\xsd\GSDML-DeviceProfile-V2.35.xsd">
+	<!-- Fictional sample device written for GSDML2AAS. It describes no real product. -->
+	<ProfileHeader>
+		<ProfileIdentification>PROFINET Device Profile</ProfileIdentification>
+		<ProfileRevision>1.00</ProfileRevision>
+		<ProfileName>Device Profile for PROFINET Devices</ProfileName>
+		<ProfileSource>PROFIBUS Nutzerorganisation e. V. (PNO)</ProfileSource>
+		<ProfileClassID>Device</ProfileClassID>
+		<ISO15745Reference>
+			<ISO15745Part>4</ISO15745Part>
+			<ISO15745Edition>1</ISO15745Edition>
+			<ProfileTechnology>GSDML</ProfileTechnology>
+		</ISO15745Reference>
+	</ProfileHeader>
+	<ProfileBody>
+		<DeviceIdentity VendorID="0xF000" DeviceID="0x0101">
+			<InfoText TextId="T_DEVICE_INFO"/>
+			<VendorName Value="Sample Automation"/>
+		</DeviceIdentity>
+		<DeviceFunction>
+			<Family MainFamily="I/O" ProductFamily="DemoStation"/>
+		</DeviceFunction>
+		<ApplicationProcess>
+			<DeviceAccessPointList>
+				<DeviceAccessPointItem ID="DAP_V21" PNIO_Version="V2.35" PhysicalSlots="0..8" ModuleIdentNumber="0x00010021" MinDeviceInterval="8" DNS_CompatibleName="demostation-im2p" FixedInSlots="0" ObjectUUID_LocalIndex="1" RequiredSchemaVersion="V2.35" DeviceAccessSupported="false" MultipleWriteSupported="true" SharedDeviceSupported="true" CheckDeviceID_Allowed="true" NameOfStationNotTransferable="false" LLDP_NoD_Supported="true" ResetToFactoryModes="1..2">
+					<ModuleInfo>
+						<Name TextId="T_DAP_V21_NAME"/>
+						<InfoText TextId="T_DAP_V21_INFO"/>
+						<VendorName Value="Sample Automation"/>
+						<OrderNumber Value="DS-IM2P-0021"/>
+						<HardwareRelease Value="2"/>
+						<SoftwareRelease Value="V2.1.0"/>
+					</ModuleInfo>
+					<CertificationInfo ConformanceClass="C" ApplicationClass="Isochronous" NetloadClass="III"/>
+					<IOConfigData MaxInputLength="512" MaxOutputLength="512"/>
+					<UseableModules>
+						<ModuleItemRef ModuleItemTarget="MOD_DI16" AllowedInSlots="1..8"/>
+						<ModuleItemRef ModuleItemTarget="MOD_DQ8" AllowedInSlots="1..8"/>
+						<ModuleItemRef ModuleItemTarget="MOD_AI4" AllowedInSlots="1..8"/>
+						<ModuleItemRef ModuleItemTarget="MOD_AQ2" AllowedInSlots="1..8"/>
+						<ModuleItemRef ModuleItemTarget="MOD_PS" AllowedInSlots="1..8"/>
+					</UseableModules>
+					<VirtualSubmoduleList>
+						<VirtualSubmoduleItem ID="SUB_DAP_V21" SubmoduleIdentNumber="0x00000001" Writeable_IM_Records="1 2 3 4" MayIssueProcessAlarm="false">
+							<IOData/>
+							<ModuleInfo>
+								<Name TextId="T_DAP_V21_NAME"/>
+								<InfoText TextId="T_DAP_V21_INFO"/>
+							</ModuleInfo>
+						</VirtualSubmoduleItem>
+					</VirtualSubmoduleList>
+					<SystemDefinedSubmoduleList>
+						<InterfaceSubmoduleItem ID="IF_V21" SubmoduleIdentNumber="0x00008000" SubslotNumber="32768" TextId="T_IF" SupportedRT_Classes="RT_CLASS_1;RT_CLASS_3" SupportedProtocols="SNMP;LLDP" DCP_HelloSupported="true" PTP_BoundarySupported="true" DCP_BoundarySupported="true">
+							<ApplicationRelations StartupMode="Advanced;Legacy">
+								<TimingProperties SendClock="8 16 32 64 128" ReductionRatio="1 2 4 8 16 32 64 128 256 512"/>
+							</ApplicationRelations>
+							<SynchronisationMode SupportedRole="SyncSlave" MaxLocalJitter="50" T_PLL_MAX="1000" SupportedSyncProtocols="PTCP"/>
+							<MediaRedundancy SupportedRole="Client"/>
+						</InterfaceSubmoduleItem>
+						<PortSubmoduleItem ID="P1_V21" SubmoduleIdentNumber="0x00008001" SubslotNumber="32769" TextId="T_P1" MaxPortRxDelay="350" MaxPortTxDelay="160">
+							<MAUTypeList>
+								<MAUTypeItem Value="16"/>
+							</MAUTypeList>
+						</PortSubmoduleItem>
+						<PortSubmoduleItem ID="P2_V21" SubmoduleIdentNumber="0x00008002" SubslotNumber="32770" TextId="T_P2" MaxPortRxDelay="350" MaxPortTxDelay="160">
+							<MAUTypeList>
+								<MAUTypeItem Value="16"/>
+							</MAUTypeList>
+						</PortSubmoduleItem>
+					</SystemDefinedSubmoduleList>
+					<Graphics>
+						<GraphicItemRef Type="DeviceSymbol" GraphicItemTarget="G_IM2P"/>
+					</Graphics>
+				</DeviceAccessPointItem>
+				<DeviceAccessPointItem ID="DAP_V10" PNIO_Version="V2.3" PhysicalSlots="0..8" ModuleIdentNumber="0x00010010" MinDeviceInterval="32" DNS_CompatibleName="demostation-im2p" FixedInSlots="0" ObjectUUID_LocalIndex="2" DeviceAccessSupported="false" MultipleWriteSupported="true" CheckDeviceID_Allowed="true" NameOfStationNotTransferable="false" LLDP_NoD_Supported="true" ResetToFactoryModes="2">
+					<ModuleInfo>
+						<Name TextId="T_DAP_V10_NAME"/>
+						<InfoText TextId="T_DAP_V10_INFO"/>
+						<VendorName Value="Sample Automation"/>
+						<OrderNumber Value="DS-IM2P-0010"/>
+						<HardwareRelease Value="1"/>
+						<SoftwareRelease Value="V1.0.4"/>
+					</ModuleInfo>
+					<CertificationInfo ConformanceClass="B" ApplicationClass="" NetloadClass="II"/>
+					<IOConfigData MaxInputLength="256" MaxOutputLength="256"/>
+					<UseableModules>
+						<ModuleItemRef ModuleItemTarget="MOD_DI16" AllowedInSlots="1..8"/>
+						<ModuleItemRef ModuleItemTarget="MOD_DQ8" AllowedInSlots="1..8"/>
+						<ModuleItemRef ModuleItemTarget="MOD_PS" AllowedInSlots="1..8"/>
+					</UseableModules>
+					<VirtualSubmoduleList>
+						<VirtualSubmoduleItem ID="SUB_DAP_V10" SubmoduleIdentNumber="0x00000001" Writeable_IM_Records="1 2 3" MayIssueProcessAlarm="false">
+							<IOData/>
+							<ModuleInfo>
+								<Name TextId="T_DAP_V10_NAME"/>
+								<InfoText TextId="T_DAP_V10_INFO"/>
+							</ModuleInfo>
+						</VirtualSubmoduleItem>
+					</VirtualSubmoduleList>
+					<SystemDefinedSubmoduleList>
+						<InterfaceSubmoduleItem ID="IF_V10" SubmoduleIdentNumber="0x00008000" SubslotNumber="32768" TextId="T_IF" SupportedRT_Classes="RT_CLASS_1" SupportedProtocols="SNMP;LLDP">
+							<ApplicationRelations StartupMode="Advanced;Legacy">
+								<TimingProperties SendClock="32" ReductionRatio="1 2 4 8 16 32 64 128 256 512"/>
+							</ApplicationRelations>
+							<MediaRedundancy SupportedRole="Client"/>
+						</InterfaceSubmoduleItem>
+						<PortSubmoduleItem ID="P1_V10" SubmoduleIdentNumber="0x00008001" SubslotNumber="32769" TextId="T_P1" MaxPortRxDelay="350" MaxPortTxDelay="160">
+							<MAUTypeList>
+								<MAUTypeItem Value="16"/>
+							</MAUTypeList>
+						</PortSubmoduleItem>
+						<PortSubmoduleItem ID="P2_V10" SubmoduleIdentNumber="0x00008002" SubslotNumber="32770" TextId="T_P2" MaxPortRxDelay="350" MaxPortTxDelay="160">
+							<MAUTypeList>
+								<MAUTypeItem Value="16"/>
+							</MAUTypeList>
+						</PortSubmoduleItem>
+					</SystemDefinedSubmoduleList>
+					<Graphics>
+						<GraphicItemRef Type="DeviceSymbol" GraphicItemTarget="G_IM2P"/>
+					</Graphics>
+				</DeviceAccessPointItem>
+			</DeviceAccessPointList>
+			<ModuleList>
+				<ModuleItem ID="MOD_DI16" ModuleIdentNumber="0x00002016">
+					<ModuleInfo CategoryRef="CAT_DI">
+						<Name TextId="T_DI16_NAME"/>
+						<InfoText TextId="T_DI16_INFO"/>
+						<OrderNumber Value="DS-DI16-24DC"/>
+						<HardwareRelease Value="1"/>
+						<SoftwareRelease Value="V1.2.0"/>
+					</ModuleInfo>
+					<VirtualSubmoduleList>
+						<VirtualSubmoduleItem ID="SUB_DI16" SubmoduleIdentNumber="0x00000016" MayIssueProcessAlarm="true">
+							<IOData>
+								<Input Consistency="All items consistency">
+									<DataItem DataType="Unsigned16" TextId="T_DI16_DATA" UseAsBits="true"/>
+								</Input>
+							</IOData>
+							<RecordDataList>
+								<ParameterRecordDataItem Index="128" Length="2">
+									<Name TextId="T_PAR_DI"/>
+									<Ref DataType="Unsigned8" ByteOffset="0" DefaultValue="3" AllowedValues="0..4" ValueItemTarget="VI_FILTER" TextId="T_PAR_FILTER"/>
+									<Ref DataType="Bit" ByteOffset="1" BitOffset="0" DefaultValue="1" AllowedValues="0..1" ValueItemTarget="VI_ONOFF" TextId="T_PAR_DIAG_WB"/>
+								</ParameterRecordDataItem>
+							</RecordDataList>
+							<ModuleInfo>
+								<Name TextId="T_DI16_NAME"/>
+								<InfoText TextId="T_DI16_INFO"/>
+							</ModuleInfo>
+						</VirtualSubmoduleItem>
+					</VirtualSubmoduleList>
+				</ModuleItem>
+				<ModuleItem ID="MOD_DQ8" ModuleIdentNumber="0x00003008">
+					<ModuleInfo CategoryRef="CAT_DQ">
+						<Name TextId="T_DQ8_NAME"/>
+						<InfoText TextId="T_DQ8_INFO"/>
+						<OrderNumber Value="DS-DQ8-24DC05"/>
+						<HardwareRelease Value="1"/>
+						<SoftwareRelease Value="V1.1.0"/>
+					</ModuleInfo>
+					<VirtualSubmoduleList>
+						<VirtualSubmoduleItem ID="SUB_DQ8" SubmoduleIdentNumber="0x00000008" MayIssueProcessAlarm="false">
+							<IOData>
+								<Output Consistency="All items consistency">
+									<DataItem DataType="Unsigned8" TextId="T_DQ8_DATA" UseAsBits="true"/>
+								</Output>
+							</IOData>
+							<RecordDataList>
+								<ParameterRecordDataItem Index="128" Length="1">
+									<Name TextId="T_PAR_DQ"/>
+									<Ref DataType="Unsigned8" ByteOffset="0" DefaultValue="0" AllowedValues="0..2" ValueItemTarget="VI_SUBST" TextId="T_PAR_SUBST"/>
+								</ParameterRecordDataItem>
+							</RecordDataList>
+							<ModuleInfo>
+								<Name TextId="T_DQ8_NAME"/>
+								<InfoText TextId="T_DQ8_INFO"/>
+							</ModuleInfo>
+						</VirtualSubmoduleItem>
+					</VirtualSubmoduleList>
+				</ModuleItem>
+				<ModuleItem ID="MOD_AI4" ModuleIdentNumber="0x00004004">
+					<ModuleInfo CategoryRef="CAT_AI">
+						<Name TextId="T_AI4_NAME"/>
+						<InfoText TextId="T_AI4_INFO"/>
+						<OrderNumber Value="DS-AI4-UI16"/>
+						<HardwareRelease Value="2"/>
+						<SoftwareRelease Value="V2.0.1"/>
+					</ModuleInfo>
+					<VirtualSubmoduleList>
+						<VirtualSubmoduleItem ID="SUB_AI4" SubmoduleIdentNumber="0x00000044" MayIssueProcessAlarm="true">
+							<IOData>
+								<Input Consistency="Item consistency">
+									<DataItem DataType="Integer16" TextId="T_AI_CH0"/>
+									<DataItem DataType="Integer16" TextId="T_AI_CH1"/>
+									<DataItem DataType="Integer16" TextId="T_AI_CH2"/>
+									<DataItem DataType="Integer16" TextId="T_AI_CH3"/>
+								</Input>
+							</IOData>
+							<RecordDataList>
+								<ParameterRecordDataItem Index="128" Length="4">
+									<Name TextId="T_PAR_AI"/>
+									<Ref DataType="Unsigned8" ByteOffset="0" DefaultValue="1" AllowedValues="0..3" ValueItemTarget="VI_RANGE" TextId="T_PAR_RANGE_CH0"/>
+									<Ref DataType="Unsigned8" ByteOffset="1" DefaultValue="1" AllowedValues="0..3" ValueItemTarget="VI_RANGE" TextId="T_PAR_RANGE_CH1"/>
+									<Ref DataType="Unsigned8" ByteOffset="2" DefaultValue="1" AllowedValues="0..3" ValueItemTarget="VI_RANGE" TextId="T_PAR_RANGE_CH2"/>
+									<Ref DataType="Unsigned8" ByteOffset="3" DefaultValue="1" AllowedValues="0..3" ValueItemTarget="VI_RANGE" TextId="T_PAR_RANGE_CH3"/>
+								</ParameterRecordDataItem>
+							</RecordDataList>
+							<ModuleInfo>
+								<Name TextId="T_AI4_NAME"/>
+								<InfoText TextId="T_AI4_INFO"/>
+							</ModuleInfo>
+						</VirtualSubmoduleItem>
+					</VirtualSubmoduleList>
+				</ModuleItem>
+				<ModuleItem ID="MOD_AQ2" ModuleIdentNumber="0x00005002">
+					<ModuleInfo CategoryRef="CAT_AQ">
+						<Name TextId="T_AQ2_NAME"/>
+						<InfoText TextId="T_AQ2_INFO"/>
+						<OrderNumber Value="DS-AQ2-UI16"/>
+						<HardwareRelease Value="1"/>
+						<SoftwareRelease Value="V1.0.0"/>
+					</ModuleInfo>
+					<VirtualSubmoduleList>
+						<VirtualSubmoduleItem ID="SUB_AQ2" SubmoduleIdentNumber="0x00000052" MayIssueProcessAlarm="false">
+							<IOData>
+								<Output Consistency="Item consistency">
+									<DataItem DataType="Integer16" TextId="T_AQ_CH0"/>
+									<DataItem DataType="Integer16" TextId="T_AQ_CH1"/>
+								</Output>
+							</IOData>
+							<ModuleInfo>
+								<Name TextId="T_AQ2_NAME"/>
+								<InfoText TextId="T_AQ2_INFO"/>
+							</ModuleInfo>
+						</VirtualSubmoduleItem>
+					</VirtualSubmoduleList>
+				</ModuleItem>
+				<ModuleItem ID="MOD_PS" ModuleIdentNumber="0x00009001">
+					<ModuleInfo CategoryRef="CAT_PS">
+						<Name TextId="T_PS_NAME"/>
+						<InfoText TextId="T_PS_INFO"/>
+						<OrderNumber Value="DS-PM-24DC"/>
+						<HardwareRelease Value="1"/>
+						<SoftwareRelease Value="V1.0.0"/>
+					</ModuleInfo>
+					<VirtualSubmoduleList>
+						<VirtualSubmoduleItem ID="SUB_PS" SubmoduleIdentNumber="0x00000091" MayIssueProcessAlarm="false">
+							<IOData/>
+							<ModuleInfo>
+								<Name TextId="T_PS_NAME"/>
+								<InfoText TextId="T_PS_INFO"/>
+							</ModuleInfo>
+						</VirtualSubmoduleItem>
+					</VirtualSubmoduleList>
+				</ModuleItem>
+			</ModuleList>
+			<ValueList>
+				<ValueItem ID="VI_FILTER">
+					<Assignments>
+						<Assign Content="0" TextId="T_V_F0"/>
+						<Assign Content="1" TextId="T_V_F1"/>
+						<Assign Content="2" TextId="T_V_F2"/>
+						<Assign Content="3" TextId="T_V_F3"/>
+						<Assign Content="4" TextId="T_V_F4"/>
+					</Assignments>
+				</ValueItem>
+				<ValueItem ID="VI_ONOFF">
+					<Assignments>
+						<Assign Content="0" TextId="T_V_OFF"/>
+						<Assign Content="1" TextId="T_V_ON"/>
+					</Assignments>
+				</ValueItem>
+				<ValueItem ID="VI_SUBST">
+					<Assignments>
+						<Assign Content="0" TextId="T_V_S0"/>
+						<Assign Content="1" TextId="T_V_S1"/>
+						<Assign Content="2" TextId="T_V_S2"/>
+					</Assignments>
+				</ValueItem>
+				<ValueItem ID="VI_RANGE">
+					<Assignments>
+						<Assign Content="0" TextId="T_V_R0"/>
+						<Assign Content="1" TextId="T_V_R1"/>
+						<Assign Content="2" TextId="T_V_R2"/>
+						<Assign Content="3" TextId="T_V_R3"/>
+					</Assignments>
+				</ValueItem>
+			</ValueList>
+			<ChannelDiagList>
+				<ChannelDiagItem ErrorType="1">
+					<Name TextId="T_D1"/>
+					<Help TextId="T_D1_H"/>
+				</ChannelDiagItem>
+				<ChannelDiagItem ErrorType="2">
+					<Name TextId="T_D2"/>
+					<Help TextId="T_D2_H"/>
+				</ChannelDiagItem>
+				<ChannelDiagItem ErrorType="6">
+					<Name TextId="T_D6"/>
+					<Help TextId="T_D6_H"/>
+				</ChannelDiagItem>
+				<ChannelDiagItem ErrorType="256">
+					<Name TextId="T_D256"/>
+					<Help TextId="T_D256_H"/>
+				</ChannelDiagItem>
+			</ChannelDiagList>
+			<GraphicsList>
+				<GraphicItem ID="G_IM2P" GraphicFile="GSDML-F000-0101-DemoStation"/>
+			</GraphicsList>
+			<CategoryList>
+				<CategoryItem ID="CAT_DI" TextId="T_CAT_DI"/>
+				<CategoryItem ID="CAT_DQ" TextId="T_CAT_DQ"/>
+				<CategoryItem ID="CAT_AI" TextId="T_CAT_AI"/>
+				<CategoryItem ID="CAT_AQ" TextId="T_CAT_AQ"/>
+				<CategoryItem ID="CAT_PS" TextId="T_CAT_PS"/>
+			</CategoryList>
+			<ExternalTextList>
+				<PrimaryLanguage>
+					<Text TextId="T_DEVICE_INFO" Value="DemoStation: modular I/O station with PROFINET interface. Fictional sample device."/>
+					<Text TextId="T_DAP_V21_NAME" Value="IM 2P DemoStation V2.1"/>
+					<Text TextId="T_DAP_V21_INFO" Value="Interface module, 2 ports, RT and IRT, MRP client, up to 8 I/O modules"/>
+					<Text TextId="T_DAP_V10_NAME" Value="IM 2P DemoStation V1.0"/>
+					<Text TextId="T_DAP_V10_INFO" Value="Interface module, 2 ports, RT, MRP client, up to 8 I/O modules"/>
+					<Text TextId="T_IF" Value="X1"/>
+					<Text TextId="T_P1" Value="X1 P1"/>
+					<Text TextId="T_P2" Value="X1 P2"/>
+					<Text TextId="T_DI16_NAME" Value="DI 16x24VDC"/>
+					<Text TextId="T_DI16_INFO" Value="Digital input module, 16 channels, 24 V DC, type 3"/>
+					<Text TextId="T_DI16_DATA" Value="Inputs DI0 to DI15"/>
+					<Text TextId="T_DQ8_NAME" Value="DQ 8x24VDC/0.5A"/>
+					<Text TextId="T_DQ8_INFO" Value="Digital output module, 8 channels, 24 V DC, 0.5 A per channel"/>
+					<Text TextId="T_DQ8_DATA" Value="Outputs DQ0 to DQ7"/>
+					<Text TextId="T_AI4_NAME" Value="AI 4xU/I 16bit"/>
+					<Text TextId="T_AI4_INFO" Value="Analog input module, 4 channels, voltage or current, 16 bit"/>
+					<Text TextId="T_AI_CH0" Value="Channel 0"/>
+					<Text TextId="T_AI_CH1" Value="Channel 1"/>
+					<Text TextId="T_AI_CH2" Value="Channel 2"/>
+					<Text TextId="T_AI_CH3" Value="Channel 3"/>
+					<Text TextId="T_AQ2_NAME" Value="AQ 2xU/I 16bit"/>
+					<Text TextId="T_AQ2_INFO" Value="Analog output module, 2 channels, voltage or current, 16 bit"/>
+					<Text TextId="T_AQ_CH0" Value="Channel 0"/>
+					<Text TextId="T_AQ_CH1" Value="Channel 1"/>
+					<Text TextId="T_PS_NAME" Value="PM 24VDC"/>
+					<Text TextId="T_PS_INFO" Value="Power module, feeds 24 V DC to the following modules"/>
+					<Text TextId="T_PAR_DI" Value="Input parameters"/>
+					<Text TextId="T_PAR_FILTER" Value="Input delay"/>
+					<Text TextId="T_PAR_DIAG_WB" Value="Diagnosis: wire break"/>
+					<Text TextId="T_PAR_DQ" Value="Output parameters"/>
+					<Text TextId="T_PAR_SUBST" Value="Reaction to CPU STOP"/>
+					<Text TextId="T_PAR_AI" Value="Measuring ranges"/>
+					<Text TextId="T_PAR_RANGE_CH0" Value="Measuring range channel 0"/>
+					<Text TextId="T_PAR_RANGE_CH1" Value="Measuring range channel 1"/>
+					<Text TextId="T_PAR_RANGE_CH2" Value="Measuring range channel 2"/>
+					<Text TextId="T_PAR_RANGE_CH3" Value="Measuring range channel 3"/>
+					<Text TextId="T_V_F0" Value="none"/>
+					<Text TextId="T_V_F1" Value="0.05 ms"/>
+					<Text TextId="T_V_F2" Value="0.8 ms"/>
+					<Text TextId="T_V_F3" Value="3.2 ms"/>
+					<Text TextId="T_V_F4" Value="12.8 ms"/>
+					<Text TextId="T_V_OFF" Value="off"/>
+					<Text TextId="T_V_ON" Value="on"/>
+					<Text TextId="T_V_S0" Value="switch off"/>
+					<Text TextId="T_V_S1" Value="keep last value"/>
+					<Text TextId="T_V_S2" Value="output substitute value 1"/>
+					<Text TextId="T_V_R0" Value="deactivated"/>
+					<Text TextId="T_V_R1" Value="0 to 10 V"/>
+					<Text TextId="T_V_R2" Value="4 to 20 mA"/>
+					<Text TextId="T_V_R3" Value="+/- 10 V"/>
+					<Text TextId="T_D1" Value="Short circuit"/>
+					<Text TextId="T_D1_H" Value="Check the wiring of the output or the sensor supply."/>
+					<Text TextId="T_D2" Value="Undervoltage"/>
+					<Text TextId="T_D2_H" Value="Supply voltage missing or too low. Check the power module."/>
+					<Text TextId="T_D6" Value="Wire break"/>
+					<Text TextId="T_D6_H" Value="Check the connection to the sensor."/>
+					<Text TextId="T_D256" Value="Module not parameterised"/>
+					<Text TextId="T_D256_H" Value="The module has received no valid parameters from the controller."/>
+					<Text TextId="T_CAT_DI" Value="Digital input"/>
+					<Text TextId="T_CAT_DQ" Value="Digital output"/>
+					<Text TextId="T_CAT_AI" Value="Analog input"/>
+					<Text TextId="T_CAT_AQ" Value="Analog output"/>
+					<Text TextId="T_CAT_PS" Value="Power supply"/>
+				</PrimaryLanguage>
+				<Language xml:lang="de">
+					<Text TextId="T_DEVICE_INFO" Value="DemoStation: modulare I/O-Station mit PROFINET-Schnittstelle. Fiktives Beispielgerät."/>
+					<Text TextId="T_DAP_V21_NAME" Value="IM 2P DemoStation V2.1"/>
+					<Text TextId="T_DAP_V21_INFO" Value="Interfacemodul, 2 Ports, RT und IRT, MRP-Client, bis zu 8 I/O-Module"/>
+					<Text TextId="T_DAP_V10_NAME" Value="IM 2P DemoStation V1.0"/>
+					<Text TextId="T_DAP_V10_INFO" Value="Interfacemodul, 2 Ports, RT, MRP-Client, bis zu 8 I/O-Module"/>
+					<Text TextId="T_IF" Value="X1"/>
+					<Text TextId="T_P1" Value="X1 P1"/>
+					<Text TextId="T_P2" Value="X1 P2"/>
+					<Text TextId="T_DI16_NAME" Value="DI 16x24VDC"/>
+					<Text TextId="T_DI16_INFO" Value="Digitaleingabemodul, 16 Kanäle, 24 V DC, Typ 3"/>
+					<Text TextId="T_DI16_DATA" Value="Eingänge DI0 bis DI15"/>
+					<Text TextId="T_DQ8_NAME" Value="DQ 8x24VDC/0.5A"/>
+					<Text TextId="T_DQ8_INFO" Value="Digitalausgabemodul, 8 Kanäle, 24 V DC, 0,5 A je Kanal"/>
+					<Text TextId="T_DQ8_DATA" Value="Ausgänge DQ0 bis DQ7"/>
+					<Text TextId="T_AI4_NAME" Value="AI 4xU/I 16bit"/>
+					<Text TextId="T_AI4_INFO" Value="Analogeingabemodul, 4 Kanäle, Spannung oder Strom, 16 Bit"/>
+					<Text TextId="T_AI_CH0" Value="Kanal 0"/>
+					<Text TextId="T_AI_CH1" Value="Kanal 1"/>
+					<Text TextId="T_AI_CH2" Value="Kanal 2"/>
+					<Text TextId="T_AI_CH3" Value="Kanal 3"/>
+					<Text TextId="T_AQ2_NAME" Value="AQ 2xU/I 16bit"/>
+					<Text TextId="T_AQ2_INFO" Value="Analogausgabemodul, 2 Kanäle, Spannung oder Strom, 16 Bit"/>
+					<Text TextId="T_AQ_CH0" Value="Kanal 0"/>
+					<Text TextId="T_AQ_CH1" Value="Kanal 1"/>
+					<Text TextId="T_PS_NAME" Value="PM 24VDC"/>
+					<Text TextId="T_PS_INFO" Value="Powermodul, speist 24 V DC für die folgenden Module ein"/>
+					<Text TextId="T_PAR_DI" Value="Eingangsparameter"/>
+					<Text TextId="T_PAR_FILTER" Value="Eingangsverzögerung"/>
+					<Text TextId="T_PAR_DIAG_WB" Value="Diagnose: Drahtbruch"/>
+					<Text TextId="T_PAR_DQ" Value="Ausgangsparameter"/>
+					<Text TextId="T_PAR_SUBST" Value="Reaktion auf CPU-STOP"/>
+					<Text TextId="T_PAR_AI" Value="Messbereiche"/>
+					<Text TextId="T_PAR_RANGE_CH0" Value="Messbereich Kanal 0"/>
+					<Text TextId="T_PAR_RANGE_CH1" Value="Messbereich Kanal 1"/>
+					<Text TextId="T_PAR_RANGE_CH2" Value="Messbereich Kanal 2"/>
+					<Text TextId="T_PAR_RANGE_CH3" Value="Messbereich Kanal 3"/>
+					<Text TextId="T_V_F0" Value="keine"/>
+					<Text TextId="T_V_F1" Value="0,05 ms"/>
+					<Text TextId="T_V_F2" Value="0,8 ms"/>
+					<Text TextId="T_V_F3" Value="3,2 ms"/>
+					<Text TextId="T_V_F4" Value="12,8 ms"/>
+					<Text TextId="T_V_OFF" Value="aus"/>
+					<Text TextId="T_V_ON" Value="ein"/>
+					<Text TextId="T_V_S0" Value="abschalten"/>
+					<Text TextId="T_V_S1" Value="letzten Wert halten"/>
+					<Text TextId="T_V_S2" Value="Ersatzwert 1 ausgeben"/>
+					<Text TextId="T_V_R0" Value="deaktiviert"/>
+					<Text TextId="T_V_R1" Value="0 bis 10 V"/>
+					<Text TextId="T_V_R2" Value="4 bis 20 mA"/>
+					<Text TextId="T_V_R3" Value="+/- 10 V"/>
+					<Text TextId="T_D1" Value="Kurzschluss"/>
+					<Text TextId="T_D1_H" Value="Verdrahtung des Ausgangs oder der Geberversorgung prüfen."/>
+					<Text TextId="T_D2" Value="Unterspannung"/>
+					<Text TextId="T_D2_H" Value="Versorgungsspannung fehlt oder ist zu niedrig. Powermodul prüfen."/>
+					<Text TextId="T_D6" Value="Drahtbruch"/>
+					<Text TextId="T_D6_H" Value="Verbindung zum Sensor prüfen."/>
+					<Text TextId="T_D256" Value="Modul nicht parametriert"/>
+					<Text TextId="T_D256_H" Value="Das Modul hat von der Steuerung keine gültigen Parameter erhalten."/>
+					<Text TextId="T_CAT_DI" Value="Digitaleingabe"/>
+					<Text TextId="T_CAT_DQ" Value="Digitalausgabe"/>
+					<Text TextId="T_CAT_AI" Value="Analogeingabe"/>
+					<Text TextId="T_CAT_AQ" Value="Analogausgabe"/>
+					<Text TextId="T_CAT_PS" Value="Stromversorgung"/>
+				</Language>
+			</ExternalTextList>
+		</ApplicationProcess>
+	</ProfileBody>
+</ISO15745Profile>
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const XSI='http://www.w3.org/2001/XMLSchema-instance',XMLNS='http://www.w3.org/XML/1998/namespace';
+const SAMPLE_NAME='GSDML-V2.35-SampleAutomation-DemoStation-20261201.xml';
+const SAMPLE_SVG=`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600"><defs><linearGradient id="h" x1="0" x2="1"><stop offset="0" stop-color="#3b4a5a"/><stop offset="1" stop-color="#24313e"/></linearGradient><linearGradient id="m" x1="0" x2="1"><stop offset="0" stop-color="#d9dee3"/><stop offset="1" stop-color="#b9c1c9"/></linearGradient></defs><rect x="40" y="282" width="520" height="40" rx="4" fill="#9aa4ad"/><rect x="40" y="292" width="520" height="8" fill="#7d8790"/><rect x="70" y="110" width="170" height="380" rx="10" fill="url(#h)"/><rect x="84" y="128" width="142" height="40" rx="4" fill="#0a2540"/><text x="155" y="154" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#8fd3ff" text-anchor="middle">IM 2P</text><g fill="#0d1620"><rect x="96" y="196" width="118" height="58" rx="4"/><rect x="96" y="268" width="118" height="58" rx="4"/></g><g fill="#c9d2da"><rect x="114" y="208" width="82" height="36" rx="2"/><rect x="114" y="280" width="82" height="36" rx="2"/></g><g fill="#0d1620"><rect x="134" y="232" width="42" height="12"/><rect x="134" y="304" width="42" height="12"/></g><text x="100" y="350" font-family="Arial,sans-serif" font-size="13" fill="#c9d2da">X1 P1  X1 P2</text><g><circle cx="104" cy="384" r="7" fill="#46d16b"/><circle cx="104" cy="408" r="7" fill="#46d16b"/><circle cx="104" cy="432" r="7" fill="#ffb020"/></g><g font-family="Arial,sans-serif" font-size="13" fill="#c9d2da"><text x="120" y="389">RUN</text><text x="120" y="413">LINK</text><text x="120" y="437">MAINT</text></g><g><rect x="250" y="130" width="72" height="340" rx="6" fill="url(#m)"/><rect x="330" y="130" width="72" height="340" rx="6" fill="url(#m)"/><rect x="410" y="130" width="72" height="340" rx="6" fill="url(#m)"/><rect x="490" y="130" width="52" height="340" rx="6" fill="#8d98a3"/></g><g fill="#5a6672">${Array.from({length:3},(_,k)=>Array.from({length:8},(_,j)=>`<circle cx="${270+k*80}" cy="${170+j*36}" r="7"/><circle cx="${302+k*80}" cy="${170+j*36}" r="7"/>`).join('')).join('')}</g><g fill="#2c7be5"><rect x="250" y="130" width="72" height="14" rx="3"/></g><g fill="#e5484d"><rect x="330" y="130" width="72" height="14" rx="3"/></g><g fill="#46d16b"><rect x="410" y="130" width="72" height="14" rx="3"/></g></svg>`;
+const MAU={0:'radio',5:'10BASE-T',10:'10BASE-TFD',11:'10BASE-FLHD',12:'10BASE-FLFD',15:'100BASE-TXHD',16:'100BASE-TXFD',17:'100BASE-FXHD',18:'100BASE-FXFD',29:'1000BASE-THD',30:'1000BASE-TFD',141:'10BASE-T1L (Ethernet-APL)'};
+const DSIZE={Boolean:1,Integer8:1,Unsigned8:1,Integer16:2,Unsigned16:2,Integer32:4,Unsigned32:4,Integer64:8,Unsigned64:8,Float32:4,Float64:8,Date:7,TimeOfDay:6,'TimeOfDay with date indication':6,'TimeOfDay without date indication':4,TimeDifference:6,'TimeDifference with date indication':6,'TimeDifference without date indication':4,NetworkTime:8,NetworkTimeDifference:8,TimeStamp:12,TimeStampDifference:12,TimeStampDifferenceShort:8,N2:2,N4:4,V2:2,L2:2,R2:2,T2:2,T4:4,D2:2,E2:2,C4:4,X2:2,X4:4,'Unipolar2.16':2,'Float32+Status8':5,'Float32+Unsigned8':5,'Unsigned8+Unsigned8':2,Unsigned8_S:1,Integer8_S:1,Unsigned16_S:2,Integer16_S:2,Unsigned32_S:4,Integer32_S:4,F_MessageTrailer4Byte:4,F_MessageTrailer5Byte:5,OctetString2:2,OctetString4:4,OctetString8:8};
+const MIME={xml:'application/xml',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',bmp:'image/bmp',svg:'image/svg+xml',zip:'application/zip',gsdx:'application/zip',pdf:'application/pdf',txt:'text/plain',html:'text/html',htm:'text/html',csv:'text/csv',json:'application/json',
+  doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  step:'model/step',stp:'model/step',stpz:'model/step+zip',igs:'model/iges',iges:'model/iges',stl:'model/stl','3mf':'model/3mf',dxf:'image/vnd.dxf',dwg:'image/vnd.dwg',tif:'image/tiff',tiff:'image/tiff',webp:'image/webp',mp4:'video/mp4'};
+const VDI={'01-01':['Identification','Identifikation'],'02-01':['Technical specification','Technische Spezifikation'],'02-02':['Drawings, plans','Zeichnungen, Pläne'],'02-03':['Assemblies','Bauteile'],'02-04':['Certificates, declarations','Zeugnisse, Zertifikate, Bescheinigungen'],'03-01':['Commissioning, de-commissioning','Inbetriebnahme, Außerbetriebnahme'],'03-02':['Operation','Bedienung'],'03-03':['General safety','Allgemeine Sicherheit'],'03-04':['Inspection, maintenance, testing','Inspektion, Wartung, Prüfung'],'03-05':['Repair','Instandsetzung'],'03-06':['Spare parts','Ersatzteile'],'04-01':['Contract documents','Vertragsunterlagen']};
+const DOCLANGS=['en','de','fr','es','it','zh','ja','ko','pt','nl','pl','cs','sv','tr','ru'];
+function guessClass(n){
+  const s=n.toLowerCase(),e=ext(n);
+  if(['step','stp','stpz','igs','iges','stl','3mf','dxf','dwg','edz','sat','x_t','jt','prt','sldprt','ipt'].includes(e)||/cad|zeichnung|drawing|ma(ß|ss)bild|dimension/.test(s)) return '02-02';
+  if(/zertifikat|certificate|declaration|erkl(ä|ae)rung|konformit|conformity|\bce\b|\bul\b|atex|reach|rohs|test.?report|pr(ü|ue)fbericht/.test(s)) return '02-04';
+  if(/datenblatt|data.?sheet|datasheet|spec/.test(s)) return '02-01';
+  if(/montage|mounting|install|inbetrieb|commission|quick.?start|kurzanleitung/.test(s)) return '03-01';
+  if(/safety|sicherheit/.test(s)) return '03-03';
+  if(/wartung|maintenance|inspect/.test(s)) return '03-04';
+  if(/spare|ersatzteil/.test(s)) return '03-06';
+  if(/manual|handbuch|anleitung|instruction|bedien|user.?guide|operating/.test(s)) return '03-02';
+  return '02-01';
+}
+function guessLang(n){const m=n.toLowerCase().match(/(?:^|[_\-. ])(en|de|fr|es|it|zh|ja|ko|pt|nl|pl|cs|sv|tr|ru)(?=[_\-. ]|$)/);return m?m[1]:(/\b(daten|anleitung|handbuch|zeichnung|zertifikat|erklärung)/i.test(n)?'de':'en')}
+let DOCS=[];
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const ext=n=>(n.match(/\.([^.\\/]+)$/)||[,''])[1].toLowerCase();
+const base=n=>String(n||'').split(/[\\/]/).pop();
+const stem=n=>base(n).toLowerCase().replace(/\.(bmp|png|jpe?g|gif|svg|ico|tiff?|webp)$/i,'');
+
+let S={dev:null,files:{},zip:null,zipName:'',xmlName:'',xmlBytes:null,lang:'en',v:0,sample:false,note:''};
+const urls={};
+
+/* ---------- reading the XML with its declared encoding ---------- */
+function decodeXml(bytes){
+  if(bytes[0]===0xFF&&bytes[1]===0xFE) return new TextDecoder('utf-16le').decode(bytes);
+  if(bytes[0]===0xFE&&bytes[1]===0xFF) return new TextDecoder('utf-16be').decode(bytes);
+  if(bytes[0]===0xEF&&bytes[1]===0xBB&&bytes[2]===0xBF) return new TextDecoder('utf-8').decode(bytes);
+  const head=new TextDecoder('latin1').decode(bytes.subarray(0,300));
+  const enc=(head.match(/^<\?xml[^>]*encoding\s*=\s*["']([A-Za-z0-9._-]+)["']/)||[])[1]||'utf-8';
+  try{return new TextDecoder(enc).decode(bytes)}catch{return new TextDecoder('utf-8').decode(bytes)}
+}
+// GSDML file names: GSDML-V<schema>-<vendor>-<device>-<yyyymmdd>[-<hhmmss>].xml
+function nameInfo(n){
+  const m=base(n).match(/^GSDML-V?(\d+(?:\.\d+)*)-(.*?)-(\d{8})(?:-(\d{6}))?\.xml$/i);
+  if(!m) return {};
+  const d=m[3];
+  return {schema:'V'+m[1],label:m[2],stamp:d+(m[4]?'-'+m[4]:''),date:`${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6,8)}`};
+}
+
+/* ---------- GSDML parsing ---------- */
+function parseGSDML(text){
+  const doc=new DOMParser().parseFromString(text,'application/xml');
+  if(doc.getElementsByTagName('parsererror').length) throw new Error('The file is not valid XML.');
+  const root=doc.documentElement;
+  if(root.localName!=='ISO15745Profile') throw new Error('This XML is not a GSDML: its root element is <'+root.localName+'>, not <ISO15745Profile>.');
+  const kids=(e,n)=>e?[...e.children].filter(c=>c.localName===n):[];
+  const kid=(e,n)=>kids(e,n)[0];
+  const all=(e,n)=>e?[...e.getElementsByTagNameNS('*',n)]:[];
+  const one=(e,n)=>all(e,n)[0];
+  const at=(e,a)=>e?e.getAttribute(a):null;
+  const tid=e=>e?e.getAttribute('TextId'):null;
+  const val=(e,n)=>at(kid(e,n),'Value');
+  const ap=one(root,'ApplicationProcess');
+  if(!one(ap,'DeviceAccessPointList')) throw new Error('This ISO 15745 profile has no DeviceAccessPointList, so it is not a PROFINET GSDML.');
+  // texts
+  const T={};const primary='en';
+  const etl=one(ap,'ExternalTextList');
+  for(const L of [...kids(etl,'PrimaryLanguage'),...kids(etl,'Language')]){
+    const l=L.localName==='PrimaryLanguage'?primary:(L.getAttributeNS(XMLNS,'lang')||L.getAttribute('xml:lang')||'en').toLowerCase();
+    const m=T[l]||(T[l]={});
+    for(const t of kids(L,'Text')) if(!(t.getAttribute('TextId') in m)||L.localName==='PrimaryLanguage') m[t.getAttribute('TextId')]=t.getAttribute('Value');
+  }
+  const langs=[primary,...Object.keys(T).filter(l=>l!==primary)];
+  // lists
+  const graphics={};for(const g of all(one(ap,'GraphicsList'),'GraphicItem')) graphics[at(g,'ID')]=at(g,'GraphicFile');
+  const cats={};for(const c of all(one(ap,'CategoryList'),'CategoryItem')) cats[at(c,'ID')]=at(c,'TextId');
+  const values={};for(const vi of all(one(ap,'ValueList'),'ValueItem')) values[at(vi,'ID')]=all(vi,'Assign').map(a=>({c:at(a,'Content'),n:tid(a)}));
+  const modInfo=e=>{const mi=kid(e,'ModuleInfo');return mi?{name:tid(kid(mi,'Name')),info:tid(kid(mi,'InfoText')),vendor:val(mi,'VendorName'),order:val(mi,'OrderNumber'),hw:val(mi,'HardwareRelease'),sw:val(mi,'SoftwareRelease'),cat:at(mi,'CategoryRef'),sub:at(mi,'SubCategory1Ref')}:{}};
+  const sizeOf=d=>{const t=at(d,'DataType'),l=at(d,'Length');return l!=null?+l:(DSIZE[t]??0)};
+  const ioDir=e=>e?{cons:at(e,'Consistency'),items:kids(e,'DataItem').map(d=>({type:at(d,'DataType'),len:sizeOf(d),name:tid(d),bits:kids(d,'BitDataItem').map(b=>({off:at(b,'BitOffset'),name:tid(b)}))}))}:null;
+  const dirLen=x=>x?x.items.reduce((a,i)=>a+i.len,0):0;
+  const graphicOf=e=>{const r=kids(kid(e,'Graphics'),'GraphicItemRef');const g=r.find(x=>at(x,'Type')==='DeviceSymbol')||r[0];return g?graphics[at(g,'GraphicItemTarget')]||null:null};
+  const submodule=e=>{
+    const io=kid(e,'IOData');
+    const inp=ioDir(kid(io,'Input')),out=ioDir(kid(io,'Output'));
+    return {id:at(e,'ID'),ident:at(e,'SubmoduleIdentNumber'),api:at(e,'API'),info:modInfo(e),in:inp,out,inLen:dirLen(inp),outLen:dirLen(out),
+      params:all(kid(e,'RecordDataList'),'ParameterRecordDataItem').map(p=>({index:at(p,'Index'),len:at(p,'Length'),name:tid(kid(p,'Name')),
+        refs:kids(p,'Ref').map(r=>({type:at(r,'DataType'),byte:at(r,'ByteOffset'),bit:at(r,'BitOffset'),def:at(r,'DefaultValue'),allowed:at(r,'AllowedValues'),name:tid(r),vals:values[at(r,'ValueItemTarget')]||null,changeable:at(r,'Changeable'),visible:at(r,'Visible')}))})),
+      fsafe:!!one(e,'F_ParameterRecordDataItem'),penergy:!!one(e,'PROFIenergy'),iso:!!kid(e,'IsochroneMode'),alarm:at(e,'MayIssueProcessAlarm'),im:at(e,'Writeable_IM_Records')};
+  };
+  const subById={};for(const s of all(one(ap,'SubmoduleList'),'SubmoduleItem')) subById[at(s,'ID')]=submodule(s);
+  const subsOf=e=>[...kids(kid(e,'VirtualSubmoduleList'),'VirtualSubmoduleItem').map(submodule),...kids(kid(e,'UseableSubmodules'),'SubmoduleItemRef').map(r=>subById[at(r,'SubmoduleItemTarget')]).filter(Boolean)];
+  const modSum=m=>{m.inLen=m.subs.reduce((a,s)=>a+s.inLen,0);m.outLen=m.subs.reduce((a,s)=>a+s.outLen,0);m.nPar=m.subs.reduce((a,s)=>a+s.params.length,0);m.fsafe=m.subs.some(s=>s.fsafe);m.penergy=m.subs.some(s=>s.penergy);m.iso=m.subs.some(s=>s.iso);return m};
+  const modules={};
+  for(const m of all(one(ap,'ModuleList'),'ModuleItem')) modules[at(m,'ID')]=modSum({id:at(m,'ID'),ident:at(m,'ModuleIdentNumber'),info:modInfo(m),subs:subsOf(m),graphic:graphicOf(m)});
+  const di=one(root,'DeviceIdentity');
+  if(!di) throw new Error('The GSDML has no DeviceIdentity element.');
+  const fam=one(root,'Family');
+  const daps=kids(one(ap,'DeviceAccessPointList'),'DeviceAccessPointItem').map(e=>{
+    const ifs=one(e,'InterfaceSubmoduleItem'),ar=kid(ifs,'ApplicationRelations'),tp=one(ar,'TimingProperties'),cert=kid(e,'CertificationInfo'),io=kid(e,'IOConfigData');
+    const rt=at(ifs,'SupportedRT_Classes')||at(ifs,'SupportedRT_Class')||'';
+    const subs=subsOf(e);
+    const usable=kids(kid(e,'UseableModules'),'ModuleItemRef').map(r=>({mod:modules[at(r,'ModuleItemTarget')],allowed:at(r,'AllowedInSlots'),fixed:at(r,'FixedInSlots'),used:at(r,'UsedInSlots')})).filter(u=>u.mod);
+    return modSum({
+      id:at(e,'ID'),ident:at(e,'ModuleIdentNumber'),pnio:at(e,'PNIO_Version'),slots:at(e,'PhysicalSlots'),minInt:at(e,'MinDeviceInterval'),dns:at(e,'DNS_CompatibleName'),fixedIn:at(e,'FixedInSlots'),
+      reqSchema:at(e,'RequiredSchemaVersion'),shared:at(e,'SharedDeviceSupported'),nod:at(e,'LLDP_NoD_Supported'),reset:at(e,'ResetToFactoryModes'),
+      info:modInfo(e),cc:at(cert,'ConformanceClass'),ac:at(cert,'ApplicationClass'),nc:at(cert,'NetloadClass'),
+      maxIn:at(io,'MaxInputLength'),maxOut:at(io,'MaxOutputLength'),maxData:at(io,'MaxDataLength'),
+      subs,usable,graphic:graphicOf(e),
+      sysRed:!!kid(e,'SystemRedundancy'),
+      iface:ifs?{name:tid(ifs),subslot:at(ifs,'SubslotNumber'),ident:at(ifs,'SubmoduleIdentNumber'),rt,proto:at(ifs,'SupportedProtocols'),
+        startup:at(ar,'StartupMode'),sendClock:at(tp,'SendClock')||(tp||ar?'32':null),rr:at(tp,'ReductionRatio'),
+        mrp:at(kid(ifs,'MediaRedundancy'),'SupportedRole'),irt:/RT_CLASS_3/.test(rt)||!!kid(ifs,'RT_Class3Properties'),sync:at(kid(ifs,'SynchronisationMode'),'SupportedRole'),
+        dcpHello:at(ifs,'DCP_HelloSupported'),ptpBoundary:at(ifs,'PTP_BoundarySupported'),dcpBoundary:at(ifs,'DCP_BoundarySupported')}:null,
+      ports:all(e,'PortSubmoduleItem').map(p=>({name:tid(p),subslot:at(p,'SubslotNumber'),ident:at(p,'SubmoduleIdentNumber'),
+        mau:(all(p,'MAUTypeItem').map(x=>at(x,'Value')).join(' ')||at(p,'MAUTypes')||at(p,'MAUType')||'').split(/[\s;,]+/).filter(Boolean),rx:at(p,'MaxPortRxDelay'),tx:at(p,'MaxPortTxDelay'),fiber:at(p,'FiberOpticTypes')}))
+    });
+  });
+  if(!daps.length) throw new Error('The GSDML has no DeviceAccessPointItem.');
+  for(const d of daps){d.modsFsafe=d.usable.some(u=>u.mod.fsafe)||d.fsafe;d.modsPenergy=d.usable.some(u=>u.mod.penergy)||d.penergy;d.modsIso=d.usable.some(u=>u.mod.iso)||d.iso}
+  const loc=(root.getAttributeNS(XSI,'schemaLocation')||'');
+  return {
+    T,langs,primary,
+    vendorId:at(di,'VendorID'),deviceId:at(di,'DeviceID'),vendorName:val(di,'VendorName'),info:tid(kid(di,'InfoText')),
+    mainFamily:at(fam,'MainFamily'),family:at(fam,'ProductFamily'),
+    xsdSchema:(loc.match(/GSDML-DeviceProfile-(V[\d.]+)\.xsd/i)||[])[1]||'',
+    daps,cats,
+    diag:all(one(ap,'ChannelDiagList'),'ChannelDiagItem').map(c=>({code:at(c,'ErrorType'),name:tid(kid(c,'Name')),help:tid(kid(c,'Help'))})),
+    unitDiag:all(one(ap,'UnitDiagTypeList'),'UnitDiagTypeItem').map(c=>({code:at(c,'UserStructureIdentifier'),name:tid(kid(c,'Name'))})),
+    nModules:Object.keys(modules).length
+  };
+}
+const tx=(id,l)=>{const d=S.dev;if(!id||!d)return '';return d.T[l||S.lang]?.[id]??d.T[d.primary]?.[id]??''};
+const mlt=id=>{const o={};if(id)for(const l of S.dev.langs){const t=S.dev.T[l]?.[id];if(t)o[l]=t}return o};
+const hex=n=>{if(n==null||n==='')return '';const v=/^0x/i.test(n)?parseInt(n,16):+n;return isNaN(v)?String(n):v};
+const us=n=>{if(n==null||n==='')return '';const v=(+n)*31.25;return v>=1000?(v/1000).toLocaleString('en',{maximumFractionDigits:3})+' ms':v.toLocaleString('en')+' µs'};
+const sendClocks=s=>s?s.trim().split(/\s+/).map(us).join(', '):'';
+const mauTxt=m=>m.map(x=>MAU[x]||('MAU type '+x)).join(', ');
+const yes=v=>v==null?'':(v==='true'||v===true?'yes':'no');
+
+/* ---------- images: BMP and SVG become PNG ---------- */
+function toPng(data,mime,w0){
+  return new Promise(res=>{
+    const u=URL.createObjectURL(new Blob([data],{type:mime}));const im=new Image();
+    im.onload=()=>{try{const w=w0||im.naturalWidth||600,h=w0?Math.round(w0*(im.naturalHeight||1)/(im.naturalWidth||1)):im.naturalHeight||600;const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);c.toBlob(async b=>res(b?new Uint8Array(await b.arrayBuffer()):null),'image/png')}catch{URL.revokeObjectURL(u);res(null)}};
+    im.onerror=()=>{URL.revokeObjectURL(u);res(null)};im.src=u;
+  });
+}
+async function convertImages(fm){
+  for(const k of Object.keys(fm)){
+    const f=fm[k];if(ext(f.name)!=='bmp')continue;
+    const png=await toPng(f.data,'image/bmp');
+    if(png){delete fm[k];const n=f.name.replace(/\.bmp$/i,'.png');fm[n.toLowerCase()]={name:n,data:png,from:f.name}}
+  }
+  return fm;
+}
+
+/* ---------- loading ---------- */
+const isGsd=t=>/<([\w-]+:)?ISO15745Profile[\s>]/.test(t)&&/DeviceAccessPointList/.test(t);
+async function handleFiles(list){
+  hideErr();
+  const files=[...list];if(!files.length)return;
+  try{
+    const zipF=files.find(f=>/\.(zip|gsdx)$/i.test(f.name));
+    if(zipF){
+      const buf=await zipF.arrayBuffer();
+      const z=await JSZip.loadAsync(buf);
+      const entries=Object.values(z.files).filter(f=>!f.dir&&!/(^|\/)__MACOSX\//.test(f.name));
+      const cands=[];
+      for(const f of entries.filter(f=>/\.xml$/i.test(f.name))){const b=await f.async('uint8array');const t=decodeXml(b);if(isGsd(t))cands.push({name:base(f.name),bytes:b,text:t})}
+      if(!cands.length) throw new Error('The package contains no GSDML (no XML file with an <ISO15745Profile> root and a device access point list).');
+      cands.sort((a,b)=>(nameInfo(b.name).stamp||'').localeCompare(nameInfo(a.name).stamp||''));
+      const fm={};
+      for(const f of entries.filter(f=>!/\.(xml|rels)$/i.test(f.name)&&!/\[Content_Types\]/.test(f.name))) fm[base(f.name).toLowerCase()]={name:base(f.name),data:await f.async('uint8array')};
+      await load(cands[0].text,cands[0].bytes,cands[0].name,fm,{blob:new Blob([buf],{type:'application/zip'}),name:zipF.name},false,cands.length>1?`The package holds ${cands.length} GSDML files; the newest by file name is loaded: ${cands[0].name}.`:'');
+    }else{
+      const x=files.find(f=>/\.xml$/i.test(f.name))||files[0];
+      const fm={};
+      for(const f of files.filter(f=>f!==x)) fm[f.name.toLowerCase()]={name:f.name,data:new Uint8Array(await f.arrayBuffer())};
+      const b=new Uint8Array(await x.arrayBuffer());
+      await load(decodeXml(b),b,x.name,fm,null,false,'');
+    }
+  }catch(e){showErr(e.message||String(e))}
+}
+async function load(text,bytes,xmlName,files,zip,sample,note){
+  const dev=parseGSDML(text);
+  await convertImages(files);
+  for(const k in urls){URL.revokeObjectURL(urls[k]);delete urls[k]}
+  S={dev,files,zip:zip?.blob||null,zipName:zip?.name||'',xmlName,xmlBytes:bytes,lang:dev.langs.includes(S.lang)?S.lang:(dev.langs.includes('en')?'en':dev.primary),v:0,sample,note:note||''};
+  $('#manu').value=dev.vendorName||'';
+  if(!sample){$('#uri').value=''}
+  setVersions();
+  render();
+}
+function fileFor(name){
+  if(!name) return null;
+  const n=base(name).toLowerCase();
+  if(S.files[n]) return S.files[n];
+  const s=stem(n);
+  return Object.values(S.files).find(f=>stem(f.name)===s)||null;
+}
+function imgUrl(name){
+  const f=fileFor(name);if(!f)return null;
+  return urls[f.name]||(urls[f.name]=URL.createObjectURL(new Blob([f.data],{type:MIME[ext(f.name)]||'application/octet-stream'})));
+}
+const dap=()=>S.dev.daps[S.v]||S.dev.daps[0];
+function setVersions(){const p=dap();$('#hw').value=p.info.hw||'';$('#fw').value=p.info.sw||''}
+
+/* ---------- rendering ---------- */
+function fact(k,v){return v?`<div${String(v).length>14?' style="grid-column:span 2"':''}><span>${esc(k)}</span><b style="overflow-wrap:anywhere">${esc(v)}</b></div>`:''}
+const rtTxt=p=>p.iface?((p.iface.irt?'RT, IRT':'RT')):'';
+function render(){
+  const d=S.dev,p=dap(),ni=nameInfo(S.xmlName);
+  const pic=imgUrl(p.graphic)||imgUrl(Object.values(d.daps.map(x=>x.graphic)).find(Boolean));
+  $('#pic').innerHTML=pic?`<img alt="${esc(tx(p.info.name))}" src="${esc(pic)}">`:`<div class="ph"><b>${esc(tx(p.info.name)||'Device')}</b><br>No device picture in this file.<br>Load the GSDML as ZIP, or select its BMP files together with the XML.</div>`;
+  $('#vend').innerHTML=`<span>${esc(d.vendorName)}</span>${d.family?`<span>·</span><span>${esc(d.family)}</span>`:''}${d.mainFamily?`<span>·</span><span>${esc(d.mainFamily)}</span>`:''}`;
+  $('#pname').textContent=tx(p.info.name)||'Unnamed device';
+  $('#ptext').textContent=tx(p.info.info)||tx(d.info);
+  $('#facts').innerHTML=fact('Order number',p.info.order)+fact('Firmware',p.info.sw)+fact('PNIO version',(p.pnio||'').replace(/^V/,''))+fact('Conformance class',p.cc)+fact('Netload class',p.nc)+fact('Real time',rtTxt(p))+fact('Min. update time',us(p.minInt))+fact('Ports',p.ports.length?p.ports.length+' · '+mauTxt([...new Set(p.ports.flatMap(x=>x.mau))]):'')+fact('Media redundancy',p.iface?.mrp?'MRP '+p.iface.mrp.toLowerCase():'')+fact('Modules',p.usable.length?String(p.usable.length):'')+fact('Vendor ID / Device ID',`${d.vendorId} / ${d.deviceId}`);
+  $('#lang').innerHTML=d.langs.map(l=>`<option ${l===S.lang?'selected':''}>${esc(l)}</option>`).join('');
+  $('#vars').innerHTML=d.daps.length>1?`<span class="mute" style="font-size:14px">Device access points in this GSDML</span>`+d.daps.map((x,i)=>`<button data-v="${i}" aria-pressed="${i===S.v}">${esc(tx(x.info.name)||x.id)}${x.info.sw&&!(tx(x.info.name)||'').includes(x.info.sw)?' · '+esc(x.info.sw):''}</button>`).join(''):'';
+  $('#sampleNote').textContent=S.sample?'Sample loaded at start: a fictional GSDML written for this app (DemoStation by Sample Automation). Open your own GSDML above.':`Loaded: ${S.zipName?S.zipName+' › ':''}${S.xmlName}${S.note?' · '+S.note:''}`;
+  const kv=[['Vendor',d.vendorName],['Product family',d.family],['Main family',d.mainFamily],['Device description',tx(d.info)],['Device access point',tx(p.info.name)],['DAP info text',tx(p.info.info)],['Order number',p.info.order],['Hardware release',p.info.hw],['Software release',p.info.sw],
+    ['PROFINET Vendor ID',d.vendorId?`${d.vendorId} (${hex(d.vendorId)})`:''],['PROFINET Device ID',d.deviceId?`${d.deviceId} (${hex(d.deviceId)})`:''],['DAP ident number',p.ident],['PNIO version',p.pnio],['Conformance class',p.cc],['Netload class',p.nc],['Application class',p.ac],
+    ['Physical slots',p.slots],['Max. input / output data',p.maxIn||p.maxOut?`${p.maxIn||'?'} / ${p.maxOut||'?'} byte`:''],['Min. device interval',p.minInt?`${us(p.minInt)} (${p.minInt} × 31.25 µs)`:''],['Station name (DNS)',p.dns],['Shared device',yes(p.shared)],['System redundancy',p.sysRed?'supported':''],
+    ['Profiles in modules',[p.modsFsafe&&'PROFIsafe',p.modsPenergy&&'PROFIenergy',p.modsIso&&'isochronous mode'].filter(Boolean).join(', ')],['Writeable I&M records',p.subs[0]?.im],['Reset to factory modes',p.reset],
+    ['GSDML',[ni.schema||d.xsdSchema?'schema '+(ni.schema||d.xsdSchema):'',ni.date?'released '+ni.date:''].filter(Boolean).join(' · ')],['Text languages',d.langs.join(', ')]];
+  $('#ident').innerHTML=kv.filter(r=>r[1]).map(([k,x])=>`<div><span>${esc(k)}</span><b style="font-weight:400">${esc(x)}</b></div>`).join('')+'<div id="identCat"></div>';
+  renderCat();
+  renderIface();renderMods();renderDiag();renderTree();
+}
+function renderIface(){
+  const p=dap(),i=p.iface;
+  $('#ifNote').textContent=i&&tx(i.name)?'Interface '+tx(i.name):'';
+  const kv=i?[['Real-time classes',i.rt.replace(/;/g,', ')],['IRT',i.irt?'supported':'no'],['Send clock',sendClocks(i.sendClock)],['Reduction ratios',i.rr],['Startup mode',(i.startup||'').replace(/;/g,', ')],['Media redundancy',i.mrp?'MRP '+i.mrp:'not supported'],['Synchronisation',i.sync],['Protocols',(i.proto||'').replace(/;/g,', ')],['DCP Hello (fast startup)',yes(i.dcpHello)],['LLDP NoD',yes(p.nod)],['Interface subslot',i.subslot]]:[];
+  $('#iface').innerHTML=kv.filter(r=>r[1]).map(([k,x])=>`<div><span>${esc(k)}</span><b style="font-weight:400">${esc(x)}</b></div>`).join('')||'<p class="mute" style="margin:0">The DAP declares no interface submodule.</p>';
+  $('#ports tbody').innerHTML=p.ports.map(x=>`<tr><td>${esc(tx(x.name)||'Port')}</td><td>${esc(x.subslot)}</td><td>${esc(x.ident)}</td><td>${esc(mauTxt(x.mau)||x.fiber||'')}${x.mau.length?`<div class="id">MAU ${esc(x.mau.join(', '))}</div>`:''}</td><td class="num">${x.rx||x.tx?esc((x.rx||'?')+' / '+(x.tx||'?')+' ns'):''}</td></tr>`).join('')||`<tr><td colspan="5" class="mute">No ports declared.</td></tr>`;
+}
+const dtTxt=i=>`${tx(i.name)||'Data'} (${i.type}${i.len?', '+i.len+' byte':''})`;
+function subDetails(subs){
+  const li=[];
+  for(const s of subs){
+    if(subs.length>1) li.push(`<li><b>Submodule ${esc(tx(s.info.name)||s.ident)}</b> · ident ${esc(s.ident)}</li>`);
+    if(s.in?.items.length) li.push(`<li><b>Input</b> ${s.inLen} byte: ${esc(s.in.items.map(dtTxt).join('; '))}</li>`);
+    if(s.out?.items.length) li.push(`<li><b>Output</b> ${s.outLen} byte: ${esc(s.out.items.map(dtTxt).join('; '))}</li>`);
+    for(const pr of s.params) li.push(`<li><b>Record ${esc(pr.index)}</b> ${esc(tx(pr.name))}${pr.len?' · '+esc(pr.len)+' byte':''}${pr.refs.length?`<ul>${pr.refs.map(r=>`<li>${esc(tx(r.name)||'Value')}: ${esc(r.type)}, default ${esc(r.vals?.find(v=>v.c===r.def)?(r.def+' = '+tx(r.vals.find(v=>v.c===r.def).n)):r.def??'–')}${r.vals?` · values ${esc(r.vals.map(v=>v.c+' = '+tx(v.n)).join(', '))}`:r.allowed?' · allowed '+esc(r.allowed):''}</li>`).join('')}</ul>`:''}</li>`);
+    const fl=[s.fsafe&&'PROFIsafe',s.penergy&&'PROFIenergy',s.iso&&'isochronous mode',s.alarm==='true'&&'process alarms'].filter(Boolean);
+    if(fl.length) li.push(`<li><b>Supports</b> ${esc(fl.join(', '))}</li>`);
+  }
+  return li.length?`<details><summary>I/O data and parameters</summary><ul>${li.join('')}</ul></details>`:'';
+}
+function renderMods(){
+  const d=S.dev,p=dap(),q=$('#mfilter').value.trim().toLowerCase();
+  const rows=[];
+  if(p.subs.some(s=>s.inLen||s.outLen||s.params.length)) rows.push({slots:p.fixedIn||'0',mod:{info:p.info,ident:p.ident,subs:p.subs,inLen:p.inLen,outLen:p.outLen},dap:true});
+  for(const u of p.usable) rows.push({slots:u.fixed?`${u.allowed||u.fixed} (fixed in ${u.fixed})`:u.allowed||'',mod:u.mod});
+  const hit=r=>{if(!q)return true;const m=r.mod;return [tx(m.info.name),tx(m.info.info),m.info.order,m.ident,tx(d.cats[m.info.cat])].some(s=>String(s||'').toLowerCase().includes(q))};
+  $('#modCount').textContent=`${p.usable.length} usable with this DAP`;
+  $('#mods tbody').innerHTML=rows.filter(hit).map(r=>{const m=r.mod,cat=tx(d.cats[m.info.cat]);
+    return `<tr><td class="num">${esc(r.slots)}</td><td>${esc(tx(m.info.name)||m.id)}${r.dap?' <span class="tag">DAP</span>':''}${cat?` <span class="tag">${esc(cat)}</span>`:''}${m.fsafe?' <span class="tag on">PROFIsafe</span>':''}<div class="id">${esc(tx(m.info.info))}</div>${subDetails(m.subs)}</td><td>${esc(m.info.order||'')}</td><td>${esc(m.ident)}</td><td class="num">${m.inLen?m.inLen+' byte':'–'}</td><td class="num">${m.outLen?m.outLen+' byte':'–'}</td></tr>`}).join('')||`<tr><td colspan="6" class="mute">${p.usable.length?'No modules match.':'This DAP declares no usable modules.'}</td></tr>`;
+}
+function renderDiag(){
+  const d=S.dev;
+  $('#diag').innerHTML=(d.diag.length?`<div class="scroll"><table class="stack"><thead><tr><th>Error type</th><th>Name</th><th>Help</th></tr></thead><tbody>${d.diag.map(e=>`<tr><td class="num">${esc(e.code)}${+e.code?` <span class="id">0x${(+e.code).toString(16).toUpperCase().padStart(4,'0')}</span>`:''}</td><td>${esc(tx(e.name))}</td><td>${esc(tx(e.help))}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mute" style="margin:0">No channel diagnosis texts in this GSDML.</p>')+(d.unitDiag.length?`<div class="row" style="margin-top:10px"><span class="mute" style="font-size:14px">Manufacturer diagnosis structures:</span>${d.unitDiag.map(c=>`<span class="chip">${esc(c.code)} ${esc(tx(c.name))}</span>`).join('')}</div>`:'');
+}
+
+/* ---------- AAS generation ---------- */
+const PN='https://example.com/semantics/profinet/1/0/';
+const TD='https://admin-shell.io/ZVEI/TechnicalData/';
+const idS=s=>{let r=String(s).replace(/[^A-Za-z0-9_]/g,'_').replace(/_+$/,'');if(!/^[A-Za-z]/.test(r))r='X'+r;if(r.length<2)r+='0';return r};
+const slug=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const sem=i=>`<semanticId><type>ExternalReference</type><keys><key><type>GlobalReference</type><value>${esc(i)}</value></key></keys></semanticId>`;
+const qual=s=>s?`<qualifiers><qualifier><kind>ConceptQualifier</kind><type>GSDML:Source</type><valueType>xs:string</valueType><value>${esc(s)}</value></qualifier></qualifiers>`:'';
+const ls=m=>Object.entries(m).filter(([,t])=>t!=null&&String(t).trim()).map(([l,t])=>`<langStringTextType><language>${esc(l)}</language><text>${esc(String(t).slice(0,1023))}</text></langStringTextType>`).join('');
+const dsc=m=>m&&ls(m)?`<description>${ls(m)}</description>`:'';
+const P=(id,v,s,o={})=>`<property><idShort>${id}</idShort>${dsc(o.d)}${sem(s)}${qual(o.src)}<valueType>${o.vt||'xs:string'}</valueType>${v!=null&&String(v)!==''?`<value>${esc(v)}</value>`:''}</property>`;
+const M=(id,m,s,o={})=>ls(m)?`<multiLanguageProperty><idShort>${id}</idShort>${dsc(o.d)}${sem(s)}${qual(o.src)}<value>${ls(m)}</value></multiLanguageProperty>`:'';
+const F=(id,path,mime,s,o={})=>`<file><idShort>${id}</idShort>${dsc(o.d)}${sem(s)}${qual(o.src)}<value>${esc(path)}</value><contentType>${esc(mime)}</contentType></file>`;
+const C=(id,els,s,o={})=>{const v=els.filter(Boolean).join('');return `<submodelElementCollection><idShort>${id}</idShort>${dsc(o.d)}${s?sem(s):''}${qual(o.src)}${v?`<value>${v}</value>`:''}</submodelElementCollection>`};
+const RE=(id,keys,s,d)=>`<referenceElement><idShort>${id}</idShort>${dsc(d)}${sem(s)}<value><type>ModelReference</type><keys>${keys.map(([t,v])=>`<key><type>${t}</type><value>${esc(v)}</value></key>`).join('')}</keys></value></referenceElement>`;
+const SM=(id,idShort,s,ver,rev,els)=>`<submodel><idShort>${idShort}</idShort><administration><version>${ver}</version><revision>${rev}</revision></administration><id>${esc(id)}</id><kind>Instance</kind>${sem(s)}<submodelElements>${els.filter(Boolean).join('')}</submodelElements></submodel>`;
+const all=(langs,s)=>Object.fromEntries((langs.length?langs:['en']).map(l=>[l,s]));
+const safeName=n=>String(n).replace(/[^A-Za-z0-9._-]/g,'_');
+const bool=v=>v==null?null:String(v==='true'||v===true);
+
+function opts(){
+  const g=id=>$('#'+id).value.trim();
+  return {base:g('base').replace(/\/+$/,'')||'https://example.com/aas',manu:g('manu')||S.dev.vendorName||'',kind:g('kind'),serial:g('serial'),hw:g('hw'),fw:g('fw'),uri:okUrl(g('uri'))?g('uri'):'',street:g('street'),zip:g('zip'),city:g('city'),country:g('country'),
+    np:$('#smNp').checked,td:$('#smTd').checked,mods:$('#incMods').checked&&$('#smTd').checked,ho:$('#smHo').checked,incZip:$('#incZip').checked&&$('#smHo').checked&&!!S.zip,incImg:$('#incImg').checked};
+}
+function packFiles(o){
+  const p=dap(),out=[];
+  const xmlName=safeName(S.xmlName||'gsdml.xml');
+  if(o.ho) out.push({key:'gsdml',path:'/aasx/files/'+xmlName,mime:'application/xml',data:S.xmlBytes});
+  if(o.incZip) out.push({key:'zip',path:'/aasx/files/'+safeName(S.zipName||'gsdml.zip'),mime:'application/zip',data:S.zip});
+  if(o.incImg){
+    const sym=fileFor(p.graphic)||fileFor(S.dev.daps.map(x=>x.graphic).find(Boolean));
+    if(sym) out.push({key:'img',path:'/aasx/files/'+safeName(sym.name),mime:MIME[ext(sym.name)]||'image/png',data:sym.data,src:sym.from||sym.name});
+  }
+  const used=new Set(out.map(x=>x.path.toLowerCase()));
+  DOCS.forEach((doc,i)=>{
+    let q='/aasx/files/docs/'+safeName(doc.name),k=1;
+    while(used.has(q.toLowerCase())) q='/aasx/files/docs/'+safeName(doc.name).replace(/(\.[^.]+)?$/,`_${++k}$1`);
+    used.add(q.toLowerCase());
+    out.push({key:'doc'+i,doc,path:q,mime:MIME[ext(doc.name)]||'application/octet-stream',data:doc.data});
+  });
+  return out;
+}
+
+function buildXml(o,files){
+  const d=S.dev,p=dap(),L=d.langs,ni=nameInfo(S.xmlName),i=p.iface||{};
+  const f=k=>files.find(x=>x.key===k);
+  const dapX=`DeviceAccessPointItem[@ID='${p.id}']`;
+  const root=`${o.base}/${slug(d.vendorName||'vendor')}/${slug(tx(p.info.name,d.primary)||p.info.order||'device')}`;
+  const inst=o.kind==='Instance';
+  const assetId=root+'/asset'+(inst?'/'+(slug(o.serial)||'instance-1'):'');
+  const aasId=root+'/aas'+(inst?'/'+(slug(o.serial)||'instance-1'):'');
+  const smId=k=>`${aasId}/sm/${k}`;
+  const manu=all(L,o.manu);
+  const sms=[];
+  const hw=inst?o.hw:p.info.hw,fw=inst?o.fw:p.info.sw;
+  if(o.np) sms.push(SM(smId('nameplate'),'Nameplate','https://admin-shell.io/idta/nameplate/3/0/Nameplate',3,0,[
+    P('URIOfTheProduct',o.uri||assetId,'0173-1#02-AAY811#001'),
+    M('ManufacturerName',manu,'0173-1#02-AAO677#002',{src:'DeviceIdentity/VendorName/@Value'}),
+    M('ManufacturerProductDesignation',Object.keys(mlt(p.info.info)).length?mlt(p.info.info):mlt(d.info),'0173-1#02-AAW338#001',{src:`${dapX}/ModuleInfo/InfoText`}),
+    C('ContactInformation',[
+      M('Company',manu,'0173-1#02-AAW001#001'),
+      o.street&&M('Street',all(L,o.street),'0173-1#02-AAO128#002'),
+      o.zip&&M('Zipcode',all(L,o.zip),'0173-1#02-AAO129#002'),
+      o.city&&M('CityTown',all(L,o.city),'0173-1#02-AAO132#002'),
+      o.country&&M('NationalCode',all(L,o.country),'0173-1#02-AAO134#002')
+    ],'https://admin-shell.io/zvei/nameplate/1/0/ContactInformations/ContactInformation'),
+    d.family&&M('ManufacturerProductFamily',all(L,d.family),'0173-1#02-AAU731#001',{src:'DeviceFunction/Family/@ProductFamily'}),
+    M('ManufacturerProductType',mlt(p.info.name),'0173-1#02-AAO057#002',{src:`${dapX}/ModuleInfo/Name`}),
+    p.info.order&&P('OrderCodeOfManufacturer',p.info.order,'0173-1#02-AAO227#002',{src:`${dapX}/ModuleInfo/OrderNumber`}),
+    p.info.order&&P('ProductArticleNumberOfManufacturer',p.info.order,'0173-1#02-AAO676#003',{src:`${dapX}/ModuleInfo/OrderNumber`}),
+    inst&&P('SerialNumber',o.serial,'0173-1#02-AAM556#002',{src:'I&M0 record of the device (entered by the user)'}),
+    hw&&P('HardwareVersion',hw,'0173-1#02-AAN270#002',{src:inst?'I&M0 record of the device (entered by the user)':`${dapX}/ModuleInfo/HardwareRelease`}),
+    fw&&P('FirmwareVersion',fw,'0173-1#02-AAM985#002',{src:inst?'I&M0 record of the device (entered by the user)':`${dapX}/ModuleInfo/SoftwareRelease`})
+  ]));
+  if(o.td){
+    const img=f('img');
+    const sc=(i.sendClock||'').trim().split(/\s+/).filter(Boolean);
+    const comm=C('PROFINETCommunication',[
+      P('PROFINETVendorID',d.vendorId,PN+'VendorID',{src:'DeviceIdentity/@VendorID'}),
+      P('PROFINETDeviceID',d.deviceId,PN+'DeviceID',{src:'DeviceIdentity/@DeviceID'}),
+      P('DAPModuleIdentNumber',p.ident,PN+'DAPModuleIdentNumber',{src:`${dapX}/@ModuleIdentNumber`}),
+      p.pnio&&P('PNIOVersion',p.pnio,PN+'PNIOVersion',{src:`${dapX}/@PNIO_Version`}),
+      (ni.schema||d.xsdSchema)&&P('GSDMLVersion',ni.schema||d.xsdSchema,PN+'GSDMLVersion',{src:ni.schema?'GSDML file name':'xsi:schemaLocation'}),
+      p.cc&&P('ConformanceClass',p.cc,PN+'ConformanceClass',{src:`${dapX}/CertificationInfo/@ConformanceClass`}),
+      p.nc&&P('NetloadClass',p.nc,PN+'NetloadClass',{src:`${dapX}/CertificationInfo/@NetloadClass`}),
+      p.ac&&P('ApplicationClass',p.ac,PN+'ApplicationClass',{src:`${dapX}/CertificationInfo/@ApplicationClass`}),
+      i.rt&&P('SupportedRTClasses',i.rt.replace(/;/g,' '),PN+'SupportedRTClasses',{src:'InterfaceSubmoduleItem/@SupportedRT_Classes'}),
+      p.iface&&P('IRTSupported',String(!!i.irt),PN+'IRTSupported',{vt:'xs:boolean',src:'InterfaceSubmoduleItem/@SupportedRT_Classes contains RT_CLASS_3'}),
+      p.minInt&&P('MinDeviceInterval',(+p.minInt)*31.25,PN+'MinDeviceInterval',{vt:'xs:double',src:`${dapX}/@MinDeviceInterval`,d:{en:`Microseconds: MinDeviceInterval ${p.minInt} × 31.25 µs`}}),
+      sc.length&&P('SendClock',sc.map(x=>(+x)*31.25).join(' '),PN+'SendClock',{src:'InterfaceSubmoduleItem/ApplicationRelations/TimingProperties/@SendClock',d:{en:'Supported send clocks in microseconds (SendClock × 31.25 µs)'}}),
+      i.rr&&P('ReductionRatios',i.rr,PN+'ReductionRatio',{src:'TimingProperties/@ReductionRatio'}),
+      i.startup&&P('StartupMode',i.startup.replace(/;/g,' '),PN+'StartupMode',{src:'ApplicationRelations/@StartupMode'}),
+      p.iface&&P('MediaRedundancyRole',i.mrp||'none',PN+'MediaRedundancyRole',{src:'InterfaceSubmoduleItem/MediaRedundancy/@SupportedRole'}),
+      i.sync&&P('SynchronisationRole',i.sync,PN+'SynchronisationRole',{src:'InterfaceSubmoduleItem/SynchronisationMode/@SupportedRole'}),
+      i.proto&&P('SupportedProtocols',i.proto.replace(/;/g,' '),PN+'SupportedProtocols',{src:'InterfaceSubmoduleItem/@SupportedProtocols'}),
+      P('NumberOfPorts',p.ports.length,PN+'NumberOfPorts',{vt:'xs:unsignedByte',src:`${dapX}//PortSubmoduleItem`}),
+      p.maxIn&&P('MaxInputLength',p.maxIn,PN+'MaxInputLength',{vt:'xs:unsignedInt',src:`${dapX}/IOConfigData/@MaxInputLength`,d:{en:'Bytes'}}),
+      p.maxOut&&P('MaxOutputLength',p.maxOut,PN+'MaxOutputLength',{vt:'xs:unsignedInt',src:`${dapX}/IOConfigData/@MaxOutputLength`,d:{en:'Bytes'}}),
+      p.slots&&P('PhysicalSlots',p.slots,PN+'PhysicalSlots',{src:`${dapX}/@PhysicalSlots`}),
+      p.dns&&P('DNSCompatibleName',p.dns,PN+'DNSCompatibleName',{src:`${dapX}/@DNS_CompatibleName`}),
+      p.shared!=null&&P('SharedDeviceSupported',bool(p.shared),PN+'SharedDeviceSupported',{vt:'xs:boolean',src:`${dapX}/@SharedDeviceSupported`}),
+      p.nod!=null&&P('LLDPNoDSupported',bool(p.nod),PN+'LLDPNoDSupported',{vt:'xs:boolean',src:`${dapX}/@LLDP_NoD_Supported`}),
+      P('SystemRedundancySupported',String(p.sysRed),PN+'SystemRedundancySupported',{vt:'xs:boolean',src:`${dapX}/SystemRedundancy`}),
+      P('PROFIsafeSupported',String(!!p.modsFsafe),PN+'PROFIsafeSupported',{vt:'xs:boolean',src:'F_ParameterRecordDataItem in the DAP or a usable module'}),
+      P('PROFIenergySupported',String(!!p.modsPenergy),PN+'PROFIenergySupported',{vt:'xs:boolean',src:'PROFIenergy element in the DAP or a usable module'}),
+      P('IsochronousModeSupported',String(!!p.modsIso),PN+'IsochronousModeSupported',{vt:'xs:boolean',src:'IsochroneMode element in the DAP or a usable module'})
+    ],PN+'Communication');
+    const ports=p.ports.map((x,k)=>C('Port'+String(k+1).padStart(2,'0'),[
+      M('Name',mlt(x.name),PN+'Port/Name',{src:`PortSubmoduleItem[@ID]/@TextId`}),
+      P('SubslotNumber',x.subslot,PN+'Port/SubslotNumber',{vt:'xs:unsignedShort',src:'PortSubmoduleItem/@SubslotNumber'}),
+      x.mau.length&&P('MAUTypes',x.mau.join(' '),PN+'Port/MAUTypes',{src:'PortSubmoduleItem/MAUTypeList',d:{en:mauTxt(x.mau)}}),
+      x.fiber&&P('FiberOpticTypes',x.fiber,PN+'Port/FiberOpticTypes',{src:'PortSubmoduleItem/@FiberOpticTypes'})
+    ],PN+'Port'));
+    const mods=o.mods&&p.usable.length?C('Modules',p.usable.map((u,k)=>{const m=u.mod,cat=d.cats[m.info.cat];return C('Module'+String(k+1).padStart(3,'0'),[
+      M('Name',mlt(m.info.name),PN+'Module/Name',{src:`ModuleItem[@ID='${m.id}']/ModuleInfo/Name`}),
+      M('Description',mlt(m.info.info),PN+'Module/InfoText'),
+      m.info.order&&P('OrderNumber',m.info.order,'0173-1#02-AAO227#002',{src:`ModuleItem[@ID='${m.id}']/ModuleInfo/OrderNumber`}),
+      P('ModuleIdentNumber',m.ident,PN+'Module/ModuleIdentNumber',{src:`ModuleItem[@ID='${m.id}']/@ModuleIdentNumber`}),
+      u.allowed&&P('AllowedInSlots',u.allowed,PN+'Module/AllowedInSlots',{src:'UseableModules/ModuleItemRef/@AllowedInSlots'}),
+      u.fixed&&P('FixedInSlots',u.fixed,PN+'Module/FixedInSlots',{src:'UseableModules/ModuleItemRef/@FixedInSlots'}),
+      cat&&M('Category',mlt(cat),PN+'Module/Category',{src:'ModuleInfo/@CategoryRef'}),
+      P('InputLength',m.inLen,PN+'Module/InputLength',{vt:'xs:unsignedInt',d:{en:'Bytes of input data, summed over the IOData of all submodules'}}),
+      P('OutputLength',m.outLen,PN+'Module/OutputLength',{vt:'xs:unsignedInt',d:{en:'Bytes of output data, summed over the IOData of all submodules'}}),
+      m.info.hw&&P('HardwareRelease',m.info.hw,PN+'Module/HardwareRelease'),
+      m.info.sw&&P('SoftwareRelease',m.info.sw,PN+'Module/SoftwareRelease'),
+      m.fsafe&&P('PROFIsafe','true',PN+'Module/PROFIsafe',{vt:'xs:boolean'})
+    ],PN+'Module')}),PN+'ModuleCatalogue',{d:{en:`Modules usable with ${tx(p.info.name,'en')||p.id}. Parameters and I/O data items stay in the attached GSDML.`}}):'';
+    sms.push(SM(smId('technicaldata'),'TechnicalData',TD+'Submodel/1/2',1,2,[
+      C('GeneralInformation',[
+        P('ManufacturerName',o.manu,'0173-1#02-AAO677#002',{src:'DeviceIdentity/VendorName/@Value'}),
+        img&&F('ProductImage',img.path,img.mime,TD+'ProductImage/1/1',{src:`GraphicsList/GraphicItem/@GraphicFile (${img.src})`}),
+        p.info.order&&P('ManufacturerOrderCode',p.info.order,'0173-1#02-AAO227#002',{src:`${dapX}/ModuleInfo/OrderNumber`}),
+        p.info.order&&P('ManufacturerPartNumber',p.info.order,'0173-1#02-AAO676#003',{src:`${dapX}/ModuleInfo/OrderNumber`}),
+        M('ManufacturerProductDesignation',Object.fromEntries(L.map(l=>[l,[tx(p.info.name,l),tx(p.info.info,l)].filter(Boolean).join(' - ')])),'0173-1#02-AAW338#001',{src:`${dapX}/ModuleInfo/Name + InfoText`})
+      ],TD+'GeneralInformation/1/1'),
+      C('ProductClassifications',[],TD+'ProductClassifications/1/1',{d:{en:'No product class in the GSDML. Add an ECLASS or IEC CDD class from the manufacturer data.'}}),
+      C('TechnicalProperties',[
+        comm,
+        ...ports,
+        mods,
+        o.ho&&RE('DeviceDescription',[['Submodel',smId('handover')],['SubmodelElementCollection','Document01']],PN+'GSDMLReference',{en:'The GSDML these values come from, in the Handover Documentation'})
+      ],TD+'TechnicalProperties/1/1'),
+      C('FurtherInformation',[
+        M('TextStatement01',{en:`Values derived from ${S.xmlName} (GSDML ${ni.schema||d.xsdSchema||''}, device access point "${tx(p.info.name,'en')||p.id}") by GSDML2AAS. Electrical and mechanical data such as supply voltage, current consumption, housing or ambient temperature are not part of a GSDML; add them from the data sheet. Use the original GSDML to configure a PROFINET controller.`},TD+'TextStatement/1/1'),
+        ni.date&&P('ValidDate',ni.date,TD+'ValidDate/1/1',{vt:'xs:date',src:'Date in the GSDML file name'})
+      ],TD+'FurtherInformation/1/1')
+    ]));
+  }
+  const hoDocs=files.filter(x=>x.doc);
+  if(o.ho||hoDocs.length){
+    const cls=(n,id,names,sys)=>C('DocumentClassification'+String(n).padStart(2,'0'),[P('ClassId',id,'0173-1#02-ABH996#001'),M('ClassName',names,'0173-1#02-AAO102#003'),P('ClassificationSystem',sys,'0173-1#02-ABH997#001')],'0173-1#02-ABI502#001/0173-1#01-AHF581#001');
+    const vdi=(n,c)=>cls(n,c,{en:VDI[c][0],de:VDI[c][1]},'VDI2770:2018');
+    const DF='0173-1#02-ABI504#001/0173-1#01-AHF583#001';
+    const docs=[];
+    if(o.ho){
+      const g=f('gsdml'),zip=f('zip'),img=f('img');
+      const title=Object.fromEntries(L.map(l=>[l,'GSDML '+(d.family||tx(p.info.name,l)||p.info.order||'')]));
+      const summ=Object.fromEntries(L.map(l=>[l,`PROFINET device description (GSDML ${ni.schema||d.xsdSchema||''}) of ${d.vendorName||''} ${d.family||''}, device access points: ${d.daps.map(x=>(tx(x.info.name,l)||x.id)+(x.info.order?' ('+x.info.order+')':'')).join(', ')}`.replace(/\s+/g,' ')]));
+      docs.push([
+        C('DocumentId01',[P('DocumentDomainId','PROFINET GSDML','0173-1#02-ABH994#001'),P('ValueId',S.xmlName.replace(/\.xml$/i,''),'0173-1#02-AAO099#002'),P('IsPrimary','true','0173-1#02-ABH995#001',{vt:'xs:boolean'})],'0173-1#02-ABI501#001/0173-1#01-AHF580#001'),
+        vdi(1,'02-01'),vdi(2,'03-01'),
+        cls(3,'GSDML',{en:'PROFINET General Station Description',de:'PROFINET-Gerätestammdatei'},'PROFINET'),
+        C('DocumentVersion01',[
+          ...L.map((l,k)=>P('Language'+String(k+1).padStart(2,'0'),l,'0173-1#02-AAN468#006')),
+          P('DocumentVersionId',ni.stamp||ni.schema||'1','0173-1#02-AAO100#002',{src:'GSDML file name (date stamp)'}),
+          M('Title',title,'0173-1#02-AAO105#002'),
+          M('Summary',summ,'0173-1#02-AAO106#002'),
+          M('KeyWords',all(L,`GSDML, PROFINET, VendorID ${d.vendorId}, DeviceID ${d.deviceId}`),'0173-1#02-ABH999#001'),
+          P('StatusSetDate',ni.date||today(),'0173-1#02-ABI000#001',{vt:'xs:date',src:ni.date?'Date in the GSDML file name':''}),
+          P('StatusValue','Released','0173-1#02-ABI001#001'),
+          P('OrganizationName',d.vendorName||o.manu,'0173-1#02-ABI002#001',{src:'DeviceIdentity/VendorName/@Value'}),
+          P('OrganizationOfficialName',o.manu,'0173-1#02-ABI004#001'),
+          F('DigitalFile01',g.path,g.mime,DF),
+          zip&&F('DigitalFile02',zip.path,zip.mime,DF,{d:{en:'Original GSDML package with device bitmaps'}}),
+          img&&F('PreviewFile',img.path,img.mime,'0173-1#02-ABI505#001/0173-1#01-AHF584#001')
+        ],'0173-1#02-ABI503#001/0173-1#01-AHF582#001')
+      ]);
+    }
+    for(const x of hoDocs){
+      const dc=x.doc,t=dc.title||dc.name.replace(/\.[^.]+$/,'');
+      docs.push([
+        C('DocumentId01',[P('DocumentDomainId',o.manu||'Manufacturer','0173-1#02-ABH994#001'),P('ValueId',dc.id||dc.name,'0173-1#02-AAO099#002'),P('IsPrimary','true','0173-1#02-ABH995#001',{vt:'xs:boolean'})],'0173-1#02-ABI501#001/0173-1#01-AHF580#001'),
+        vdi(1,dc.cls),
+        C('DocumentVersion01',[
+          P('Language01',dc.lang,'0173-1#02-AAN468#006'),
+          P('DocumentVersionId',dc.ver||'1','0173-1#02-AAO100#002'),
+          M('Title',{[dc.lang]:t},'0173-1#02-AAO105#002'),
+          M('Summary',{[dc.lang]:`${VDI[dc.cls][dc.lang==='de'?1:0]}: ${t} (${tx(p.info.name,d.primary)||p.info.order||''})`},'0173-1#02-AAO106#002'),
+          M('KeyWords',{[dc.lang]:[VDI[dc.cls][dc.lang==='de'?1:0],tx(p.info.name,d.primary),p.info.order].filter(Boolean).join(', ')},'0173-1#02-ABH999#001'),
+          P('StatusSetDate',dc.date||today(),'0173-1#02-ABI000#001',{vt:'xs:date'}),
+          P('StatusValue','Released','0173-1#02-ABI001#001'),
+          P('OrganizationName',d.vendorName||o.manu,'0173-1#02-ABI002#001'),
+          P('OrganizationOfficialName',o.manu,'0173-1#02-ABI004#001'),
+          F('DigitalFile01',x.path,x.mime,DF)
+        ],'0173-1#02-ABI503#001/0173-1#01-AHF582#001')
+      ]);
+    }
+    sms.push(SM(smId('handover'),'HandoverDocumentation','0173-1#01-AHF578#001',1,2,
+      docs.map((els,k)=>C('Document'+String(k+1).padStart(2,'0'),els,'0173-1#02-ABI500#001/0173-1#01-AHF579#001'))));
+  }
+  const img=f('img');
+  const ids=[o.np&&smId('nameplate'),o.td&&smId('technicaldata'),(o.ho||hoDocs.length)&&smId('handover')].filter(Boolean);
+  const sids=[['ManufacturerPartId',p.info.order],['PROFINETVendorID',d.vendorId],['PROFINETDeviceID',d.deviceId],inst&&o.serial&&['SerialNumber',o.serial]].filter(x=>x&&x[1]);
+  const aas=`<assetAdministrationShell><idShort>${idS(tx(p.info.name,d.primary)||'PROFINETDevice')}</idShort>${dsc(Object.fromEntries(L.map(l=>[l,[tx(p.info.name,l),tx(p.info.info,l)].filter(Boolean).join(' - ')+' (generated from GSDML)'])))}<id>${esc(aasId)}</id><assetInformation><assetKind>${inst?'Instance':'Type'}</assetKind><globalAssetId>${esc(assetId)}</globalAssetId>${sids.length?`<specificAssetIds>${sids.map(([n,x])=>`<specificAssetId><name>${n}</name><value>${esc(x)}</value></specificAssetId>`).join('')}</specificAssetIds>`:''}${img?`<defaultThumbnail><path>${esc(img.path)}</path><contentType>${img.mime}</contentType></defaultThumbnail>`:''}</assetInformation>${ids.length?`<submodels>${ids.map(x=>`<reference><type>ModelReference</type><keys><key><type>Submodel</type><value>${esc(x)}</value></key></keys></reference>`).join('')}</submodels>`:''}</assetAdministrationShell>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<environment xmlns="https://admin-shell.io/aas/3/0"><assetAdministrationShells>${aas}</assetAdministrationShells>${sms.length?`<submodels>${sms.join('')}</submodels>`:''}</environment>`;
+}
+async function buildAASX(){
+  const o=opts(),files=packFiles(o),xml=buildXml(o,files);
+  const z=new JSZip();
+  const rel=(id,type,t)=>`<Relationship Type="${type}" Target="${esc(t)}" Id="${id}"/>`;
+  const rels=r=>`<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${r}</Relationships>`;
+  const img=files.find(x=>x.key==='img');
+  const defaults={rels:'application/vnd.openxmlformats-package.relationships+xml',xml:'application/xml'};
+  const overrides=[];
+  for(const x of files){const e=ext(x.path);if(e&&!/[^a-z0-9]/.test(e)&&(!defaults[e]||defaults[e]===x.mime))defaults[e]=x.mime;else overrides.push(x)}
+  const opt={createFolders:false};
+  z.file('[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">${Object.entries(defaults).map(([e,m])=>`<Default Extension="${e}" ContentType="${m}"/>`).join('')}<Override PartName="/aasx/aasx-origin" ContentType="text/plain"/>${overrides.map(x=>`<Override PartName="${esc(x.path)}" ContentType="${esc(x.mime)}"/>`).join('')}</Types>`,opt);
+  z.file('_rels/.rels',rels(rel('rOrigin','http://admin-shell.io/aasx/relationships/aasx-origin','/aasx/aasx-origin')+(img?rel('rThumb','http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail',img.path):'')),opt);
+  z.file('aasx/aasx-origin','Intentionally empty.',opt);
+  z.file('aasx/_rels/aasx-origin.rels',rels(rel('rSpec','http://admin-shell.io/aasx/relationships/aas-spec','/aasx/data.xml')),opt);
+  z.file('aasx/data.xml',xml,opt);
+  z.file('aasx/_rels/data.xml.rels',rels(files.map((x,k)=>rel('rSuppl'+k,'http://admin-shell.io/aasx/relationships/aas-suppl',x.path)).join('')),opt);
+  for(const x of files) z.file(x.path.slice(1),x.data,opt);
+  return z.generateAsync({type:'blob',compression:'DEFLATE',mimeType:'application/zip'});
+}
+function fileName(){const d=S.dev,p=dap();return (safeName((d.vendorName||'GSDML')+'_'+(tx(p.info.name,d.primary)||p.info.order||'device')).replace(/_+/g,'_'))+'.aasx'}
+
+/* ---------- preview tree ---------- */
+function renderTree(){
+  if(!S.dev) return;
+  let xml;try{const o=opts();xml=buildXml(o,packFiles(o))}catch(e){$('#tree').textContent='Could not build the AAS: '+e.message;return}
+  const doc=new DOMParser().parseFromString(xml,'application/xml');
+  const kid=(e,n)=>[...e.children].find(c=>c.localName===n);
+  const val=e=>{
+    const t=e.localName,v=kid(e,'value');
+    if(t==='multiLanguageProperty'&&v) return [...v.children].map(l=>`${kid(l,'language').textContent}: ${kid(l,'text').textContent}`).join(' | ');
+    if(t==='file') return v?.textContent+' ('+kid(e,'contentType')?.textContent+')';
+    if(t==='referenceElement') return [...(v?.getElementsByTagNameNS('*','value')||[])].map(x=>x.textContent).join(' › ');
+    return v?.textContent||'';
+  };
+  const short={property:'Prop',multiLanguageProperty:'MLP',file:'File',range:'Range',referenceElement:'Ref',submodelElementCollection:'SMC'};
+  const node=e=>{
+    const id=kid(e,'idShort')?.textContent||'';
+    if(e.localName==='submodelElementCollection'){const v=kid(e,'value');const ch=v?[...v.children]:[];return `<details><summary><span class="k">${esc(id)}</span> <span class="t">SMC · ${ch.length}</span></summary>${ch.map(node).join('')}</details>`}
+    const vv=val(e),lk=e.localName==='property'&&/^https?:\/\//i.test(vv);
+    return `<div class="el"><span class="k">${esc(id)}</span><span class="t">${short[e.localName]||e.localName}</span>${lk?`<a class="v" href="${esc(vv)}" target="_blank" rel="noopener">${esc(vv)}</a>`:`<span class="v">${esc(vv)}</span>`}</div>`;
+  };
+  const aas=doc.getElementsByTagNameNS('*','assetAdministrationShell')[0];
+  const ai=kid(aas,'assetInformation');
+  let h=`<div class="el"><span class="k">AAS</span><span class="v">${esc(kid(aas,'id').textContent)}</span></div><div class="el"><span class="k">Asset</span><span class="t">${esc(kid(ai,'assetKind').textContent)}</span><span class="v">${esc(kid(ai,'globalAssetId').textContent)}</span></div>`;
+  for(const sm of doc.getElementsByTagNameNS('*','submodel')){
+    const els=[...kid(sm,'submodelElements').children];
+    h+=`<details open><summary><span class="k">${esc(kid(sm,'idShort').textContent)}</span> <span class="t">Submodel · ${els.length}</span></summary>${els.map(node).join('')}</details>`;
+  }
+  $('#tree').innerHTML=h;
+  if($('#xmlBox').style.display==='block') $('#xmlPre').textContent=xml;
+}
+
+/* ---------- saving ---------- */
+const dlP=(window.claude&&window.claude.use)?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
+const status=m=>$('#status').textContent=m;
+async function save(){
+  if(!S.dev) return;
+  status('Building the AASX…');
+  let blob;try{blob=await buildAASX()}catch(e){status('Could not build the AASX: '+e.message);return}
+  const fn=fileName(),kb=Math.round(blob.size/1024);
+  const dl=await Promise.race([dlP,new Promise(r=>setTimeout(()=>r(null),4000))]);
+  if(dl){
+    try{await dl.save({filename:fn,data:blob});status(`Saved ${fn} (${kb} KB).`)}
+    catch(e){
+      if(e&&(e.code==='rejected_extension'||e.code==='extension_not_enabled')){
+        try{await dl.save({filename:fn+'.zip',data:blob});status(`Saved as ${fn}.zip (${kb} KB), because this viewer only saves known file types. Remove the .zip ending to open it in an AAS tool.`)}
+        catch(e2){status(msg(e2))}
+      }else status(msg(e));
+    }
+  }else{
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),20000);
+    status(`Download of ${fn} (${kb} KB) started. If nothing happens, open this page in a browser tab.`);
+  }
+}
+const msg=e=>({declined:'Saving was cancelled.',rate_limited:'A save prompt is already open. Try again in a moment.',host_unavailable:'This app cannot save files. Open the page in a browser or on a computer.',too_large:'The file is too large for this viewer.'}[e?.code]||'Saving is not available here'+(e?.message?': '+e.message:'.'));
+
+/* ---------- product catalogue link ---------- */
+const okUrl=u=>/^https?:\/\/[^\s/$.?#][^\s]*$/i.test(u);
+function renderCat(){
+  const u=$('#uri').value.trim();
+  $('#catLink').innerHTML=okUrl(u)?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Open in product catalogue ↗</a><span class="mute" style="font-size:14px;overflow-wrap:anywhere">${esc(u.replace(/^https?:\/\//,''))}</span>`:'';
+  $('#uriHint').textContent=!u?'Left empty: the asset id is used as URIOfTheProduct.':okUrl(u)?'':'Enter a full web address starting with https://';
+  $('#uriHint').style.color=u&&!okUrl(u)?'var(--pink)':'var(--mute)';
+  const r=$('#identCat');if(r){r.innerHTML=okUrl(u)?`<span>Product catalogue</span><a href="${esc(u)}" target="_blank" rel="noopener" style="overflow-wrap:anywhere">${esc(u)}</a>`:'';r.style.display=okUrl(u)?'':'none'}
+}
+$('#uri').addEventListener('input',renderCat);
+
+/* ---------- additional documents ---------- */
+const kbs=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+async function addDocs(list){
+  for(const fl of [...list]){
+    if(!fl.size) continue;
+    DOCS.push({name:fl.name,data:new Uint8Array(await fl.arrayBuffer()),size:fl.size,title:fl.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' '),cls:guessClass(fl.name),lang:guessLang(fl.name),ver:'1',date:today()});
+  }
+  renderDocs();renderTree();
+}
+function renderDocs(){
+  const tot=DOCS.reduce((a,x)=>a+x.size,0);
+  $('#docSum').textContent=DOCS.length?`${DOCS.length} file${DOCS.length>1?'s':''} · ${kbs(tot)}`:'No files added';
+  $('#docList').innerHTML=DOCS.map((x,i)=>`<div class="doc">
+    <div class="hd"><b>${esc(x.name)} <span class="mute" style="font-weight:400;font-size:13px">${kbs(x.size)}</span></b><button data-rm="${i}" aria-label="Remove ${esc(x.name)}">Remove</button></div>
+    <label class="full">Title<input data-i="${i}" data-f="title" value="${esc(x.title)}"></label>
+    <label class="full">Document class (VDI 2770)<select data-i="${i}" data-f="cls">${Object.entries(VDI).map(([k,n])=>`<option value="${k}" ${k===x.cls?'selected':''}>${k} ${esc(n[0])}</option>`).join('')}</select></label>
+    <label>Language<select data-i="${i}" data-f="lang">${DOCLANGS.map(l=>`<option ${l===x.lang?'selected':''}>${l}</option>`).join('')}</select></label>
+    <label>Version<input data-i="${i}" data-f="ver" value="${esc(x.ver)}"></label>
+    <label>Document number (optional)<input data-i="${i}" data-f="id" value="${esc(x.id||'')}" placeholder="file name is used"></label>
+    <label>Status date<input type="date" data-i="${i}" data-f="date" value="${esc(x.date)}"></label>
+  </div>`).join('');
+}
+const docEdit=e=>{const t=e.target;if(t.dataset.i==null)return;const x=DOCS[+t.dataset.i];if(x)x[t.dataset.f]=t.value};
+$('#docList').addEventListener('input',docEdit);
+$('#docList').addEventListener('change',docEdit);
+$('#docList').addEventListener('click',e=>{const b=e.target.closest('button[data-rm]');if(b){DOCS.splice(+b.dataset.rm,1);renderDocs();renderTree()}});
+$('#docFile').addEventListener('change',e=>{addDocs(e.target.files);e.target.value=''});
+renderDocs();
+
+/* ---------- about dialog ---------- */
+const dlg=$('#about');
+const openAbout=tab=>{selTab(tab||'manual');try{dlg.showModal()}catch{dlg.setAttribute('open','')}};
+const selTab=k=>{for(const t of dlg.querySelectorAll('[role=tab]')){const on=t.id==='t-'+k;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;$('#'+t.getAttribute('aria-controls')).hidden=!on}dlg.scrollTop=0};
+$('#aboutBtn').addEventListener('click',()=>openAbout('manual'));
+$('#aboutLink').addEventListener('click',e=>{e.preventDefault();openAbout('legal')});
+$('#aboutClose').addEventListener('click',()=>dlg.close?dlg.close():dlg.removeAttribute('open'));
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+dlg.querySelector('nav').addEventListener('click',e=>{const t=e.target.closest('[role=tab]');if(t)selTab(t.id.slice(2))});
+dlg.querySelector('nav').addEventListener('keydown',e=>{if(!/Arrow(Left|Right)/.test(e.key))return;const ts=[...dlg.querySelectorAll('[role=tab]')],i=ts.findIndex(t=>t.getAttribute('aria-selected')==='true'),n=ts[(i+(e.key==='ArrowRight'?1:ts.length-1))%ts.length];selTab(n.id.slice(2));n.focus()});
+
+/* ---------- errors & events ---------- */
+function showErr(m){$('#errMsg').textContent=m;$('#err').classList.add('on')}
+function hideErr(){$('#err').classList.remove('on')}
+$('#file').addEventListener('change',e=>{handleFiles(e.target.files);e.target.value=''});
+$('#finderBtn').addEventListener('click',()=>{const on=$('#finder').classList.toggle('on');$('#finderBtn').setAttribute('aria-expanded',on)});
+$('#lang').addEventListener('change',e=>{S.lang=e.target.value;render()});
+$('#vars').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b){S.v=+b.dataset.v;setVersions();render()}});
+$('#mfilter').addEventListener('input',renderMods);
+$('#save').addEventListener('click',save);
+$('#saveTop').addEventListener('click',save);
+$('#showXml').addEventListener('click',()=>{const b=$('#xmlBox'),on=b.style.display!=='block';b.style.display=on?'block':'none';$('#showXml').textContent=on?'Hide data.xml':'Show data.xml';renderTree()});
+$('#copyXml').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#xmlPre').textContent);$('#copyXml').textContent='Copied'}catch{$('#copyXml').textContent='Copy failed, select the text instead'}setTimeout(()=>$('#copyXml').textContent='Copy XML',2000)});
+const syncInst=()=>document.querySelectorAll('.inst').forEach(e=>e.style.display=$('#kind').value==='Instance'?'':'none');
+$('#kind').addEventListener('change',syncInst);
+$('#export').addEventListener('input',e=>{if(e.target.id!=='xmlPre')renderTree()});
+$('#export').addEventListener('change',renderTree);
+const inDoc=e=>!!(e.target&&e.target.closest&&e.target.closest('#docZone'));
+const hasFiles=e=>[...(e.dataTransfer?.types||[])].includes('Files');
+addEventListener('dragover',e=>{if(!hasFiles(e))return;e.preventDefault();const d=inDoc(e);$('#drop').classList.toggle('on',!d);$('#docZone').classList.toggle('over',d)});
+addEventListener('dragleave',e=>{if(!e.relatedTarget){$('#drop').classList.remove('on');$('#docZone').classList.remove('over')}});
+addEventListener('drop',e=>{e.preventDefault();$('#drop').classList.remove('on');$('#docZone').classList.remove('over');if(!e.dataTransfer?.files?.length)return;if(inDoc(e))addDocs(e.dataTransfer.files);else handleFiles(e.dataTransfer.files)});
+syncInst();
+(async()=>{
+  try{
+    const png=await toPng(new TextEncoder().encode(SAMPLE_SVG),'image/svg+xml',600);
+    const fm=png?{'gsdml-f000-0101-demostation.png':{name:'GSDML-F000-0101-DemoStation.png',data:png,from:'built-in sample picture'}}:{};
+    const t=$('#sampleXml').textContent.replace(/^\s+/,'');
+    await load(t,new TextEncoder().encode(t),SAMPLE_NAME,fm,null,true,'');
+  }catch(e){showErr(e.message)}
+})();
+}
+</script>
+</body>
+</html>
