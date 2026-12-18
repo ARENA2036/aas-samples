@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IODD2AAS</title>
+<meta name="claude:search" content="IODD2AAS reads an IO-Link device description (IODD), either as XML or as the ZIP package downloaded from IODDfinder, and shows the device like a product catalogue page with picture, identification, communication data, process data, parameters and events. It then builds an Asset Administration Shell package (AASX) with Digital Nameplate, Technical Data and Handover Documentation, with the IODD and uploaded manuals, data sheets, certificates or CAD files attached as documents. A converter and viewer for IO-Link device descriptions into AAS, with built-in instructions, disclaimer and GPL license notice.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0a2540;--bg2:#08203a;--bg3:#0d2c4d;--panel:#11365f;--line:rgba(143,211,255,.2);--ink:#fff;--mute:#a9c4dc;--sky:#8fd3ff;--pink:#ff5c8a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+h1,h2,h3{font-weight:300;line-height:1.05;margin:0}
+h2{font-size:clamp(26px,3.2vw,36px)}
+a{color:var(--sky)}
+button,.btn{font:inherit;font-size:16px;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+button:hover,.btn:hover{border-color:var(--sky)}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.pri{background:var(--pink);border-color:var(--pink);color:#2a0612;font-weight:700}
+.pri:hover{border-color:#fff}
+input,select{font:inherit;font-size:16px;min-height:44px;width:100%;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);color:var(--ink)}
+label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+.mute{color:var(--mute)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);font-size:14px;color:var(--mute)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--sky);font-size:14px;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--sky)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{border-bottom:1px solid var(--line)}
+header .w{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding-block:14px}
+.arena{background:#fff;border-radius:8px;padding:0 12px;height:44px;display:inline-flex;align-items:center;flex:none}
+.arena img{height:26px;width:auto;display:block}
+@media(max-width:480px){.arena img{height:20px}}
+.logo{font-size:24px;font-weight:700;letter-spacing:-.01em;margin-right:auto}
+.logo b{color:var(--pink);font-weight:700}
+#drop{position:fixed;inset:0;pointer-events:none;background:rgba(10,37,64,.92);border:3px dashed var(--sky);display:none;place-items:center;font-size:28px;z-index:9}
+#drop.on{display:grid}
+#finder{display:none;border-bottom:1px solid var(--line);background:var(--bg3)}
+#finder.on{display:block}
+#finder .w{padding-block:20px;display:grid;gap:14px}
+#finder ol{margin:0;padding-left:22px;display:grid;gap:4px}
+#err{display:none;background:var(--pink);color:#2a0612;font-weight:600}
+#err.on{display:block}
+#err .w{padding-block:10px}
+</style>
+<header><div class="w">
+  <a class="arena" href="https://arena2036.de/" target="_blank" rel="noopener" title="ARENA2036 e.V."><img alt="ARENA2036" src="data:image/webp;base64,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" width="188" height="26"></a>
+  <div class="logo">IODD<b>2</b>AAS</div>
+  <label class="btn" for="file" style="color:var(--ink);font-size:16px;display:inline-flex">Open IODD file…</label>
+  <input id="file" type="file" accept=".xml,.zip,application/xml,application/zip,image/*" multiple hidden>
+  <button id="finderBtn" aria-expanded="false">From IODDfinder</button>
+  <button id="aboutBtn" aria-haspopup="dialog">About</button>
+</div></header>
+<div id="finder"><div class="w">
+  <h3 style="font-size:22px">Get an IODD from IODDfinder</h3>
+  <ol>
+    <li>Open <a href="https://ioddfinder.io-link.com/" target="_blank" rel="noopener">ioddfinder.io-link.com</a> and search for the device by product name, order number or vendor.</li>
+    <li>On the device page, click <b>Download</b>. You get a ZIP with the IODD XML and its pictures.</li>
+    <li>Drop that ZIP anywhere on this page, or use <b>Open IODD file…</b>.</li>
+  </ol>
+  <p class="mute" style="margin:0;font-size:14px">This page runs in a sandbox that can't call IODDfinder directly, so the download goes through your browser. The ZIP is better than the bare XML: it carries the device picture and vendor logo.</p>
+</div></div>
+<div id="err" role="alert"><div class="w" id="errMsg"></div></div>
+<div id="drop">Drop the IODD (ZIP or XML) · documents go in the box under “Save as AASX”</div>
+
+<style>
+#hero{padding-block:clamp(24px,4vw,48px)}
+#hero .w{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,48px);align-items:center}
+@media(max-width:760px){#hero .w{grid-template-columns:minmax(0,1fr)}}
+.pic{background:#fff;border-radius:14px;aspect-ratio:1;display:grid;place-items:center;overflow:hidden;position:relative}
+.pic img{max-width:86%;max-height:86%;object-fit:contain}
+.pic .ph{color:#0a2540;text-align:center;padding:20px;font-size:15px}
+.vend{display:flex;align-items:center;gap:12px;color:var(--mute);margin-bottom:10px;flex-wrap:wrap}
+.vend img{height:30px;background:#fff;border-radius:4px;padding:3px 6px}
+#pname{font-size:clamp(36px,5.4vw,52px);font-weight:300}
+#ptext{font-size:20px;color:var(--sky);margin:8px 0 18px}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));grid-auto-flow:dense;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:20px}
+.facts div{padding:12px 14px;box-shadow:1px 1px 0 var(--line)}
+.facts span{display:block;font-size:13px;color:var(--mute)}
+.facts b{font-size:20px;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.vars button{min-height:36px;font-size:14px;padding:0 12px}
+.vars button[aria-pressed=true]{border-color:var(--sky);background:var(--sky);color:#0a2540}
+#sampleNote{font-size:13px;color:var(--mute);margin-top:14px}
+</style>
+<section id="hero"><div class="w">
+  <div class="pic" id="pic"></div>
+  <div>
+    <div class="vend" id="vend"></div>
+    <h1 id="pname">No IODD loaded</h1>
+    <p id="ptext"></p>
+    <div class="facts" id="facts"></div>
+    <div class="row" style="margin-bottom:14px">
+      <button class="pri" id="saveTop">Save as AASX</button>
+      <label style="display:flex;align-items:center;gap:8px;width:auto">Language
+        <select id="lang" style="width:auto;min-width:80px"></select></label>
+    </div>
+    <div class="row" id="catLink" style="margin-bottom:12px"></div>
+    <div class="row vars" id="vars"></div>
+    <p id="sampleNote"></p>
+  </div>
+</div></section>
+
+<style>
+#details{background:var(--bg2);border-block:1px solid var(--line);padding-block:clamp(28px,4vw,48px)}
+#details .w{display:grid;gap:36px}
+.sec{display:grid;gap:14px}
+.sec header{all:unset;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:baseline}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:4px 32px}
+.kv div{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.kv span{color:var(--mute);font-size:14px}
+.pd{border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:12px;background:var(--bg)}
+.pd h3{font-size:20px;font-weight:600}
+.bits{display:flex;height:34px;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.bits div{display:grid;place-items:center;font-size:12px;color:#0a2540;border-right:1px solid var(--bg);overflow:hidden;white-space:nowrap;padding:0 4px}
+.vals{font-size:14px;color:var(--mute)}
+#pfilter{max-width:320px}
+td .id{font-size:13px;color:var(--mute)}
+.acc{font-size:13px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.acc.rw{border-color:var(--pink);color:var(--pink)}
+</style>
+<section id="details"><div class="w">
+  <div class="sec">
+    <header><h2>Identification and communication</h2></header>
+    <div class="kv" id="ident"></div>
+  </div>
+  <div class="sec">
+    <header><h2>Process data</h2><span class="mute" id="pdNote"></span></header>
+    <div id="pd" style="display:grid;gap:14px"></div>
+  </div>
+  <div class="sec">
+    <header><h2>Parameters</h2><span class="mute" id="parCount"></span>
+      <input id="pfilter" type="search" placeholder="Filter by name or index" aria-label="Filter parameters" style="margin-left:auto"></header>
+    <div class="scroll"><table class="stack" id="params"><thead><tr><th>Index</th><th>Name</th><th>Access</th><th>Type</th><th>Default</th><th>Values</th></tr></thead><tbody></tbody></table></div>
+    <div id="stdPar" class="row"></div>
+  </div>
+  <div class="sec">
+    <header><h2>Events</h2></header>
+    <div id="events"></div>
+  </div>
+</div></section>
+
+<style>
+#export{background:var(--bg3);padding-block:clamp(28px,4vw,48px)}
+#export .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+@media(max-width:860px){#export .w{grid-template-columns:minmax(0,1fr)}}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form .full{grid-column:1/-1}
+@media(max-width:480px){.form{grid-template-columns:minmax(0,1fr)}}
+.checks{display:grid;gap:6px}
+.checks label{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:36px}
+.checks input{width:22px;min-height:22px;height:22px;accent-color:var(--pink)}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0}
+legend{color:var(--sky);font-size:14px;padding:0 6px}
+#status{min-height:24px;font-size:15px}
+.tree{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;max-height:620px;overflow:auto}
+.tree details{margin-left:14px}
+.tree>details{margin-left:0}
+.tree summary{cursor:pointer;padding:2px 0}
+.tree .el{margin-left:14px;padding:2px 0;display:flex;gap:8px;flex-wrap:wrap}
+.tree .k{color:var(--sky)}
+.tree .t{color:var(--mute);font-size:12px}
+.tree .v{overflow-wrap:anywhere}
+#docZone{display:grid;gap:10px}
+#docZone.over{border-color:var(--pink);background:rgba(255,92,138,.08)}
+.doc{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;background:var(--bg)}
+.doc .hd{grid-column:1/-1;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.doc .hd b{font-weight:600;overflow-wrap:anywhere}
+.doc .hd button{min-height:36px;font-size:14px;padding:0 12px}
+.doc .full{grid-column:1/-1}
+@media(max-width:480px){.doc{grid-template-columns:minmax(0,1fr)}}
+#xmlBox{display:none}
+#xmlBox pre{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;max-height:420px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<section id="export"><div class="w">
+  <div style="display:grid;gap:16px;align-content:start">
+    <h2>Save as AASX</h2>
+    <p class="mute" style="margin:0">The package holds the AAS (metamodel V3.0, XML) with Digital Nameplate 3.0, Technical Data 1.2 and Handover Documentation 1.2. The IODD itself is attached as a handover document. Every value taken from the IODD carries an <code>IODD:Source</code> qualifier naming where it came from.</p>
+    <div class="form">
+      <label class="full">ID base (IRI prefix for AAS, asset and submodel ids)<input id="base" value="https://example.com/aas"></label>
+      <label>Manufacturer name<input id="manu"></label>
+      <label>Asset kind<select id="kind"><option value="Type">Type (device type)</option><option value="Instance">Instance (one device)</option></select></label>
+      <label class="inst">Serial number<input id="serial" placeholder="read from ISDU index 21"></label>
+      <label class="inst">Hardware version<input id="hw" placeholder="ISDU index 22"></label>
+      <label class="inst">Firmware version<input id="fw" placeholder="ISDU index 23"></label>
+      <label class="full">Online product catalogue URL (written to URIOfTheProduct)<input id="uri" type="url" inputmode="url" placeholder="https://… product page in the manufacturer's catalogue"><span id="uriHint" style="font-size:13px"></span></label>
+      <label>Street<input id="street"></label>
+      <label>Postcode<input id="zip"></label>
+      <label>City<input id="city"></label>
+      <label>Country code<input id="country" placeholder="DE"></label>
+    </div>
+    <fieldset class="checks"><legend>Submodels and files</legend>
+      <label><input type="checkbox" id="smNp" checked> Digital Nameplate</label>
+      <label><input type="checkbox" id="smTd" checked> Technical Data</label>
+      <label><input type="checkbox" id="smHo" checked> IODD as handover document</label>
+      <label><input type="checkbox" id="incZip" checked> Also attach the original IODD ZIP (if loaded from a ZIP)</label>
+      <label><input type="checkbox" id="incImg" checked> Attach device picture and vendor logo</label>
+    </fieldset>
+    <fieldset id="docZone"><legend>Additional documents</legend>
+      <p class="mute" style="margin:0;font-size:14px">Manuals, data sheets, certificates, CAD files, drawings. Each file becomes a document in the Handover Documentation, classified by VDI 2770. Drop files on this box or add them here.</p>
+      <div class="row"><label class="btn" for="docFile" style="color:var(--ink);font-size:16px;display:inline-flex">Add files…</label><span class="mute" id="docSum" style="font-size:14px"></span></div>
+      <input id="docFile" type="file" multiple hidden>
+      <div id="docList" style="display:grid;gap:10px"></div>
+    </fieldset>
+    <div class="row"><button class="pri" id="save">Save as AASX</button><button id="showXml">Show data.xml</button></div>
+    <div id="status" role="status"></div>
+  </div>
+  <div style="display:grid;gap:12px;align-content:start">
+    <h3 style="font-size:22px">What the AAS will contain</h3>
+    <div class="tree" id="tree"></div>
+    <div id="xmlBox"><div class="row" style="margin-bottom:8px"><button id="copyXml">Copy XML</button></div><pre id="xmlPre"></pre></div>
+  </div>
+</div></section>
+
+<style>
+#about{width:min(860px,calc(100vw - 24px));max-height:calc(100vh - 40px);padding:0;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink)}
+#about::backdrop{background:rgba(4,16,30,.75)}
+#about .top{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:16px 20px 0;display:grid;gap:12px;z-index:1}
+#about .top div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#about h2{font-size:30px}
+#about nav{display:flex;gap:4px;overflow-x:auto}
+#about nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--mute);padding:0 14px}
+#about nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--pink)}
+#about .body{padding:8px 20px 24px}
+#about .body h3{font-size:20px;font-weight:600;margin:22px 0 6px}
+#about .body p,#about .body li{color:#dce9f5;max-width:70ch}
+#about .body ol,#about .body ul{padding-left:22px}
+#about .body li{margin:4px 0}
+#about [role=tabpanel][hidden]{display:none}
+#about .note{border-left:3px solid var(--pink);padding:8px 14px;background:var(--bg2);border-radius:0 8px 8px 0}
+#about pre{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:13px;white-space:pre-wrap}
+</style>
+<dialog id="about" aria-labelledby="aboutTitle">
+  <div class="top">
+    <div><h2 id="aboutTitle">About IODD2AAS</h2><button id="aboutClose" aria-label="Close">Close</button></div>
+    <nav role="tablist">
+      <button role="tab" id="t-manual" aria-controls="p-manual" aria-selected="true">Instructions</button>
+      <button role="tab" id="t-legal" aria-controls="p-legal" aria-selected="false">Disclaimer</button>
+      <button role="tab" id="t-license" aria-controls="p-license" aria-selected="false">License</button>
+    </nav>
+  </div>
+  <div class="body">
+    <section role="tabpanel" id="p-manual" aria-labelledby="t-manual">
+      <p>IODD2AAS turns the IO-Link Device Description (IODD) of a device into an Asset Administration Shell (AAS) and saves it as an AASX package. It also shows the device like a product catalogue page. Everything runs in your browser: no file is uploaded to a server.</p>
+      <h3>1. Load an IODD</h3>
+      <ul>
+        <li><b>From a file:</b> click <b>Open IODD file…</b> or drop a file anywhere on the page. Both the bare IODD XML and the IODD ZIP package work (IODD 1.0.1 and 1.1). The ZIP is better: it also brings the device picture and vendor logo.</li>
+        <li><b>From IODDfinder:</b> click <b>From IODDfinder</b>, search the device on ioddfinder.io-link.com, click <b>Download</b> on its page and drop the ZIP here. The page can't call IODDfinder directly, so the download goes through your browser.</li>
+      </ul>
+      <h3>2. Check the device</h3>
+      <ul>
+        <li>The top shows picture, vendor, product name and key facts. If an IODD covers several devices, pick the variant with the buttons. <b>Language</b> switches between the languages in the IODD.</li>
+        <li><b>Identification and communication</b>, <b>Process data</b> (with bit layout), <b>Parameters</b> (filterable) and <b>Events</b> list what the IODD defines.</li>
+      </ul>
+      <h3>3. Set up the AAS</h3>
+      <ul>
+        <li><b>ID base</b> is the IRI prefix for the AAS, asset and submodel ids. Replace the example.com default with your own namespace.</li>
+        <li><b>Asset kind:</b> <i>Type</i> describes the device type. <i>Instance</i> describes one device and asks for serial number and hardware and firmware versions, which a device reports at ISDU indexes 21 to 23.</li>
+        <li><b>Online product catalogue URL:</b> the device's page in the manufacturer's online catalogue. It is written to <code>URIOfTheProduct</code> in the Digital Nameplate and shown as a link at the top of the page. Left empty, the asset id is used instead.</li>
+        <li><b>Manufacturer name</b> and address go into the Digital Nameplate. The IODD often holds only a short vendor name, so enter the legal name.</li>
+        <li>Choose the submodels: Digital Nameplate 3.0, Technical Data 1.2, and the IODD as a document in Handover Documentation 1.2.</li>
+        <li><b>Additional documents:</b> add manuals, data sheets, certificates, CAD files or drawings. Each becomes its own document in the Handover Documentation. Check the guessed VDI 2770 class, title, language and version.</li>
+      </ul>
+      <h3>4. Save</h3>
+      <ul>
+        <li>The tree on the right shows what the AAS will contain. <b>Show data.xml</b> shows the raw AAS XML.</li>
+        <li>Click <b>Save as AASX</b>. If the viewer only allows known file types, the file arrives as <code>.aasx.zip</code>: remove <code>.zip</code> to open it in an AAS tool such as AASX Package Explorer.</li>
+      </ul>
+      <h3>How IODD data is mapped</h3>
+      <ul>
+        <li><b>Nameplate:</b> vendor name, product name and text, device family, product ID (order code and article number), vendor URL.</li>
+        <li><b>Technical Data:</b> picture and logo, IO-Link Vendor ID and Device ID, IO-Link revision, transmission rate, cycle time, SIO, process data layout with value ranges and record items, connection and features.</li>
+        <li><b>Handover Documentation:</b> the IODD XML (and optionally its ZIP), classified as VDI 2770 02-01 and 03-01 and as "IODD", plus your additional documents.</li>
+        <li>Every value taken from the IODD carries a qualifier <code>IODD:Source</code> that names where in the IODD it came from.</li>
+        <li>Optical, electrical and mechanical data (measuring range, supply voltage, housing) are not part of an IODD. Add them from the data sheet.</li>
+      </ul>
+    </section>
+    <section role="tabpanel" id="p-legal" aria-labelledby="t-legal" hidden>
+      <h3>No warranty</h3>
+      <p>IODD2AAS is provided "as is", without warranty of any kind, express or implied, including fitness for a particular purpose. Use is at your own risk. To the extent permitted by law, the authors accept no liability for damage resulting from its use or from the files it creates.</p>
+      <h3>Check the results</h3>
+      <p>The AAS is generated automatically from the IODD and from what you enter. It may be incomplete or contain errors. Check every generated package before using it in engineering, operation, procurement or any safety-related context. The generated files do not replace the manufacturer's official documentation, data sheets or declarations.</p>
+      <p class="note">Semantic ids for IO-Link specific properties use the placeholder namespace https://example.com/semantics/iolink/, and ids use example.com unless you change the ID base. Before you use the files productively, check the ECLASS IRDIs and IDTA template ids against the official IDTA submodel templates.</p>
+      <h3>Third-party content</h3>
+      <p>IODDs, device pictures, logos and documents belong to their manufacturers and remain subject to their terms. Load and distribute only material you are allowed to use. The sample IODD shown at start (Balluff BOD 24K LI04-S92) was obtained from IODDfinder and is included for demonstration only.</p>
+      <h3>Trademarks and affiliation</h3>
+      <p>IO-Link is a registered trademark of PROFIBUS Nutzerorganisation e.V. (PNO). IODDfinder is a service of the IO-Link Community. Asset Administration Shell submodel templates are published by the Industrial Digital Twin Association (IDTA). All other names and trademarks belong to their owners. IODD2AAS is an independent tool, not affiliated with or endorsed by any of these organisations or by device manufacturers. The ARENA2036 name and logo belong to ARENA2036 e.V.</p>
+      <h3>Privacy</h3>
+      <p>Files you load are processed only in your browser. IODD2AAS sends no data to a server. Fonts and the ZIP library are loaded from public CDNs (fonts.googleapis.com, cdnjs.cloudflare.com).</p>
+    </section>
+    <section role="tabpanel" id="p-license" aria-labelledby="t-license" hidden>
+      <h3>GNU General Public License, version 3 or later</h3>
+      <pre>IODD2AAS – IODD to Asset Administration Shell converter
+Copyright (C) 2026 Markus Rentschler, ARENA2036 e.V.
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see &lt;https://www.gnu.org/licenses/&gt;.</pre>
+      <p>Full license text: <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">gnu.org/licenses/gpl-3.0.html</a>. In short: you may use, study, share and change IODD2AAS. If you pass on the tool or a changed version, you must do so under the same license and make the source code available. This page is its own source code.</p>
+      <p>The license covers the IODD2AAS program. AASX files you create with it are your output: the GPL does not apply to them. Third-party content inside them, such as IODDs, pictures and documents, keeps its own terms.</p>
+      <h3>Third-party components</h3>
+      <ul>
+        <li><b>JSZip</b> 3.10.1, © Stuart Knightley and contributors, dual-licensed under MIT or GPLv3. Used here under GPLv3.</li>
+        <li><b>Hanken Grotesk</b> typeface, SIL Open Font License 1.1, served by Google Fonts.</li>
+        <li><b>ARENA2036 logo</b>, © ARENA2036 e.V. The logo is not covered by the GPL. If you redistribute a changed version of IODD2AAS, you may need ARENA2036 e.V.'s permission to keep the logo.</li>
+      </ul>
+    </section>
+  </div>
+</dialog>
+<footer style="border-top:1px solid var(--line)"><div class="w mute" style="padding-block:18px;font-size:14px">IODD2AAS · reads IODD 1.0.1 and 1.1 · writes AAS V3.0 XML in an AASX package. Semantic ids for IO-Link specific properties use the placeholder namespace https://example.com/semantics/iolink/ until a standard mapping exists. · Free software under GPL-3.0-or-later, without warranty. <a href="#about" id="aboutLink">About, disclaimer and license</a></div></footer>
+
+<script type="text/plain" id="sampleXml"><?xml version="1.0" encoding="UTF-8"?>
+<!-- *************************************** -->
+<IODevice xmlns="http://www.io-link.com/IODD/2009/11" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.io-link.com/IODD/2009/11 IODD1.0.1.xsd">
+	<DocumentInfo copyright="Leuze electronic GmbH + Co. KG" version="V1.1" releaseDate="2016-08-12"/>
+	<!-- ************************************* -->
+	<ProfileHeader>
+		<ProfileIdentification>IO-Link Device Profile</ProfileIdentification>
+		<ProfileRevision>1.00</ProfileRevision>
+		<ProfileName>Device Profile for IO-Link Devices</ProfileName>
+		<ProfileSource>IO-Link Consortium</ProfileSource>
+		<ProfileClassID>Device</ProfileClassID>
+		<ISO15745Reference>
+			<ISO15745Part>1</ISO15745Part>
+			<ISO15745Edition>1</ISO15745Edition>
+			<ProfileTechnology>IODD</ProfileTechnology>
+		</ISO15745Reference>
+	</ProfileHeader>
+	<!-- ************************************* -->
+	<ProfileBody>
+		<DeviceIdentity vendorId="888" vendorName="BALLUFF" deviceId="2064">
+			<VendorText textId="TI_VENDORTEXT"/>
+			<VendorUrl textId="TI_VENDORURL"/>
+			<VendorLogo name="Balluff-logo.png"/>
+			<DeviceFamily textId="TI_DEVICEFAMILY"/>
+			<!-- ************************************* -->
+			<DeviceVariantCollection>
+				<!-- 3: BOD 24K LI04-IOL -->
+				<DeviceVariant productId="50129266" deviceSymbol="balluff-bod24-pic.png" deviceIcon="balluff-bod24-icon.png">
+					<ProductName textId="TI_DV_PN_50129266"/>
+					<ProductText textId="TI_DV_PT_50129266"/>
+				</DeviceVariant>
+				<!-- 3: BOD 24K LI05-IOL -->
+				<DeviceVariant productId="50132941" deviceSymbol="balluff-bod24-pic.png" deviceIcon="balluff-bod24-icon.png">
+					<ProductName textId="TI_DV_PN_50132941"/>
+					<ProductText textId="TI_DV_PT_50132941"/>
+				</DeviceVariant>
+			</DeviceVariantCollection>
+		</DeviceIdentity>
+		<!-- ************************************* -->
+		<DeviceFunction>
+			<DatatypeCollection>
+				<Datatype id="DT_SENSORSTATUS" xsi:type="RecordT" bitLength="8" subindexAccessSupported="false">
+					<RecordItem subindex="1" bitOffset="0">
+						<SimpleDatatype xsi:type="BooleanT">
+							<SingleValue value="false">
+								<Name textId="TI_SENSORSTATUS_BIT0_0"/>
+							</SingleValue>
+							<SingleValue value="true">
+								<Name textId="TI_SENSORSTATUS_BIT0_1"/>
+							</SingleValue>
+						</SimpleDatatype>
+						<Name textId="TI_SENSORSTATUS_BIT0"/>
+					</RecordItem>
+					<!-- neu: 2 bit zusammengefasst -->
+					<RecordItem subindex="2" bitOffset="1">
+						<SimpleDatatype xsi:type="UIntegerT" bitLength="2">
+							<SingleValue value="0">
+								<Name textId="TI_SENSORSTATUS_SIGNAL_OK"/>
+							</SingleValue>
+							<SingleValue value="1">
+								<Name textId="TI_SENSORSTATUS_SIGNAL_TOOLOW"/>
+							</SingleValue>
+							<SingleValue value="2">
+								<Name textId="TI_SENSORSTATUS_SIGNAL_WARNING"/>
+							</SingleValue>
+							<SingleValue value="3">
+								<Name textId="TI_SENSORSTATUS_SIGNAL_TOOLOW"/>
+							</SingleValue>
+						</SimpleDatatype>
+						<Name textId="TI_SENSORSTATUS_BIT12"/>
+					</RecordItem>
+					<RecordItem subindex="3" bitOffset="3">
+						<SimpleDatatype xsi:type="BooleanT">
+							<SingleValue value="false">
+								<Name textId="TI_SENSORSTATUS_BIT3_0"/>
+							</SingleValue>
+							<SingleValue value="true">
+								<Name textId="TI_SENSORSTATUS_BIT3_1"/>
+							</SingleValue>
+						</SimpleDatatype>
+						<Name textId="TI_SENSORSTATUS_BIT3"/>
+					</RecordItem>
+					<RecordItem subindex="4" bitOffset="4">
+						<SimpleDatatype xsi:type="BooleanT">
+							<SingleValue value="false">
+								<Name textId="TI_SENSORSTATUS_BIT4_0"/>
+							</SingleValue>
+							<SingleValue value="true">
+								<Name textId="TI_SENSORSTATUS_BIT4_1"/>
+							</SingleValue>
+						</SimpleDatatype>
+						<Name textId="TI_SENSORSTATUS_BIT4"/>
+					</RecordItem>
+				</Datatype>
+				<Datatype id="DT_RESOLUTION" xsi:type="UIntegerT" bitLength="8">
+					<SingleValue value="0">
+						<Name textId="TI_ME_OBSERV_1MM"/>
+					</SingleValue>
+					<SingleValue value="1">
+						<Name textId="TI_ME_OBSERV_01MM"/>
+					</SingleValue>
+					<SingleValue value="2">
+						<Name textId="TI_ME_OBSERV_001MM"/>
+					</SingleValue>
+				</Datatype>
+				<Datatype id="DT_WMESSMODE" xsi:type="UIntegerT" bitLength="16">
+					<SingleValue value="0">
+						<Name textId="TI_DT_WMESSMODE0"/>
+					</SingleValue>
+					<SingleValue value="1">
+						<Name textId="TI_DT_WMESSMODE1"/>
+					</SingleValue>
+					<SingleValue value="2">
+						<Name textId="TI_DT_WMESSMODE2"/>
+					</SingleValue>
+					<SingleValue value="3">
+						<Name textId="TI_DT_WMESSMODE3"/>
+					</SingleValue>
+				</Datatype>
+				<Datatype id="DT_WFILTER" xsi:type="UIntegerT" bitLength="16">
+					<SingleValue value="0">
+						<Name textId="TI_DT_WFILTER0"/>
+					</SingleValue>
+					<SingleValue value="1">
+						<Name textId="TI_DT_WFILTER1"/>
+					</SingleValue>
+					<SingleValue value="2">
+						<Name textId="TI_DT_WFILTER2"/>
+					</SingleValue>
+				</Datatype>
+				<Datatype id="DT_FLTAVG" xsi:type="UIntegerT" bitLength="16">
+					<ValueRange lowerValue="1" upperValue="99"/>
+				</Datatype>
+				<Datatype id="DT_FLTCENTERNUM" xsi:type="UIntegerT" bitLength="16">
+					<SingleValue value="0">
+						<Name textId="TI_DT_FLTCENTERNUM0"/>
+					</SingleValue>
+					<SingleValue value="1">
+						<Name textId="TI_DT_FLTCENTERNUM1"/>
+					</SingleValue>
+					<SingleValue value="2">
+						<Name textId="TI_DT_FLTCENTERNUM2"/>
+					</SingleValue>
+					<SingleValue value="3">
+						<Name textId="TI_DT_FLTCENTERNUM3"/>
+					</SingleValue>
+					<SingleValue value="4">
+						<Name textId="TI_DT_FLTCENTERNUM4"/>
+					</SingleValue>
+				</Datatype>
+				<Datatype id="DT_FLTCENTERDEPTH" xsi:type="UIntegerT" bitLength="16">
+					<SingleValue value="0">
+						<Name textId="TI_DT_FLTCENTERDEPTH0"/>
+					</SingleValue>
+					<SingleValue value="1">
+						<Name textId="TI_DT_FLTCENTERDEPTH1"/>
+					</SingleValue>
+					<SingleValue value="2">
+						<Name textId="TI_DT_FLTCENTERDEPTH2"/>
+					</SingleValue>
+				</Datatype>
+				<Datatype id="DT_DISPMEASVW" xsi:type="UIntegerT" bitLength="16">
+					<SingleValue value="0">
+						<Name textId="TI_DT_DISPMEASVW0"/>
+					</SingleValue>
+					<SingleValue value="1">
+						<Name textId="TI_DT_DISPMEASVW1"/>
+					</SingleValue>
+					<SingleValue value="2">
+						<Name textId="TI_DT_DISPMEASVW2"/>
+					</SingleValue>
+				</Datatype>
+				<Datatype id="DT_MENUESPERRE" xsi:type="UIntegerT" bitLength="16">
+					<SingleValue value="0">
+						<Name textId="TI_DT_MENUESPERRE0"/>
+					</SingleValue>
+					<SingleValue value="1">
+						<Name textId="TI_DT_MENUESPERRE1"/>
+					</SingleValue>
+				</Datatype>
+			</DatatypeCollection>
+			<!-- ************************************* -->
+			<VariableCollection>
+				<StdVariableRef id="V_DirectParameters_1">
+					<StdRecordItemRef subindex="1"/>
+					<StdRecordItemRef subindex="2"/>
+					<StdRecordItemRef subindex="3"/>
+					<StdRecordItemRef subindex="4"/>
+					<StdRecordItemRef subindex="5"/>
+					<StdRecordItemRef subindex="6"/>
+					<StdRecordItemRef subindex="7"/>
+					<StdRecordItemRef subindex="8"/>
+					<StdRecordItemRef subindex="9"/>
+					<StdRecordItemRef subindex="10"/>
+					<StdRecordItemRef subindex="11"/>
+					<StdRecordItemRef subindex="12"/>
+				</StdVariableRef>
+				<StdVariableRef id="V_DirectParameters_2"/>
+				<StdVariableRef id="V_SystemCommand">
+					<!-- Restore Factory Settings -->
+					<StdSingleValueRef value="130"/>
+					<!-- B0 = 176: Aktivierung -->
+					<SingleValue value="176">
+						<Name textId="TI_STD_SC_176"/>
+					</SingleValue>
+					<!-- B1 = 177: Deaktivierung -->
+					<SingleValue value="177">
+						<Name textId="TI_STD_SC_177"/>
+					</SingleValue>
+				</StdVariableRef>
+				<StdVariableRef id="V_VendorName" defaultValue="BALLUFF" fixedLengthRestriction="40"/>
+				<StdVariableRef id="V_VendorText" defaultValue="www.balluff.com"/>
+				<StdVariableRef id="V_ProductName"/>
+				<StdVariableRef id="V_ProductID"/>
+				<StdVariableRef id="V_ProductText" defaultValue="Optical distance sensor"/>
+				<StdVariableRef id="V_SerialNumber"/>
+				<StdVariableRef id="V_HardwareRevision"/>
+				<StdVariableRef id="V_FirmwareRevision"/>
+				<StdVariableRef id="V_ProcessDataIn"/>
+				<Variable index="190" accessRights="ro" id="V_SENSORSTATUS" dynamic="true">
+					<DatatypeRef datatypeId="DT_SENSORSTATUS"/>
+					<RecordItemInfo subindex="4" defaultValue="true"/>
+					<Name textId="TI_V_SENSORSTATUS"/>
+					<Description textId="TI_VD_SENSORSTATUS"/>
+				</Variable>
+				<Variable index="193" accessRights="ro" id="V_RESOLUTION" defaultValue="0">
+					<DatatypeRef datatypeId="DT_RESOLUTION"/>
+					<Name textId="TI_V_RESOLUTION"/>
+					<Description textId="TI_VD_RESOLUTION"/>
+				</Variable>
+				<Variable index="200" accessRights="rw" id="V_WMESSMODE" defaultValue="0">
+					<DatatypeRef datatypeId="DT_WMESSMODE"/>
+					<Name textId="TI_V_WMESSMODE"/>
+					<Description textId="TI_VD_WMESSMODE"/>
+				</Variable>
+				<Variable index="201" accessRights="rw" id="V_WFILTER" defaultValue="0">
+					<DatatypeRef datatypeId="DT_WFILTER"/>
+					<Name textId="TI_V_WFILTER"/>
+					<Description textId="TI_VD_WFILTER"/>
+				</Variable>
+				<Variable index="202" accessRights="rw" id="V_FLTAVG" defaultValue="1">
+					<DatatypeRef datatypeId="DT_FLTAVG"/>
+					<Name textId="TI_V_FLTAVG"/>
+					<Description textId="TI_VD_FLTAVG"/>
+				</Variable>
+				<Variable index="203" accessRights="rw" id="V_FLTCENTERNUM" defaultValue="0">
+					<DatatypeRef datatypeId="DT_FLTCENTERNUM"/>
+					<Name textId="TI_V_FLTCENTERNUM"/>
+					<Description textId="TI_VD_FLTCENTERNUM"/>
+				</Variable>
+				<Variable index="204" accessRights="rw" id="V_FLTCENTERDEPTH" defaultValue="0">
+					<DatatypeRef datatypeId="DT_FLTCENTERDEPTH"/>
+					<Name textId="TI_V_FLTCENTERDEPTH"/>
+					<Description textId="TI_VD_FLTCENTERDEPTH"/>
+				</Variable>
+				<Variable index="205" accessRights="rw" id="V_DISPMEASVW">
+					<DatatypeRef datatypeId="DT_DISPMEASVW"/>
+					<Name textId="TI_V_DISPMEASVW"/>
+					<Description textId="TI_VD_DISPMEASVW"/>
+				</Variable>
+				<Variable index="206" accessRights="rw" id="V_MENUESPERRE" defaultValue="0">
+					<DatatypeRef datatypeId="DT_MENUESPERRE"/>
+					<Name textId="TI_V_MENUESPERRE"/>
+					<Description textId="TI_VD_MENUESPERRE"/>
+				</Variable>
+			</VariableCollection>
+			<!-- ******************************************************************************** -->
+			<ProcessDataCollection>
+				<!-- BOD 24 LI04-S92 -->
+				<ProcessData id="PD_VAR2">
+					<ProcessDataIn id="PD_PDI_V2" bitLength="16">
+						<Datatype xsi:type="UIntegerT" bitLength="16">
+							<ValueRange lowerValue="0" upperValue="10500"/>
+							<SingleValue value="65535">
+								<Name textId="TI_SV_Fehler1"/>
+							</SingleValue>
+							<SingleValue value="65533">
+								<Name textId="TI_SV_Fehler3"/>
+							</SingleValue>
+						</Datatype>
+						<Name textId="TI_PD_0"/>
+					</ProcessDataIn>
+				</ProcessData>
+			</ProcessDataCollection>
+			<!-- ******************************************************************************** -->
+			<!-- *** No EventCollection for this device *** -->
+			<!-- ******************************************************************************** -->
+			<UserInterface>
+				<MenuCollection>
+					<Menu id="ME_LASER_ON">
+						<Name textId="TI_ME_LASER_ON"/>
+						<VariableRef variableId="V_SystemCommand" accessRightRestriction="wo" buttonValue="176" displayFormat="Button"/>
+						<VariableRef variableId="V_SystemCommand" accessRightRestriction="wo" buttonValue="177" displayFormat="Button"/>
+					</Menu>
+					<Menu id="ME_SPECIALIST_COMMAND">
+						<Name textId="TI_ME_COMMAND"/>
+						<VariableRef variableId="V_SystemCommand" accessRightRestriction="wo" buttonValue="130" displayFormat="Button"/>
+					</Menu>
+					<!-- ***** IDENTs ***** -->
+					<Menu id="ME_OBSERVER_IDENTIFICATION">
+						<Name textId="TI_ME_IDENT"/>
+						<VariableRef variableId="V_VendorName" accessRightRestriction="ro"/>
+						<VariableRef variableId="V_VendorText" accessRightRestriction="ro"/>
+						<VariableRef variableId="V_ProductName" accessRightRestriction="ro"/>
+						<VariableRef variableId="V_ProductID" accessRightRestriction="ro"/>
+						<VariableRef variableId="V_ProductText" accessRightRestriction="ro"/>
+						<VariableRef variableId="V_SerialNumber" accessRightRestriction="ro"/>
+						<VariableRef variableId="V_HardwareRevision" accessRightRestriction="ro"/>
+						<VariableRef variableId="V_FirmwareRevision" accessRightRestriction="ro"/>
+					</Menu>
+					<Menu id="ME_MAINTENANCE_IDENTIFICATION">
+						<Name textId="TI_ME_IDENT"/>
+						<VariableRef variableId="V_VendorName" accessRightRestriction="ro"/>
+						<VariableRef variableId="V_VendorText" accessRightRestriction="ro"/>
+						<VariableRef variableId="V_ProductName" accessRightRestriction="ro"/>
+						<VariableRef variableId="V_ProductID" accessRightRestriction="ro"/>
+						<VariableRef variableId="V_ProductText" accessRightRestriction="ro"/>
+						<VariableRef variableId="V_SerialNumber" accessRightRestriction="ro"/>
+						<VariableRef variableId="V_HardwareRevision" accessRightRestriction="ro"/>
+						<VariableRef variableId="V_FirmwareRevision" accessRightRestriction="ro"/>
+					</Menu>
+					<Menu id="ME_SPECIALIST_IDENTIFICATION">
+						<Name textId="TI_ME_IDENT"/>
+						<VariableRef variableId="V_VendorName" accessRightRestriction="ro"/>
+						<VariableRef variableId="V_VendorText" accessRightRestriction="ro"/>
+						<VariableRef variableId="V_ProductName" accessRightRestriction="ro"/>
+						<VariableRef variableId="V_ProductID" accessRightRestriction="ro"/>
+						<VariableRef variableId="V_ProductText" accessRightRestriction="ro"/>
+						<VariableRef variableId="V_SerialNumber" accessRightRestriction="ro"/>
+						<VariableRef variableId="V_HardwareRevision" accessRightRestriction="ro"/>
+						<VariableRef variableId="V_FirmwareRevision" accessRightRestriction="ro"/>
+					</Menu>
+					<!-- ***** FILTER_PARAMETER ***** -->
+					<Menu id="ME_MAINTENANCE_FILTER_PARAMETER">
+						<Name textId="TI_ME_FILTER_PARAMETER"/>
+						<VariableRef variableId="V_WFILTER" accessRightRestriction="ro"/>
+						<VariableRef variableId="V_FLTAVG" accessRightRestriction="ro"/>
+						<VariableRef variableId="V_FLTCENTERNUM" accessRightRestriction="ro"/>
+						<VariableRef variableId="V_FLTCENTERDEPTH" accessRightRestriction="ro"/>
+					</Menu>
+					<Menu id="ME_SPECIALIST_FILTER_PARAMETER">
+						<Name textId="TI_ME_FILTER_PARAMETER"/>
+						<VariableRef variableId="V_WFILTER"/>
+						<VariableRef variableId="V_FLTAVG"/>
+						<VariableRef variableId="V_FLTCENTERNUM"/>
+						<VariableRef variableId="V_FLTCENTERDEPTH"/>
+					</Menu>
+					<!-- ***** PARAMs ***** -->
+					<Menu id="ME_MAINTENANCE_PARAMETER">
+						<Name textId="TI_ME_PARAMETER"/>
+						<VariableRef variableId="V_WMESSMODE" accessRightRestriction="ro"/>
+						<MenuRef menuId="ME_MAINTENANCE_FILTER_PARAMETER"/>
+						<VariableRef variableId="V_DISPMEASVW"/>
+						<VariableRef variableId="V_MENUESPERRE" accessRightRestriction="ro"/>
+						<MenuRef menuId="ME_LASER_ON"/>
+					</Menu>
+					<Menu id="ME_SPECIALIST_PARAMETER">
+						<Name textId="TI_ME_PARAMETER"/>
+						<VariableRef variableId="V_WMESSMODE"/>
+						<MenuRef menuId="ME_SPECIALIST_FILTER_PARAMETER"/>
+						<VariableRef variableId="V_DISPMEASVW"/>
+						<VariableRef variableId="V_MENUESPERRE"/>
+						<MenuRef menuId="ME_LASER_ON"/>
+						<MenuRef menuId="ME_SPECIALIST_COMMAND"/>
+					</Menu>
+					<!-- ***** OBSERVs ***** -->
+					<Menu id="ME_OBSERVER_OBSERVATION">
+						<Name textId="TI_ME_OBSERV"/>
+						<VariableRef variableId="V_ProcessDataIn" displayFormat="Dec" offset="0"/>
+						<VariableRef variableId="V_RESOLUTION"/>
+					</Menu>
+					<Menu id="ME_MAINTENANCE_OBSERVATION">
+						<Name textId="TI_ME_OBSERV"/>
+						<VariableRef variableId="V_ProcessDataIn" displayFormat="Dec" offset="0"/>
+						<VariableRef variableId="V_RESOLUTION"/>
+					</Menu>
+					<Menu id="ME_SPECIALIST_OBSERVATION">
+						<Name textId="TI_ME_OBSERV"/>
+						<VariableRef variableId="V_ProcessDataIn" displayFormat="Dec" offset="0"/>
+						<VariableRef variableId="V_RESOLUTION"/>
+						<VariableRef variableId="V_SENSORSTATUS"/>
+					</Menu>
+				</MenuCollection>
+				<ObserverRoleMenuSet>
+					<IdentificationMenu menuId="ME_OBSERVER_IDENTIFICATION"/>
+					<ObservationMenu menuId="ME_OBSERVER_OBSERVATION"/>
+				</ObserverRoleMenuSet>
+				<MaintenanceRoleMenuSet>
+					<IdentificationMenu menuId="ME_MAINTENANCE_IDENTIFICATION"/>
+					<ParameterMenu menuId="ME_MAINTENANCE_PARAMETER"/>
+					<ObservationMenu menuId="ME_MAINTENANCE_OBSERVATION"/>
+				</MaintenanceRoleMenuSet>
+				<SpecialistRoleMenuSet>
+					<IdentificationMenu menuId="ME_SPECIALIST_IDENTIFICATION"/>
+					<ParameterMenu menuId="ME_SPECIALIST_PARAMETER"/>
+					<ObservationMenu menuId="ME_SPECIALIST_OBSERVATION"/>
+				</SpecialistRoleMenuSet>
+			</UserInterface>
+		</DeviceFunction>
+	</ProfileBody>
+	<!-- ************************************* -->
+	<CommNetworkProfile xsi:type="IOLinkCommNetworkProfileT" iolinkRevision="V1.0">
+		<TransportLayers>
+			<PhysicalLayer physics="2" minCycleTime="0" sioSupported="false" baudrate="COM2"/>
+		</TransportLayers>
+	</CommNetworkProfile>
+	<!-- ************************************* -->
+	<ExternalTextCollection>
+		<PrimaryLanguage xml:lang="en">
+			<!-- 1 -->
+			<Text id="TI_DV_PT_50129266" value="Opical distance sensor"/>
+			<Text id="TI_DV_PN_50129266" value="BOD 24K LI04-S92"/>
+            <!-- 2 -->
+			<Text id="TI_DV_PT_50132941" value="Opical distance sensor"/>
+			<Text id="TI_DV_PN_50132941" value="BOD 24K LI05-S92"/>
+			<!--************************************************ -->
+			<Text id="TI_VENDORTEXT" value="BALLUFF"/>
+			<Text id="TI_VENDORURL" value="www.balluff.com"/>
+			<Text id="TI_DEVICEFAMILY" value="BOD - Optical distance sensor"/>
+			<Text id="TI_PD_0" value="Measured Value"/>
+			<!-- -->
+			<Text id="TI_V_SENSORSTATUS" value="Sensor Status"/>
+			<Text id="TI_VD_SENSORSTATUS" value="Sensor Status"/>
+			<!-- -->
+			<Text id="TI_SENSORSTATUS_BIT0" value="Laser Status"/>
+			<Text id="TI_SENSORSTATUS_BIT0_0" value="operational "/>
+			<Text id="TI_SENSORSTATUS_BIT0_1" value="error"/>
+			<!-- -->
+			<Text id="TI_SENSORSTATUS_BIT12" value="Receiver Signal Quality"/>
+			<Text id="TI_SENSORSTATUS_SIGNAL_OK" value="good"/>
+			<Text id="TI_SENSORSTATUS_SIGNAL_WARNING" value="weak"/>
+			<Text id="TI_SENSORSTATUS_SIGNAL_TOOLOW" value="too low"/>
+			<!-- -->
+			<Text id="TI_SENSORSTATUS_BIT3" value="Transmitter (laser diode)"/>
+			<Text id="TI_SENSORSTATUS_BIT3_0" value="active"/>
+			<Text id="TI_SENSORSTATUS_BIT3_1" value="inactive"/>
+			<Text id="TI_SENSORSTATUS_BIT4" value="Measured Values"/>
+			<Text id="TI_SENSORSTATUS_BIT4_0" value="outside of the calibrated range"/>
+			<Text id="TI_SENSORSTATUS_BIT4_1" value="inside of the calibrated range"/>
+			<Text id="TI_V_RESOLUTION" value="Resolution"/>
+			<Text id="TI_VD_RESOLUTION" value="Distance = Measured Value * Resolution"/>
+			<Text id="TI_V_WMESSMODE" value="Measurement Mode"/>
+			<Text id="TI_VD_WMESSMODE" value="Measurement Mode defines the preferred detection behavior of the sensor."/>
+			<Text id="TI_DT_WMESSMODE0" value="Standard"/>
+			<Text id="TI_DT_WMESSMODE1" value="Precision"/>
+			<Text id="TI_DT_WMESSMODE2" value="Speed"/>
+			<Text id="TI_DT_WMESSMODE3" value="Light Suppression"/>
+			<!-- -->
+			<Text id="TI_V_WFILTER" value="Filter Type"/>
+			<Text id="TI_VD_WFILTER" value="Averaging: Floating average calculation over n measurements; Center Filter: Average calculation with spike suppression"/>
+			<Text id="TI_DT_WFILTER0" value="Off (no filtering)"/>
+			<Text id="TI_DT_WFILTER1" value="Averaging"/>
+			<Text id="TI_DT_WFILTER2" value="Center Filter"/>
+			<!---->
+			<Text id="TI_V_FLTAVG" value="Measurement Count (Filter Type = Averaging)"/>
+			<Text id="TI_VD_FLTAVG" value="The floating average is calculated over 1 to 99 measured values. Output data is refreshed after each calculation. When the measured value changes stepwise, the output data will in-/decrease linearly  to the new value."/>
+			<!---->
+			<Text id="TI_V_FLTCENTERNUM" value="Measurement Count (Filter Type = Center Filter)"/>
+			<Text id="TI_VD_FLTCENTERNUM" value="The average calculation includes 10 to 50 single measured values. Spikes are suppressed."/>
+			<Text id="TI_DT_FLTCENTERNUM0" value="10"/>
+			<Text id="TI_DT_FLTCENTERNUM1" value="20"/>
+			<Text id="TI_DT_FLTCENTERNUM2" value="30"/>
+			<Text id="TI_DT_FLTCENTERNUM3" value="40"/>
+			<Text id="TI_DT_FLTCENTERNUM4" value="50"/>
+			<!---->
+			<Text id="TI_V_FLTCENTERDEPTH" value="Filter depth (Filter Type = Center Filter)"/>
+			<Text id="TI_VD_FLTCENTERDEPTH" value="Filter depth defines the bandwidth of the spike suppression."/>
+			<Text id="TI_DT_FLTCENTERDEPTH0" value="Coarse"/>
+			<Text id="TI_DT_FLTCENTERDEPTH1" value="Medium"/>
+			<Text id="TI_DT_FLTCENTERDEPTH2" value="Fine"/>
+			<!---->
+			<Text id="TI_V_DISPMEASVW" value="Sensor Display"/>
+			<Text id="TI_VD_DISPMEASVW" value="Auto: Maximum intensity when button is pressed; dimmed to lower intensity while stand-by (after 1 minute)."/>
+			<Text id="TI_DT_DISPMEASVW0" value="On"/>
+			<Text id="TI_DT_DISPMEASVW1" value="Off"/>
+			<Text id="TI_DT_DISPMEASVW2" value="Auto"/>
+			<!---->
+			<Text id="TI_V_MENUESPERRE" value="Key Lock"/>
+			<Text id="TI_VD_MENUESPERRE" value="If activated, local control at the sensor device is disabled."/>
+			<Text id="TI_DT_MENUESPERRE0" value="not activated"/>
+			<Text id="TI_DT_MENUESPERRE1" value="activated"/>
+			<!---->
+			<Text id="TI_STD_SC_176" value="Turn Transmitter (laser diode) on"/>
+			<Text id="TI_STD_SC_177" value="Turn Transmitter (laser diode) off"/>
+			<!-- -->
+			<Text id="TI_ME_LASER_ON" value="Transmitter on/off"/>
+			<Text id="TI_ME_COMMAND" value="Reset Configuration "/>
+			<Text id="TI_ME_IDENT" value="Identifikation"/>
+			<Text id="TI_ME_OBSERV" value="Observation"/>
+			<Text id="TI_ME_FILTER_PARAMETER" value="Measurement Filter"/>
+			<Text id="TI_ME_PARAMETER" value="Parameter"/>
+			<!-- -->
+			<Text id="TI_ME_OBSERV_1MM" value="1 mm"/>
+			<Text id="TI_ME_OBSERV_01MM" value="0.1 mm"/>
+			<Text id="TI_ME_OBSERV_001MM" value="0.01 mm"/>
+			<!-- -->
+			<Text id="TI_SV_Fehler1" value="Signal too low"/>
+			<Text id="TI_SV_Fehler3" value="Laser error"/>
+		</PrimaryLanguage>
+		<Language xml:lang="de">
+			<!-- 1 -->
+			<Text id="TI_DV_PT_50129266" value="Distanzsensor"/>
+			<Text id="TI_DV_PN_50129266" value="BOD 24K LI04-S92"/>
+			<!-- 2 -->
+			<Text id="TI_DV_PT_50132941" value="Distanzsensor"/>
+			<Text id="TI_DV_PN_50132941" value="BOD 24K LI05-S92"/>
+			<!--************************************************ -->
+			<Text id="TI_VENDORTEXT" value="BALLUFF"/>
+			<Text id="TI_VENDORURL" value="www.balluff.com"/>
+			<Text id="TI_DEVICEFAMILY" value="BOD - Optischer Distanzsensor"/>
+			<Text id="TI_PD_0" value="Messwert"/>
+			<!-- -->
+			<Text id="TI_V_SENSORSTATUS" value="Sensorstatus"/>
+			<Text id="TI_VD_SENSORSTATUS" value="Sensorstatus"/>
+			<!-- -->
+			<Text id="TI_SENSORSTATUS_BIT0" value="Laserstatus"/>
+			<Text id="TI_SENSORSTATUS_BIT0_0" value="betriebsbereit"/>
+			<Text id="TI_SENSORSTATUS_BIT0_1" value="Fehler"/>
+			<!-- -->
+			<Text id="TI_SENSORSTATUS_BIT12" value="Empfangssignal"/>
+			<Text id="TI_SENSORSTATUS_SIGNAL_OK" value="gut"/>
+			<Text id="TI_SENSORSTATUS_SIGNAL_WARNING" value="schwach"/>
+			<Text id="TI_SENSORSTATUS_SIGNAL_TOOLOW" value="zu gering"/>
+			<!-- -->
+			<Text id="TI_SENSORSTATUS_BIT3" value="Sender (Laserdiode)"/>
+			<Text id="TI_SENSORSTATUS_BIT3_0" value="aktiv"/>
+			<Text id="TI_SENSORSTATUS_BIT3_1" value="inaktiv"/>
+			<Text id="TI_SENSORSTATUS_BIT4" value="Messwert"/>
+			<Text id="TI_SENSORSTATUS_BIT4_0" value="außerhalb des kalibrierten Bereichs"/>
+			<Text id="TI_SENSORSTATUS_BIT4_1" value="innerhalb des kalibrierten Bereichs"/>
+			<!-- -->
+			<Text id="TI_V_WMESSMODE" value="Betriebsart"/>
+			<Text id="TI_VD_WMESSMODE" value="Einstellung des bevorzugten Messverhaltens"/>
+			<Text id="TI_DT_WMESSMODE0" value="Standard"/>
+			<Text id="TI_DT_WMESSMODE1" value="Präzision"/>
+			<Text id="TI_DT_WMESSMODE2" value="Geschwindigkeit"/>
+			<Text id="TI_DT_WMESSMODE3" value="Fremdlicht-Unterdrückung"/>
+			<!-- -->
+			<Text id="TI_V_WFILTER" value="Messwert-Filter"/>
+			<Text id="TI_VD_WFILTER" value="Mittelwert: gleitender Mittelwert über n Messwerte; Zentralwert: Mittelwert mit Unterdrückung von Extremwerten"/>
+			<Text id="TI_DT_WFILTER0" value="Aus (keine Filterung)"/>
+			<Text id="TI_DT_WFILTER1" value="Mittelwert"/>
+			<Text id="TI_DT_WFILTER2" value="Zentralwert"/>
+			<!-- -->
+			<Text id="TI_V_FLTAVG" value="Anzahl Messungen (Messwert-Filter = Mittelwert)"/>
+			<Text id="TI_VD_FLTAVG" value="(1-99) Der gemittelte Messwert wird nach jeder Messung aktualisiert. Ändert sich der Messwert sprungartig, bewegt sich der Ausgabewert über n Messung linear vom alten zum neuen Messwert."/>
+			<!-- -->
+			<Text id="TI_V_FLTCENTERNUM" value="Anzahl Messungen (Messwert-Filter = Zentralwert)"/>
+			<Text id="TI_VD_FLTCENTERNUM" value="Aus je 10 bis 50 Einzelmessungen wird der Mittelwert gebildet. Extremwerte werden nicht berücksichtigt."/>
+			<Text id="TI_DT_FLTCENTERNUM0" value="10"/>
+			<Text id="TI_DT_FLTCENTERNUM1" value="20"/>
+			<Text id="TI_DT_FLTCENTERNUM2" value="30"/>
+			<Text id="TI_DT_FLTCENTERNUM3" value="40"/>
+			<Text id="TI_DT_FLTCENTERNUM4" value="50"/>
+			<!-- -->
+			<Text id="TI_V_FLTCENTERDEPTH" value="Filtertiefe (Messwert-Filter = Zentralwert)"/>
+			<Text id="TI_VD_FLTCENTERDEPTH" value="Die Filtertiefe bestimmt die Bandbreite der zur Mittelwertbildung herangezogenen Messwerte."/>
+			<Text id="TI_DT_FLTCENTERDEPTH0" value="Grob"/>
+			<Text id="TI_DT_FLTCENTERDEPTH1" value="Mittel"/>
+			<Text id="TI_DT_FLTCENTERDEPTH2" value="Fein"/>
+			<!-- -->
+			<Text id="TI_V_DISPMEASVW" value="Anzeige am Sensor"/>
+			<Text id="TI_VD_DISPMEASVW" value="Automatisch: maximale Helligkeit bei Bedienung am Sensor, reduzierte Helligkeit im Ruhezustand (nach 1 Minute)"/>
+			<Text id="TI_DT_DISPMEASVW0" value="An"/>
+			<Text id="TI_DT_DISPMEASVW1" value="Aus"/>
+			<Text id="TI_DT_DISPMEASVW2" value="Automatisch"/>
+			<!-- -->
+			<Text id="TI_V_MENUESPERRE" value="Tastensperre"/>
+			<Text id="TI_VD_MENUESPERRE" value="Bei aktiver Tastensperre ist eine lokale Bedienung am Gerät nicht möglich."/>
+			<Text id="TI_DT_MENUESPERRE0" value="inaktiv"/>
+			<Text id="TI_DT_MENUESPERRE1" value="aktiv"/>
+			<!-- -->
+			<Text id="TI_ME_LASER_ON" value="Sender ein-/ausschalten"/>
+			<Text id="TI_STD_SC_176" value="Sender (Laserdiode) einschalten"/>
+			<Text id="TI_STD_SC_177" value="Sender (Laserdiode) ausschalten"/>
+			<!-- -->
+			<Text id="TI_ME_COMMAND" value="Konfiguration rücksetzen"/>
+			<Text id="TI_ME_IDENT" value="Identifikation"/>
+			<Text id="TI_ME_OBSERV" value="Beobachten"/>
+			<Text id="TI_ME_FILTER_PARAMETER" value="Messfilter"/>
+			<Text id="TI_ME_PARAMETER" value="Parameter"/>
+			<!-- -->
+			<Text id="TI_V_RESOLUTION" value="Auflösung"/>
+			<Text id="TI_VD_RESOLUTION" value="Distanz = Messwert * Auflösung"/>
+			<Text id="TI_ME_OBSERV_1MM" value="1 mm"/>
+			<Text id="TI_ME_OBSERV_01MM" value="0,1 mm"/>
+			<Text id="TI_ME_OBSERV_001MM" value="0,01 mm"/>
+			<!-- -->
+			<Text id="TI_SV_Fehler1" value="Signal zu gering"/>
+			<Text id="TI_SV_Fehler3" value="Laserfehler"/>
+		</Language>
+		<!--************************************************ -->
+	</ExternalTextCollection>
+	<!-- ************************************* -->
+	<Stamp crc="1324226979"><Checker name="IODD-Checker V1.0.10" version="V1.0.10.0"/></Stamp>
+</IODevice></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const XSI='http://www.w3.org/2001/XMLSchema-instance',XMLNS='http://www.w3.org/XML/1998/namespace';
+const SAMPLE_IMG='data:image/jpeg;base64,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';
+const COM={COM1:['4.8 kbit/s',4800],COM2:['38.4 kbit/s',38400],COM3:['230.4 kbit/s',230400]};
+const STD={V_DirectParameters_1:[0,'Direct parameter page 1'],V_DirectParameters_2:[1,'Direct parameter page 2'],V_SystemCommand:[2,'System command'],V_DataStorageIndex:[3,'Data storage index'],V_DeviceAccessLocks:[12,'Device access locks'],V_ProfileCharacteristic:[13,'Profile characteristic'],V_PDInputDescriptor:[14,'PD input descriptor'],V_PDOutputDescriptor:[15,'PD output descriptor'],V_VendorName:[16,'Vendor name'],V_VendorText:[17,'Vendor text'],V_ProductName:[18,'Product name'],V_ProductID:[19,'Product ID'],V_ProductText:[20,'Product text'],V_SerialNumber:[21,'Serial number'],V_HardwareRevision:[22,'Hardware revision'],V_FirmwareRevision:[23,'Firmware revision'],V_ApplicationSpecificTag:[24,'Application specific tag'],V_FunctionTag:[25,'Function tag'],V_LocationTag:[26,'Location tag'],V_ErrorCount:[32,'Error count'],V_DeviceStatus:[36,'Device status'],V_DetailedDeviceStatus:[37,'Detailed device status'],V_ProcessDataInput:[40,'Process data input'],V_ProcessDataOutput:[41,'Process data output'],V_OffsetTime:[48,'Offset time']};
+const MIME={xml:'application/xml',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',bmp:'image/bmp',svg:'image/svg+xml',zip:'application/zip',pdf:'application/pdf',txt:'text/plain',html:'text/html',htm:'text/html',csv:'text/csv',json:'application/json',
+  doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  step:'model/step',stp:'model/step',stpz:'model/step+zip',igs:'model/iges',iges:'model/iges',stl:'model/stl','3mf':'model/3mf',dxf:'image/vnd.dxf',dwg:'image/vnd.dwg',tif:'image/tiff',tiff:'image/tiff',webp:'image/webp',mp4:'video/mp4'};
+const VDI={'01-01':['Identification','Identifikation'],'02-01':['Technical specification','Technische Spezifikation'],'02-02':['Drawings, plans','Zeichnungen, Pläne'],'02-03':['Assemblies','Bauteile'],'02-04':['Certificates, declarations','Zeugnisse, Zertifikate, Bescheinigungen'],'03-01':['Commissioning, de-commissioning','Inbetriebnahme, Außerbetriebnahme'],'03-02':['Operation','Bedienung'],'03-03':['General safety','Allgemeine Sicherheit'],'03-04':['Inspection, maintenance, testing','Inspektion, Wartung, Prüfung'],'03-05':['Repair','Instandsetzung'],'03-06':['Spare parts','Ersatzteile'],'04-01':['Contract documents','Vertragsunterlagen']};
+const DOCLANGS=['en','de','fr','es','it','zh','ja','ko','pt','nl','pl','cs','sv','tr','ru'];
+function guessClass(n){
+  const s=n.toLowerCase(),e=ext(n);
+  if(['step','stp','stpz','igs','iges','stl','3mf','dxf','dwg','edz','sat','x_t','jt','prt','sldprt','ipt'].includes(e)||/cad|zeichnung|drawing|ma(ß|ss)bild|dimension/.test(s)) return '02-02';
+  if(/zertifikat|certificate|declaration|erkl(ä|ae)rung|konformit|conformity|\bce\b|\bul\b|atex|reach|rohs|test.?report|pr(ü|ue)fbericht/.test(s)) return '02-04';
+  if(/datenblatt|data.?sheet|datasheet|spec/.test(s)) return '02-01';
+  if(/montage|mounting|install|inbetrieb|commission|quick.?start|kurzanleitung/.test(s)) return '03-01';
+  if(/safety|sicherheit/.test(s)) return '03-03';
+  if(/wartung|maintenance|inspect/.test(s)) return '03-04';
+  if(/spare|ersatzteil/.test(s)) return '03-06';
+  if(/manual|handbuch|anleitung|instruction|bedien|user.?guide|operating/.test(s)) return '03-02';
+  return '02-01';
+}
+function guessLang(n){const m=n.toLowerCase().match(/(?:^|[_\-. ])(en|de|fr|es|it|zh|ja|ko|pt|nl|pl|cs|sv|tr|ru)(?=[_\-. ]|$)/);return m?m[1]:(/\b(daten|anleitung|handbuch|zeichnung|zertifikat|erklärung)/i.test(n)?'de':'en')}
+let DOCS=[];
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const ext=n=>(n.match(/\.([^.]+)$/)||[,''])[1].toLowerCase();
+const base=n=>String(n||'').split(/[\\/]/).pop();
+
+let S={dev:null,files:{},zip:null,zipName:'',xmlName:'',xmlText:'',lang:'en',v:0,sample:false};
+const urls={};
+
+/* ---------- IODD parsing ---------- */
+function parseIODD(text){
+  const doc=new DOMParser().parseFromString(text,'application/xml');
+  if(doc.getElementsByTagName('parsererror').length) throw new Error('The file is not valid XML.');
+  const root=doc.documentElement;
+  if(root.localName!=='IODevice') throw new Error('This XML is not an IODD: its root element is <'+root.localName+'>, not <IODevice>.');
+  const kids=(e,n)=>e?[...e.children].filter(c=>c.localName===n):[];
+  const kid=(e,n)=>kids(e,n)[0];
+  const all=(e,n)=>e?[...e.getElementsByTagNameNS('*',n)]:[];
+  const one=(e,n)=>all(e,n)[0];
+  const xt=e=>e?(e.getAttributeNS(XSI,'type')||e.getAttribute('xsi:type')||''):'';
+  const tid=e=>e?e.getAttribute('textId'):null;
+  const at=(e,a)=>e?e.getAttribute(a):null;
+  const T={};let primary='en';
+  const etc=one(root,'ExternalTextCollection');
+  for(const L of [...kids(etc,'PrimaryLanguage'),...kids(etc,'Language')]){
+    const l=(L.getAttributeNS(XMLNS,'lang')||L.getAttribute('xml:lang')||'en').toLowerCase();
+    if(L.localName==='PrimaryLanguage') primary=l;
+    const m=T[l]||(T[l]={});
+    for(const t of kids(L,'Text')) m[t.getAttribute('id')]=t.getAttribute('value');
+  }
+  const langs=[primary,...Object.keys(T).filter(l=>l!==primary)];
+  const types={};
+  for(const d of kids(one(root,'DatatypeCollection'),'Datatype')) types[d.getAttribute('id')]=d;
+  const dtOf=e=>{const d=kid(e,'Datatype')||kid(e,'SimpleDatatype');if(d)return d;const r=kid(e,'DatatypeRef');if(r)return types[r.getAttribute('datatypeId')]||{ref:r.getAttribute('datatypeId')};return null};
+  const dtSum=d=>{
+    if(!d) return {type:''};
+    if(d.ref) return {type:d.ref,ref:true,vr:[],sv:[],items:[]};
+    const fl=d.getAttribute('fixedLength');
+    return {type:xt(d).replace(/T$/,''),bits:d.getAttribute('bitLength')||(fl?String(fl*8):''),len:fl,
+      vr:kids(d,'ValueRange').map(v=>[v.getAttribute('lowerValue'),v.getAttribute('upperValue')]),
+      sv:kids(d,'SingleValue').map(v=>({v:v.getAttribute('value'),n:tid(kid(v,'Name'))})),
+      items:kids(d,'RecordItem').map(ri=>({sub:ri.getAttribute('subindex'),off:ri.getAttribute('bitOffset'),name:tid(kid(ri,'Name')),desc:tid(kid(ri,'Description')),dt:dtSum(dtOf(ri))}))};
+  };
+  const di=one(root,'DeviceIdentity');
+  if(!di) throw new Error('The IODD has no DeviceIdentity element.');
+  const vc=one(root,'VariableCollection');
+  const pl=one(root,'PhysicalLayer');
+  const cnp=one(root,'CommNetworkProfile');
+  const con=one(root,'Connection');
+  const feat=one(root,'Features');
+  const locks=one(root,'SupportedAccessLocks');
+  const pdx=e=>e&&{bits:+e.getAttribute('bitLength'),name:tid(kid(e,'Name')),dt:dtSum(dtOf(e))};
+  const ns=root.namespaceURI||'';
+  // Variant name and text: IODD 1.0.1 uses ProductName/ProductText, IODD 1.1 uses Name/Description.
+  // Fallbacks: DeviceName, then the default values of the standard variables, then the product id.
+  const stdDef={};for(const r of kids(vc,'StdVariableRef'))if(r.getAttribute('defaultValue'))stdDef[r.getAttribute('id')]=r.getAttribute('defaultValue');
+  const hasText=id=>!!id&&Object.values(T).some(m=>m[id]);
+  const lit=(key,val)=>{(T[primary]||(T[primary]={}))[key]=val;return key};
+  const dvs=all(di,'DeviceVariant');
+  const variants=dvs.map((v,i)=>{
+    let name=tid(kid(v,'ProductName')||kid(v,'Name')),text=tid(kid(v,'ProductText')||kid(v,'Description'));
+    if(!hasText(name)){const dn=tid(kid(di,'DeviceName'));name=hasText(dn)&&dvs.length===1?dn:lit('__pn'+i,(dvs.length===1&&stdDef.V_ProductName)||at(v,'productId')||'Device')}
+    if(!hasText(text)&&dvs.length===1&&stdDef.V_ProductText) text=lit('__pt'+i,stdDef.V_ProductText);
+    return {productId:at(v,'productId'),symbol:at(v,'deviceSymbol'),icon:at(v,'deviceIcon'),name,text};
+  });
+  return {
+    stdDef,
+    schema:ns.includes('2010/10')?'IODD 1.1':ns.includes('2009/11')?'IODD 1.0.1':(ns||'unknown'),
+    T,langs,primary,
+    vendorId:at(di,'vendorId'),vendorName:at(di,'vendorName'),deviceId:at(di,'deviceId'),
+    vendorText:tid(kid(di,'VendorText')),vendorUrl:tid(kid(di,'VendorUrl')),vendorLogo:at(kid(di,'VendorLogo'),'name'),family:tid(kid(di,'DeviceFamily')),
+    variants,deviceName:tid(kid(di,'DeviceName')),
+    info:{version:at(one(root,'DocumentInfo'),'version'),date:at(one(root,'DocumentInfo'),'releaseDate'),copyright:at(one(root,'DocumentInfo'),'copyright')},
+    comm:{rev:at(cnp,'iolinkRevision'),rate:at(pl,'bitrate')||at(pl,'baudrate'),minCycle:at(pl,'minCycleTime'),sio:at(pl,'sioSupported'),physics:at(pl,'physics'),msc:at(pl,'mSequenceCapability')},
+    connection:con?{type:xt(con).replace(/ConnectionT$|T$/,''),wires:[...con.children].filter(c=>/^Wire\d/.test(c.localName)).map(w=>w.localName.replace('Wire','')+': '+(w.getAttribute('function')||'Standard'))}:null,
+    features:feat?{block:at(feat,'blockParameter'),ds:at(feat,'dataStorage'),profile:at(feat,'profileCharacteristic')}:null,
+    locks:locks?[...locks.attributes].filter(a=>a.value==='true').map(a=>a.name):[],
+    variables:kids(vc,'Variable').map(v=>({id:at(v,'id'),index:+at(v,'index'),acc:at(v,'accessRights'),def:at(v,'defaultValue'),name:tid(kid(v,'Name')),desc:tid(kid(v,'Description')),dt:dtSum(dtOf(v))})),
+    stdVars:kids(vc,'StdVariableRef').map(v=>({id:at(v,'id'),def:at(v,'defaultValue')})),
+    pd:all(root,'ProcessData').map(p=>{const c=kid(p,'Condition');return {id:at(p,'id'),cond:c?{v:at(c,'variableId'),val:at(c,'value'),sub:at(c,'subindex')}:null,in:pdx(kid(p,'ProcessDataIn')),out:pdx(kid(p,'ProcessDataOut'))}}),
+    events:all(one(root,'EventCollection'),'Event').map(e=>({code:at(e,'code'),type:at(e,'type'),name:tid(kid(e,'Name')),desc:tid(kid(e,'Description'))})),
+    stdEvents:all(one(root,'EventCollection'),'StdEventRef').map(e=>at(e,'code'))
+  };
+}
+const tx=(id,l)=>{const d=S.dev;if(!id||!d)return '';return d.T[l||S.lang]?.[id]??d.T[d.primary]?.[id]??''};
+const mlt=id=>{const o={};if(id)for(const l of S.dev.langs){const t=S.dev.T[l]?.[id];if(t)o[l]=t}return o};
+
+/* ---------- loading ---------- */
+async function handleFiles(list){
+  hideErr();
+  const files=[...list];if(!files.length)return;
+  try{
+    const zipF=files.find(f=>/\.zip$/i.test(f.name));
+    if(zipF){
+      const buf=await zipF.arrayBuffer();
+      const z=await JSZip.loadAsync(buf);
+      const entries=Object.values(z.files).filter(f=>!f.dir&&!/(^|\/)__MACOSX\//.test(f.name));
+      let xmlText=null,xmlName='';
+      for(const f of entries.filter(f=>/\.xml$/i.test(f.name))){const t=await f.async('string');if(/<([\w-]+:)?IODevice[\s>]/.test(t)){xmlText=t;xmlName=base(f.name);break}}
+      if(!xmlText) throw new Error('The ZIP contains no IODD XML (no file with an <IODevice> root).');
+      const fm={};
+      for(const f of entries.filter(f=>!/\.xml$/i.test(f.name))) fm[base(f.name).toLowerCase()]={name:base(f.name),data:await f.async('uint8array')};
+      load(xmlText,xmlName,fm,{blob:new Blob([buf],{type:'application/zip'}),name:zipF.name},false);
+    }else{
+      const x=files.find(f=>/\.xml$/i.test(f.name))||files[0];
+      const fm={};
+      for(const f of files.filter(f=>f!==x)) fm[f.name.toLowerCase()]={name:f.name,data:new Uint8Array(await f.arrayBuffer())};
+      load(await x.text(),x.name,fm,null,false);
+    }
+  }catch(e){showErr(e.message||String(e))}
+}
+function load(xmlText,xmlName,files,zip,sample){
+  const dev=parseIODD(xmlText);
+  for(const k in urls){URL.revokeObjectURL(urls[k]);delete urls[k]}
+  S={dev,files,zip:zip?.blob||null,zipName:zip?.name||'',xmlName,xmlText,lang:dev.langs.includes(S.lang)?S.lang:(dev.langs.includes('en')?'en':dev.primary),v:0,sample};
+  $('#manu').value=prettyVendor();
+  if(!sample){$('#uri').value=''}
+  render();
+}
+function fileFor(name){
+  if(!name) return null;
+  const n=base(name).toLowerCase();
+  if(S.files[n]) return S.files[n];
+  const stem=n.replace(/\.[^.]+$/,'');
+  return Object.values(S.files).find(f=>f.name.toLowerCase().replace(/\.[^.]+$/,'')===stem)||null;
+}
+function imgUrl(name){
+  const f=fileFor(name);if(!f)return null;
+  if(f.url) return f.url;
+  return urls[f.name]||(urls[f.name]=URL.createObjectURL(new Blob([f.data],{type:MIME[ext(f.name)]||'application/octet-stream'})));
+}
+function prettyVendor(){
+  // VendorText is free text (often a company name, sometimes a slogan or URL): use it only if it contains the vendor name
+  const d=S.dev,n=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,''),vn=d.vendorName||'',vt=tx(d.vendorText,d.primary)||'',sv=d.stdDef?.V_VendorName||'';
+  if(vt&&vn&&n(vt).includes(n(vn))&&vt.length>vn.length&&!/^(www\.|https?:)/i.test(vt)) return vt;
+  if(sv&&n(sv).includes(n(vn))&&sv.length>vn.length) return sv;
+  return vn||sv||vt;
+}
+
+/* ---------- rendering ---------- */
+const fmtType=dt=>dt.type?`${dt.type}${dt.bits?' · '+dt.bits+' bit':''}${dt.len&&dt.type.startsWith('String')?' ('+dt.len+' chars)':''}`:'–';
+const fmtVals=dt=>{const p=[];for(const[a,b]of dt.vr||[])p.push(`${a} … ${b}`);for(const s of dt.sv||[])p.push(`${s.v} = ${tx(s.n)}`);return p.join('; ')};
+function fact(k,v){return v?`<div${String(v).length>14?' style="grid-column:span 2"':''}><span>${esc(k)}</span><b style="overflow-wrap:anywhere">${esc(v)}</b></div>`:''}
+function cycle(){const m=S.dev.comm.minCycle;if(m==null)return '';const us=+m;return us?(us>=1000?(us/1000).toLocaleString('en',{maximumFractionDigits:2})+' ms':us+' µs'):'not stated'}
+function render(){
+  const d=S.dev,v=d.variants[S.v]||{};
+  const pic=imgUrl(v.symbol)||(S.sample?SAMPLE_IMG:null);
+  $('#pic').innerHTML=pic?`<img alt="${esc(tx(v.name))}" src="${esc(pic)}">`:`<div class="ph"><b>${esc(tx(v.name)||'Device')}</b><br>No device picture in this file.<br>Load the IODD as ZIP to get it.</div>`;
+  const logo=imgUrl(d.vendorLogo);
+  $('#vend').innerHTML=`${logo?`<img alt="" src="${esc(logo)}">`:''}<span>${esc(prettyVendor())}</span><span>·</span><span>${esc(tx(d.family))}</span>`;
+  $('#pname').textContent=tx(v.name)||'Unnamed device';
+  $('#ptext').textContent=tx(v.text);
+  const pd0=d.pd[0]||{};
+  $('#facts').innerHTML=fact('Order number',v.productId)+fact('IO-Link revision',d.comm.rev?.replace(/^V/,''))+fact('Transmission rate',COM[d.comm.rate]?.[0]||d.comm.rate)+fact('Min. cycle time',cycle())+fact('Process data in',pd0.in?pd0.in.bits+' bit':'none')+fact('Process data out',pd0.out?pd0.out.bits+' bit':'none')+fact('Vendor ID / Device ID',`${d.vendorId} / ${d.deviceId}`)+fact('SIO mode',d.comm.sio==='true'?'supported':'no');
+  $('#lang').innerHTML=d.langs.map(l=>`<option ${l===S.lang?'selected':''}>${esc(l)}</option>`).join('');
+  $('#vars').innerHTML=d.variants.length>1?`<span class="mute" style="font-size:14px">Variants in this IODD</span>`+d.variants.map((x,i)=>`<button data-v="${i}" aria-pressed="${i===S.v}">${esc(tx(x.name)||x.productId)}</button>`).join(''):'';
+  $('#sampleNote').textContent=S.sample?'Sample loaded at start: IODD of the Balluff BOD 24K LI04-S92 from IODDfinder. Open your own IODD above.':`Loaded: ${S.zipName||S.xmlName}`;
+  const kv=[['Vendor',prettyVendor()],['Vendor URL',tx(d.vendorUrl)],['Device family',tx(d.family)],['Product name',tx(v.name)],['Product text',tx(v.text)],['Order number (product ID)',v.productId],['IO-Link Vendor ID',d.vendorId],['IO-Link Device ID',d.deviceId+(d.deviceId?` (0x${(+d.deviceId).toString(16).toUpperCase().padStart(6,'0')})`:'')],['IO-Link revision',d.comm.rev],['Transmission rate',(d.comm.rate||'')+(COM[d.comm.rate]?' = '+COM[d.comm.rate][0]:'')],['Min. cycle time',cycle()],['SIO mode',d.comm.sio==='true'?'supported':'not supported'],['M-sequence capability',d.comm.msc],['Connection',d.connection?d.connection.type+(d.connection.wires.length?' · pins '+d.connection.wires.join(', '):''):''],['Features',d.features?[d.features.block==='true'&&'block parameter',d.features.ds==='true'&&'data storage',d.features.profile&&('profiles '+d.features.profile)].filter(Boolean).join(', '):''],['Access locks',d.locks.join(', ')],['IODD',`${d.schema} · document ${d.info.version||''} · released ${d.info.date||''}`],['IODD copyright',d.info.copyright],['Text languages',d.langs.join(', ')]];
+  $('#ident').innerHTML=kv.filter(r=>r[1]).map(([k,x])=>`<div><span>${esc(k)}</span><b style="font-weight:400">${esc(x)}</b></div>`).join('')+'<div id="identCat"></div>';
+  if(typeof renderCat==='function')renderCat();
+  renderPD();renderParams();renderEvents();renderTree();
+}
+function bitbar(p){
+  const items=p.dt.items||[];if(!items.length||!p.bits)return '';
+  const cols=['#8fd3ff','#ff5c8a','#c7e9ff','#ffb3c7','#5fb7ee','#ff86a7'];
+  const segs=items.map(i=>({o:+i.off||0,l:+(i.dt.bits||1),n:tx(i.name)||'#'+i.sub})).sort((a,b)=>b.o-a.o);
+  return `<div class="bits" aria-hidden="true">${segs.map((s,k)=>`<div title="${esc(s.n)}" style="width:${s.l/p.bits*100}%;background:${cols[k%cols.length]}">${esc(s.n)}</div>`).join('')}</div>`;
+}
+function renderPD(){
+  const d=S.dev;
+  $('#pdNote').textContent=d.pd.length>1?`${d.pd.length} layouts, chosen by a parameter`:'';
+  const blk=(p,dir)=>{
+    if(!p) return '';
+    const rows=p.dt.items?.length?p.dt.items.map(i=>`<tr><td>${esc(i.sub)}</td><td>${esc(i.off)}</td><td>${esc(tx(i.name))}</td><td>${esc(fmtType(i.dt))}</td><td>${esc(fmtVals(i.dt))}</td></tr>`).join(''):'';
+    return `<div class="pd"><h3>${dir} · ${p.bits} bit · ${esc(tx(p.name)||'')}</h3>${bitbar(p)}
+      ${rows?`<div class="scroll"><table class="stack"><thead><tr><th>Subindex</th><th>Bit offset</th><th>Name</th><th>Type</th><th>Values</th></tr></thead><tbody>${rows}</tbody></table></div>`:`<div>${esc(fmtType(p.dt))}</div>`}
+      ${!rows&&fmtVals(p.dt)?`<div class="vals">${esc(fmtVals(p.dt))}</div>`:''}</div>`;
+  };
+  $('#pd').innerHTML=d.pd.length?d.pd.map(p=>`${p.cond?`<div class="mute" style="font-size:14px">When ${esc(p.cond.v)}${p.cond.sub?'.'+esc(p.cond.sub):''} = ${esc(p.cond.val)}</div>`:''}${blk(p.in,'Input')}${blk(p.out,'Output')}`).join(''):'<p class="mute">No process data defined.</p>';
+}
+function renderParams(){
+  const d=S.dev,q=$('#pfilter').value.trim().toLowerCase();
+  const rows=d.variables.filter(v=>!q||String(v.index).includes(q)||tx(v.name).toLowerCase().includes(q)||(v.id||'').toLowerCase().includes(q));
+  $('#parCount').textContent=`${d.variables.length} device specific`;
+  $('#params tbody').innerHTML=rows.map(v=>{
+    const vals=fmtVals(v.dt)||(v.dt.items?.length?v.dt.items.map(i=>tx(i.name)).join(', '):'');
+    return `<tr><td>${v.index}</td><td>${esc(tx(v.name))}<div class="id">${esc(tx(v.desc))}</div></td><td><span class="acc ${esc(v.acc)}">${esc(v.acc)}</span></td><td>${esc(fmtType(v.dt))}</td><td>${esc(v.def??'')}</td><td>${esc(vals)}</td></tr>`}).join('')||`<tr><td colspan="6" class="mute">No parameters match.</td></tr>`;
+  $('#stdPar').innerHTML=d.stdVars.length?`<span class="mute" style="font-size:14px">Standard parameters:</span>`+d.stdVars.map(s=>`<span class="chip">${esc(STD[s.id]?STD[s.id][1]+' ('+STD[s.id][0]+')':s.id)}</span>`).join(''):'';
+}
+function renderEvents(){
+  const d=S.dev;
+  $('#events').innerHTML=(d.events.length?`<div class="scroll"><table class="stack"><thead><tr><th>Code</th><th>Type</th><th>Name</th><th>Description</th></tr></thead><tbody>${d.events.map(e=>`<tr><td>${esc(e.code)}</td><td>${esc(e.type)}</td><td>${esc(tx(e.name))}</td><td>${esc(tx(e.desc))}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mute" style="margin:0">No device specific events.</p>')+(d.stdEvents.length?`<div class="row" style="margin-top:10px"><span class="mute" style="font-size:14px">Standard events:</span>${d.stdEvents.map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div>`:'');
+}
+
+/* ---------- AAS generation ---------- */
+const IOL='https://example.com/semantics/iolink/1/0/';
+const TD='https://admin-shell.io/ZVEI/TechnicalData/';
+const idS=s=>{let r=String(s).replace(/[^A-Za-z0-9_]/g,'_');if(!/^[A-Za-z]/.test(r))r='X'+r;return r};
+const slug=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const sem=i=>`<semanticId><type>ExternalReference</type><keys><key><type>GlobalReference</type><value>${esc(i)}</value></key></keys></semanticId>`;
+const qual=s=>s?`<qualifiers><qualifier><kind>ConceptQualifier</kind><type>IODD:Source</type><valueType>xs:string</valueType><value>${esc(s)}</value></qualifier></qualifiers>`:'';
+const ls=m=>Object.entries(m).filter(([,t])=>t!=null&&String(t).trim()).map(([l,t])=>`<langStringTextType><language>${esc(l)}</language><text>${esc(String(t).slice(0,1023))}</text></langStringTextType>`).join('');
+const dsc=m=>m&&ls(m)?`<description>${ls(m)}</description>`:'';
+const P=(id,v,s,o={})=>`<property><idShort>${id}</idShort>${dsc(o.d)}${sem(s)}${qual(o.src)}<valueType>${o.vt||'xs:string'}</valueType>${v!=null&&String(v)!==''?`<value>${esc(v)}</value>`:''}</property>`;
+const M=(id,m,s,o={})=>ls(m)?`<multiLanguageProperty><idShort>${id}</idShort>${dsc(o.d)}${sem(s)}${qual(o.src)}<value>${ls(m)}</value></multiLanguageProperty>`:'';
+const F=(id,path,mime,s,o={})=>`<file><idShort>${id}</idShort>${dsc(o.d)}${sem(s)}${qual(o.src)}<value>${esc(path)}</value><contentType>${esc(mime)}</contentType></file>`;
+const R=(id,vt,mn,mx,s,o={})=>`<range><idShort>${id}</idShort>${sem(s)}${qual(o.src)}<valueType>${vt}</valueType><min>${esc(mn)}</min><max>${esc(mx)}</max></range>`;
+const C=(id,els,s,o={})=>{const v=els.filter(Boolean).join('');return `<submodelElementCollection><idShort>${id}</idShort>${dsc(o.d)}${s?sem(s):''}${v?`<value>${v}</value>`:''}</submodelElementCollection>`};
+const RE=(id,keys,s,d)=>`<referenceElement><idShort>${id}</idShort>${dsc(d)}${sem(s)}<value><type>ModelReference</type><keys>${keys.map(([t,v])=>`<key><type>${t}</type><value>${esc(v)}</value></key>`).join('')}</keys></value></referenceElement>`;
+const SM=(id,idShort,s,ver,rev,els)=>`<submodel><idShort>${idShort}</idShort><administration><version>${ver}</version><revision>${rev}</revision></administration><id>${esc(id)}</id><kind>Instance</kind>${sem(s)}<submodelElements>${els.filter(Boolean).join('')}</submodelElements></submodel>`;
+const xsType=dt=>{const t=dt.type||'';if(/^UInteger/.test(t))return 'xs:unsignedLong';if(/^Integer/.test(t))return 'xs:long';if(/^Float/.test(t))return 'xs:float';if(/^Boolean/.test(t))return 'xs:boolean';return 'xs:string'};
+const all=(langs,s)=>Object.fromEntries((langs.length?langs:['en']).map(l=>[l,s]));
+const safeName=n=>String(n).replace(/[^A-Za-z0-9._-]/g,'_');
+
+function opts(){
+  const g=id=>$('#'+id).value.trim();
+  return {base:g('base').replace(/\/+$/,'')||'https://example.com/aas',manu:g('manu')||prettyVendor(),kind:g('kind'),serial:g('serial'),hw:g('hw'),fw:g('fw'),uri:okUrl(g('uri'))?g('uri'):'',street:g('street'),zip:g('zip'),city:g('city'),country:g('country'),
+    np:$('#smNp').checked,td:$('#smTd').checked,ho:$('#smHo').checked,incZip:$('#incZip').checked&&$('#smHo').checked&&!!S.zip,incImg:$('#incImg').checked};
+}
+function packFiles(o){
+  const d=S.dev,v=d.variants[S.v]||{},out=[];
+  const xmlName=safeName(S.xmlName||'iodd.xml');
+  if(o.ho) out.push({key:'iodd',path:'/aasx/files/'+xmlName,mime:'application/xml',data:new TextEncoder().encode(S.xmlText)});
+  if(o.incZip) out.push({key:'zip',path:'/aasx/files/'+safeName(S.zipName||'iodd.zip'),mime:'application/zip',data:S.zip});
+  if(o.incImg){
+    const sym=fileFor(v.symbol);
+    if(sym) out.push({key:'img',path:'/aasx/files/'+safeName(sym.name),mime:MIME[ext(sym.name)]||'image/png',data:sym.data});
+    else if(S.sample) out.push({key:'img',path:'/aasx/files/sample-device.jpg',mime:'image/jpeg',data:dataUrlBytes(SAMPLE_IMG)});
+    const lg=fileFor(d.vendorLogo);
+    if(lg&&lg.name!==sym?.name) out.push({key:'logo',path:'/aasx/files/'+safeName(lg.name),mime:MIME[ext(lg.name)]||'image/png',data:lg.data});
+  }
+  const used=new Set(out.map(x=>x.path.toLowerCase()));
+  DOCS.forEach((doc,i)=>{
+    let p='/aasx/files/docs/'+safeName(doc.name),k=1;
+    while(used.has(p.toLowerCase())) p='/aasx/files/docs/'+safeName(doc.name).replace(/(\.[^.]+)?$/,`_${++k}$1`);
+    used.add(p.toLowerCase());
+    out.push({key:'doc'+i,doc,path:p,mime:MIME[ext(doc.name)]||'application/octet-stream',data:doc.data});
+  });
+  return out;
+}
+function dataUrlBytes(u){const b=atob(u.split(',')[1]);const a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+
+function buildXml(o,files){
+  const d=S.dev,v=d.variants[S.v]||{},L=d.langs;
+  const f=k=>files.find(x=>x.key===k);
+  const root=`${o.base}/${slug(d.vendorName||'vendor')}/${slug(tx(v.name,d.primary)||v.productId||'device')}`;
+  const inst=o.kind==='Instance';
+  const assetId=root+'/asset'+(inst?'/'+(slug(o.serial)||'instance-1'):'');
+  const aasId=root+'/aas'+(inst?'/'+(slug(o.serial)||'instance-1'):'');
+  const smId=k=>`${aasId}/sm/${k}`;
+  const manu=all(L,o.manu);
+  const sms=[];
+  const vurl=tx(d.vendorUrl,d.primary);
+  const link=vurl?(/^https?:/.test(vurl)?vurl:'https://'+vurl):'';
+  if(o.np) sms.push(SM(smId('nameplate'),'Nameplate','https://admin-shell.io/idta/nameplate/3/0/Nameplate',3,0,[
+    P('URIOfTheProduct',o.uri||assetId,'0173-1#02-AAY811#001'),
+    M('ManufacturerName',manu,'0173-1#02-AAO677#002',{src:'DeviceIdentity/@vendorName, VendorText'}),
+    M('ManufacturerProductDesignation',mlt(v.text),'0173-1#02-AAW338#001',{src:`DeviceVariant[@productId='${v.productId}']/ProductText (IODD 1.0.1) or Description (IODD 1.1)`}),
+    C('ContactInformation',[
+      M('Company',manu,'0173-1#02-AAW001#001'),
+      o.street&&M('Street',all(L,o.street),'0173-1#02-AAO128#002'),
+      o.zip&&M('Zipcode',all(L,o.zip),'0173-1#02-AAO129#002'),
+      o.city&&M('CityTown',all(L,o.city),'0173-1#02-AAO132#002'),
+      o.country&&M('NationalCode',all(L,o.country),'0173-1#02-AAO134#002'),
+      link&&P('AddressOfAdditionalLink',link,'0173-1#02-AAQ326#002',{src:'DeviceIdentity/VendorUrl'})
+    ],'https://admin-shell.io/zvei/nameplate/1/0/ContactInformations/ContactInformation'),
+    M('ManufacturerProductFamily',mlt(d.family),'0173-1#02-AAU731#001',{src:'DeviceIdentity/DeviceFamily'}),
+    M('ManufacturerProductType',mlt(v.name),'0173-1#02-AAO057#002',{src:`DeviceVariant[@productId='${v.productId}']/ProductName (IODD 1.0.1) or Name (IODD 1.1)`}),
+    P('OrderCodeOfManufacturer',v.productId,'0173-1#02-AAO227#002',{src:'DeviceVariant/@productId'}),
+    P('ProductArticleNumberOfManufacturer',v.productId,'0173-1#02-AAO676#003',{src:'DeviceVariant/@productId'}),
+    inst&&P('SerialNumber',o.serial,'0173-1#02-AAM556#002',{src:'StdVariableRef V_SerialNumber, ISDU index 21 (read from the device)'}),
+    inst&&P('HardwareVersion',o.hw,'0173-1#02-AAN270#002',{src:'StdVariableRef V_HardwareRevision, ISDU index 22 (read from the device)'}),
+    inst&&P('FirmwareVersion',o.fw,'0173-1#02-AAM985#002',{src:'StdVariableRef V_FirmwareRevision, ISDU index 23 (read from the device)'})
+  ]));
+  if(o.td){
+    const pdC=(p,id,dir)=>{
+      if(!p) return '';
+      const dt=p.dt;
+      return C(id,[
+        M('Name',mlt(p.name),IOL+'ProcessData/Name',{src:dir+'/Name'}),
+        P('DataType',dt.type,IOL+'ProcessData/DataType',{src:dir+'/Datatype/@xsi:type'}),
+        P('BitLength',p.bits,IOL+'ProcessData/BitLength',{vt:'xs:unsignedShort',src:dir+'/@bitLength'}),
+        ...(dt.vr||[]).map((r,k)=>R(k?'ValueRange'+(k+1):'ValueRange',xsType(dt),r[0],r[1],IOL+'ProcessData/ValueRange',{src:dir+'/Datatype/ValueRange'})),
+        dt.sv?.length&&C('SingleValues',dt.sv.map(s=>P(idS('Value_'+String(s.v).replace('-','m')),tx(s.n,d.primary)||s.v,IOL+'ProcessData/SingleValue',{src:`${dir}/Datatype/SingleValue[@value='${s.v}']`})),IOL+'ProcessData/SingleValues'),
+        dt.items?.length&&C('RecordItems',dt.items.map(i=>C(idS('RecordItem'+i.sub),[
+          M('Name',mlt(i.name),IOL+'ProcessData/RecordItem/Name'),
+          P('Subindex',i.sub,IOL+'ProcessData/RecordItem/Subindex',{vt:'xs:unsignedByte'}),
+          P('BitOffset',i.off,IOL+'ProcessData/RecordItem/BitOffset',{vt:'xs:unsignedShort'}),
+          P('DataType',i.dt.type,IOL+'ProcessData/DataType'),
+          i.dt.bits&&P('BitLength',i.dt.bits,IOL+'ProcessData/BitLength',{vt:'xs:unsignedShort'}),
+          ...(i.dt.vr||[]).map((r,k)=>R(k?'ValueRange'+(k+1):'ValueRange',xsType(i.dt),r[0],r[1],IOL+'ProcessData/ValueRange'))
+        ],IOL+'ProcessData/RecordItem')),IOL+'ProcessData/RecordItems')
+      ],IOL+'ProcessData'+dir.replace('ProcessData',''));
+    };
+    const img=f('img'),logo=f('logo'),pd0=d.pd[0]||{};
+    sms.push(SM(smId('technicaldata'),'TechnicalData',TD+'Submodel/1/2',1,2,[
+      C('GeneralInformation',[
+        P('ManufacturerName',o.manu,'0173-1#02-AAO677#002',{src:'DeviceIdentity/@vendorName'}),
+        logo&&F('ManufacturerLogo',logo.path,logo.mime,TD+'ManufacturerLogo/1/1',{src:'DeviceIdentity/VendorLogo/@name'}),
+        img&&F('ProductImage',img.path,img.mime,TD+'ProductImage/1/1',{src:'DeviceVariant/@deviceSymbol'}),
+        P('ManufacturerOrderCode',v.productId,'0173-1#02-AAO227#002',{src:'DeviceVariant/@productId'}),
+        P('ManufacturerPartNumber',v.productId,'0173-1#02-AAO676#003',{src:'DeviceVariant/@productId'}),
+        M('ManufacturerProductDesignation',Object.fromEntries(L.map(l=>[l,[tx(v.name,l),tx(v.text,l)].filter(Boolean).join(' - ')])),'0173-1#02-AAW338#001',{src:'DeviceVariant/ProductName + ProductText'})
+      ],TD+'GeneralInformation/1/1'),
+      C('ProductClassifications',[],TD+'ProductClassifications/1/1',{d:{en:'No product class in the IODD. Add an ECLASS or IEC CDD class from the manufacturer data.'}}),
+      C('TechnicalProperties',[
+        C('IOLinkCommunication',[
+          P('IOLinkVendorID',d.vendorId,IOL+'VendorID',{vt:'xs:unsignedShort',src:'DeviceIdentity/@vendorId'}),
+          P('IOLinkDeviceID',d.deviceId,IOL+'DeviceID',{vt:'xs:unsignedInt',src:'DeviceIdentity/@deviceId'}),
+          P('IOLinkRevision',(d.comm.rev||'').replace(/^V/,''),IOL+'IOLinkRevision',{src:'CommNetworkProfile/@iolinkRevision'}),
+          d.comm.rate&&P('TransmissionRate',d.comm.rate,IOL+'TransmissionRate',{src:'PhysicalLayer/@bitrate',d:COM[d.comm.rate]?{en:d.comm.rate+' = '+COM[d.comm.rate][0]}:null}),
+          COM[d.comm.rate]&&P('TransmissionRateValue',COM[d.comm.rate][1],IOL+'TransmissionRateValue',{vt:'xs:unsignedInt',src:'PhysicalLayer/@bitrate, mapped to bit/s'}),
+          d.comm.minCycle!=null&&P('MinCycleTime',d.comm.minCycle,IOL+'MinCycleTime',{vt:'xs:unsignedInt',src:'PhysicalLayer/@minCycleTime',d:{en:'Microseconds, as stated in the IODD'}}),
+          d.comm.sio!=null&&P('SIOModeSupported',d.comm.sio,IOL+'SIOSupported',{vt:'xs:boolean',src:'PhysicalLayer/@sioSupported'}),
+          d.comm.physics&&P('PhysicalLayer',d.comm.physics,IOL+'PhysicalLayer',{src:'PhysicalLayer/@physics'}),
+          d.comm.msc&&P('MSequenceCapability',d.comm.msc,IOL+'MSequenceCapability',{src:'PhysicalLayer/@mSequenceCapability'}),
+          P('ProcessDataInLength',pd0.in?pd0.in.bits:0,IOL+'ProcessDataInBitLength',{vt:'xs:unsignedShort',src:'ProcessDataIn/@bitLength'}),
+          P('ProcessDataOutLength',pd0.out?pd0.out.bits:0,IOL+'ProcessDataOutBitLength',{vt:'xs:unsignedShort',src:'ProcessDataOut/@bitLength'}),
+          d.connection&&P('ConnectionType',d.connection.type,IOL+'ConnectionType',{src:'Connection/@xsi:type'}),
+          d.features&&P('DataStorage',d.features.ds||'false',IOL+'DataStorage',{vt:'xs:boolean',src:'Features/@dataStorage'}),
+          d.features&&P('BlockParameter',d.features.block||'false',IOL+'BlockParameter',{vt:'xs:boolean',src:'Features/@blockParameter'}),
+          d.features?.profile&&P('ProfileCharacteristic',d.features.profile,IOL+'ProfileCharacteristic',{src:'Features/@profileCharacteristic'})
+        ],IOL+'Communication'),
+        ...d.pd.map((p,k)=>C(idS('ProcessData'+String(k+1).padStart(2,'0')),[
+          p.cond&&P('Condition',`${p.cond.v}${p.cond.sub?'.'+p.cond.sub:''} = ${p.cond.val}`,IOL+'ProcessData/Condition',{src:`ProcessData[@id='${p.id}']/Condition`}),
+          pdC(p.in,'ProcessDataIn','ProcessDataIn'),
+          pdC(p.out,'ProcessDataOut','ProcessDataOut')
+        ],IOL+'ProcessDataSet')),
+        o.ho&&RE('DeviceDescription',[['Submodel',smId('handover')],['SubmodelElementCollection','Document01']],IOL+'IODDReference',{en:'The IODD these values come from, in the Handover Documentation'})
+      ],TD+'TechnicalProperties/1/1'),
+      C('FurtherInformation',[
+        M('TextStatement01',{en:`Values derived from ${S.xmlName} (${d.schema}, document version ${d.info.version||'?'}) by IODD2AAS. Optical, electrical and mechanical data such as measuring range, supply voltage or housing are not part of an IODD; add them from the data sheet.`},TD+'TextStatement/1/1'),
+        d.info.date&&P('ValidDate',d.info.date,TD+'ValidDate/1/1',{vt:'xs:date',src:'DocumentInfo/@releaseDate'})
+      ],TD+'FurtherInformation/1/1')
+    ]));
+  }
+  const hoDocs=files.filter(x=>x.doc);
+  if(o.ho||hoDocs.length){
+    const cls=(n,id,names,sys)=>C('DocumentClassification'+String(n).padStart(2,'0'),[P('ClassId',id,'0173-1#02-ABH996#001'),M('ClassName',names,'0173-1#02-AAO102#003'),P('ClassificationSystem',sys,'0173-1#02-ABH997#001')],'0173-1#02-ABI502#001/0173-1#01-AHF581#001');
+    const vdi=(n,c)=>cls(n,c,{en:VDI[c][0],de:VDI[c][1]},'VDI2770:2018');
+    const DF='0173-1#02-ABI504#001/0173-1#01-AHF583#001';
+    const docs=[];
+    if(o.ho){
+      const iodd=f('iodd'),zip=f('zip'),img=f('img');
+      const title=Object.fromEntries(L.map(l=>[l,'IODD '+(tx(v.name,l)||v.productId)]));
+      const summ=Object.fromEntries(L.map(l=>[l,`IO-Link device description (${d.schema}, IO-Link ${d.comm.rev||''}) for ${d.variants.map(x=>(tx(x.name,l)||'')+' ('+x.productId+')').join(', ')}`]));
+      docs.push([
+        C('DocumentId01',[P('DocumentDomainId','IO-Link IODD','0173-1#02-ABH994#001'),P('ValueId',S.xmlName.replace(/\.xml$/i,''),'0173-1#02-AAO099#002'),P('IsPrimary','true','0173-1#02-ABH995#001',{vt:'xs:boolean'})],'0173-1#02-ABI501#001/0173-1#01-AHF580#001'),
+        vdi(1,'02-01'),vdi(2,'03-01'),
+        cls(3,'IODD',{en:'IO-Link Device Description',de:'IO-Link Gerätebeschreibung'},'IO-Link'),
+        C('DocumentVersion01',[
+          ...L.map((l,k)=>P('Language'+String(k+1).padStart(2,'0'),l,'0173-1#02-AAN468#006')),
+          P('DocumentVersionId',d.info.version||'1','0173-1#02-AAO100#002',{src:'DocumentInfo/@version'}),
+          M('Title',title,'0173-1#02-AAO105#002'),
+          M('Summary',summ,'0173-1#02-AAO106#002'),
+          M('KeyWords',all(L,`IODD, IO-Link, VendorID ${d.vendorId}, DeviceID ${d.deviceId}`),'0173-1#02-ABH999#001'),
+          d.info.date&&P('StatusSetDate',d.info.date,'0173-1#02-ABI000#001',{vt:'xs:date',src:'DocumentInfo/@releaseDate'}),
+          P('StatusValue','Released','0173-1#02-ABI001#001'),
+          P('OrganizationName',d.vendorName||o.manu,'0173-1#02-ABI002#001',{src:'DeviceIdentity/@vendorName'}),
+          P('OrganizationOfficialName',o.manu,'0173-1#02-ABI004#001'),
+          F('DigitalFile01',iodd.path,iodd.mime,DF),
+          zip&&F('DigitalFile02',zip.path,zip.mime,DF,{d:{en:'Original IODD package with pictures'}}),
+          img&&F('PreviewFile',img.path,img.mime,'0173-1#02-ABI505#001/0173-1#01-AHF584#001')
+        ],'0173-1#02-ABI503#001/0173-1#01-AHF582#001')
+      ]);
+    }
+    for(const x of hoDocs){
+      const dc=x.doc,t=dc.title||dc.name.replace(/\.[^.]+$/,'');
+      docs.push([
+        C('DocumentId01',[P('DocumentDomainId',o.manu||'Manufacturer','0173-1#02-ABH994#001'),P('ValueId',dc.id||dc.name,'0173-1#02-AAO099#002'),P('IsPrimary','true','0173-1#02-ABH995#001',{vt:'xs:boolean'})],'0173-1#02-ABI501#001/0173-1#01-AHF580#001'),
+        vdi(1,dc.cls),
+        C('DocumentVersion01',[
+          P('Language01',dc.lang,'0173-1#02-AAN468#006'),
+          P('DocumentVersionId',dc.ver||'1','0173-1#02-AAO100#002'),
+          M('Title',{[dc.lang]:t},'0173-1#02-AAO105#002'),
+          M('Summary',{[dc.lang]:`${VDI[dc.cls][dc.lang==='de'?1:0]}: ${t} (${tx(v.name,d.primary)||v.productId})`},'0173-1#02-AAO106#002'),
+          M('KeyWords',{[dc.lang]:[VDI[dc.cls][dc.lang==='de'?1:0],tx(v.name,d.primary),v.productId].filter(Boolean).join(', ')},'0173-1#02-ABH999#001'),
+          P('StatusSetDate',dc.date||today(),'0173-1#02-ABI000#001',{vt:'xs:date'}),
+          P('StatusValue','Released','0173-1#02-ABI001#001'),
+          P('OrganizationName',d.vendorName||o.manu,'0173-1#02-ABI002#001'),
+          P('OrganizationOfficialName',o.manu,'0173-1#02-ABI004#001'),
+          F('DigitalFile01',x.path,x.mime,DF)
+        ],'0173-1#02-ABI503#001/0173-1#01-AHF582#001')
+      ]);
+    }
+    sms.push(SM(smId('handover'),'HandoverDocumentation','0173-1#01-AHF578#001',1,2,
+      docs.map((els,i)=>C('Document'+String(i+1).padStart(2,'0'),els,'0173-1#02-ABI500#001/0173-1#01-AHF579#001'))));
+  }
+  const img=f('img');
+  const ids=[o.np&&smId('nameplate'),o.td&&smId('technicaldata'),(o.ho||hoDocs.length)&&smId('handover')].filter(Boolean);
+  const aas=`<assetAdministrationShell><idShort>${idS(tx(v.name,d.primary)||'IOLinkDevice')}</idShort>${dsc(Object.fromEntries(L.map(l=>[l,[tx(v.name,l),tx(v.text,l)].filter(Boolean).join(' - ')+' (generated from IODD)'])))}<id>${esc(aasId)}</id><assetInformation><assetKind>${inst?'Instance':'Type'}</assetKind><globalAssetId>${esc(assetId)}</globalAssetId><specificAssetIds>${[['ManufacturerPartId',v.productId],['IOLinkVendorID',d.vendorId],['IOLinkDeviceID',d.deviceId],inst&&o.serial&&['SerialNumber',o.serial]].filter(x=>x&&x[1]).map(([n,x])=>`<specificAssetId><name>${n}</name><value>${esc(x)}</value></specificAssetId>`).join('')}</specificAssetIds>${img?`<defaultThumbnail><path>${esc(img.path)}</path><contentType>${img.mime}</contentType></defaultThumbnail>`:''}</assetInformation>${ids.length?`<submodels>${ids.map(i=>`<reference><type>ModelReference</type><keys><key><type>Submodel</type><value>${esc(i)}</value></key></keys></reference>`).join('')}</submodels>`:''}</assetAdministrationShell>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<environment xmlns="https://admin-shell.io/aas/3/0"><assetAdministrationShells>${aas}</assetAdministrationShells>${sms.length?`<submodels>${sms.join('')}</submodels>`:''}</environment>`;
+}
+async function buildAASX(){
+  const o=opts(),files=packFiles(o),xml=buildXml(o,files);
+  const z=new JSZip();
+  const rel=(id,type,t)=>`<Relationship Type="${type}" Target="${esc(t)}" Id="${id}"/>`;
+  const rels=r=>`<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${r}</Relationships>`;
+  const img=files.find(x=>x.key==='img');
+  const defaults={rels:'application/vnd.openxmlformats-package.relationships+xml',xml:'application/xml'};
+  const overrides=[];
+  for(const x of files){const e=ext(x.path);if(e&&!/[^a-z0-9]/.test(e)&&(!defaults[e]||defaults[e]===x.mime))defaults[e]=x.mime;else overrides.push(x)}
+  const opt={createFolders:false};
+  z.file('[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">${Object.entries(defaults).map(([e,m])=>`<Default Extension="${e}" ContentType="${m}"/>`).join('')}<Override PartName="/aasx/aasx-origin" ContentType="text/plain"/>${overrides.map(x=>`<Override PartName="${esc(x.path)}" ContentType="${esc(x.mime)}"/>`).join('')}</Types>`,opt);
+  z.file('_rels/.rels',rels(rel('rOrigin','http://admin-shell.io/aasx/relationships/aasx-origin','/aasx/aasx-origin')+(img?rel('rThumb','http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail',img.path):'')),opt);
+  z.file('aasx/aasx-origin','Intentionally empty.',opt);
+  z.file('aasx/_rels/aasx-origin.rels',rels(rel('rSpec','http://admin-shell.io/aasx/relationships/aas-spec','/aasx/data.xml')),opt);
+  z.file('aasx/data.xml',xml,opt);
+  z.file('aasx/_rels/data.xml.rels',rels(files.map((x,i)=>rel('rSuppl'+i,'http://admin-shell.io/aasx/relationships/aas-suppl',x.path)).join('')),opt);
+  for(const x of files) z.file(x.path.slice(1),x.data,opt);
+  return z.generateAsync({type:'blob',compression:'DEFLATE',mimeType:'application/zip'});
+}
+function fileName(){const d=S.dev,v=d.variants[S.v]||{};return (safeName((d.vendorName||'IODD')+'_'+(tx(v.name,d.primary)||v.productId||'device')).replace(/_+/g,'_'))+'.aasx'}
+
+/* ---------- preview tree ---------- */
+function renderTree(){
+  if(!S.dev) return;
+  let xml;try{xml=buildXml(opts(),packFiles(opts()))}catch(e){$('#tree').textContent='Could not build the AAS: '+e.message;return}
+  const doc=new DOMParser().parseFromString(xml,'application/xml');
+  const kid=(e,n)=>[...e.children].find(c=>c.localName===n);
+  const val=e=>{
+    const t=e.localName,v=kid(e,'value');
+    if(t==='multiLanguageProperty'&&v) return [...v.children].map(l=>`${kid(l,'language').textContent}: ${kid(l,'text').textContent}`).join(' | ');
+    if(t==='range') return `${kid(e,'min')?.textContent} … ${kid(e,'max')?.textContent}`;
+    if(t==='file') return v?.textContent+' ('+kid(e,'contentType')?.textContent+')';
+    if(t==='referenceElement') return [...(v?.getElementsByTagNameNS('*','value')||[])].map(x=>x.textContent).join(' › ');
+    return v?.textContent||'';
+  };
+  const short={property:'Prop',multiLanguageProperty:'MLP',file:'File',range:'Range',referenceElement:'Ref',submodelElementCollection:'SMC'};
+  const node=e=>{
+    const id=kid(e,'idShort')?.textContent||'';
+    if(e.localName==='submodelElementCollection'){const v=kid(e,'value');const ch=v?[...v.children]:[];return `<details><summary><span class="k">${esc(id)}</span> <span class="t">SMC · ${ch.length}</span></summary>${ch.map(node).join('')}</details>`}
+    const vv=val(e),lk=e.localName==='property'&&/^https?:\/\//i.test(vv);
+    return `<div class="el"><span class="k">${esc(id)}</span><span class="t">${short[e.localName]||e.localName}</span>${lk?`<a class="v" href="${esc(vv)}" target="_blank" rel="noopener">${esc(vv)}</a>`:`<span class="v">${esc(vv)}</span>`}</div>`;
+  };
+  const aas=doc.getElementsByTagNameNS('*','assetAdministrationShell')[0];
+  const ai=kid(aas,'assetInformation');
+  let h=`<div class="el"><span class="k">AAS</span><span class="v">${esc(kid(aas,'id').textContent)}</span></div><div class="el"><span class="k">Asset</span><span class="t">${esc(kid(ai,'assetKind').textContent)}</span><span class="v">${esc(kid(ai,'globalAssetId').textContent)}</span></div>`;
+  for(const sm of doc.getElementsByTagNameNS('*','submodel')){
+    const els=[...kid(sm,'submodelElements').children];
+    h+=`<details open><summary><span class="k">${esc(kid(sm,'idShort').textContent)}</span> <span class="t">Submodel · ${els.length}</span></summary>${els.map(node).join('')}</details>`;
+  }
+  $('#tree').innerHTML=h;
+  if($('#xmlBox').style.display==='block') $('#xmlPre').textContent=xml;
+}
+
+/* ---------- saving ---------- */
+const dlP=(window.claude&&window.claude.use)?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
+const status=m=>$('#status').textContent=m;
+async function save(){
+  if(!S.dev) return;
+  status('Building the AASX…');
+  let blob;try{blob=await buildAASX()}catch(e){status('Could not build the AASX: '+e.message);return}
+  const fn=fileName(),kb=Math.round(blob.size/1024);
+  const dl=await Promise.race([dlP,new Promise(r=>setTimeout(()=>r(null),4000))]);
+  if(dl){
+    try{await dl.save({filename:fn,data:blob});status(`Saved ${fn} (${kb} KB).`)}
+    catch(e){
+      if(e&&(e.code==='rejected_extension'||e.code==='extension_not_enabled')){
+        try{await dl.save({filename:fn+'.zip',data:blob});status(`Saved as ${fn}.zip (${kb} KB), because this viewer only saves known file types. Remove the .zip ending to open it in an AAS tool.`)}
+        catch(e2){status(msg(e2))}
+      }else status(msg(e));
+    }
+  }else{
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),20000);
+    status(`Download of ${fn} (${kb} KB) started. If nothing happens, open this page in a browser tab.`);
+  }
+}
+const msg=e=>({declined:'Saving was cancelled.',rate_limited:'A save prompt is already open. Try again in a moment.',host_unavailable:'This app cannot save files. Open the page in a browser or on a computer.',too_large:'The file is too large for this viewer.'}[e?.code]||'Saving is not available here'+(e?.message?': '+e.message:'.'));
+
+/* ---------- product catalogue link ---------- */
+const okUrl=u=>/^https?:\/\/[^\s/$.?#][^\s]*$/i.test(u);
+function renderCat(){
+  const u=$('#uri').value.trim();
+  $('#catLink').innerHTML=okUrl(u)?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Open in product catalogue ↗</a><span class="mute" style="font-size:14px;overflow-wrap:anywhere">${esc(u.replace(/^https?:\/\//,''))}</span>`:'';
+  $('#uriHint').textContent=!u?'Left empty: the asset id is used as URIOfTheProduct.':okUrl(u)?'':'Enter a full web address starting with https://';
+  $('#uriHint').style.color=u&&!okUrl(u)?'var(--pink)':'var(--mute)';
+  const r=$('#identCat');if(r)r.innerHTML=okUrl(u)?`<span>Product catalogue</span><a href="${esc(u)}" target="_blank" rel="noopener" style="overflow-wrap:anywhere">${esc(u)}</a>`:'';
+  if(r)r.style.display=okUrl(u)?'':'none';
+}
+$('#uri').addEventListener('input',renderCat);
+
+/* ---------- additional documents ---------- */
+const kbs=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+async function addDocs(list){
+  for(const fl of [...list]){
+    if(!fl.size) continue;
+    DOCS.push({name:fl.name,data:new Uint8Array(await fl.arrayBuffer()),size:fl.size,title:fl.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' '),cls:guessClass(fl.name),lang:guessLang(fl.name),ver:'1',date:today()});
+  }
+  renderDocs();renderTree();
+}
+function renderDocs(){
+  const tot=DOCS.reduce((a,x)=>a+x.size,0);
+  $('#docSum').textContent=DOCS.length?`${DOCS.length} file${DOCS.length>1?'s':''} · ${kbs(tot)}`:'No files added';
+  $('#docList').innerHTML=DOCS.map((x,i)=>`<div class="doc">
+    <div class="hd"><b>${esc(x.name)} <span class="mute" style="font-weight:400;font-size:13px">${kbs(x.size)}</span></b><button data-rm="${i}" aria-label="Remove ${esc(x.name)}">Remove</button></div>
+    <label class="full">Title<input data-i="${i}" data-f="title" value="${esc(x.title)}"></label>
+    <label class="full">Document class (VDI 2770)<select data-i="${i}" data-f="cls">${Object.entries(VDI).map(([k,n])=>`<option value="${k}" ${k===x.cls?'selected':''}>${k} ${esc(n[0])}</option>`).join('')}</select></label>
+    <label>Language<select data-i="${i}" data-f="lang">${DOCLANGS.map(l=>`<option ${l===x.lang?'selected':''}>${l}</option>`).join('')}</select></label>
+    <label>Version<input data-i="${i}" data-f="ver" value="${esc(x.ver)}"></label>
+    <label>Document number (optional)<input data-i="${i}" data-f="id" value="${esc(x.id||'')}" placeholder="file name is used"></label>
+    <label>Status date<input type="date" data-i="${i}" data-f="date" value="${esc(x.date)}"></label>
+  </div>`).join('');
+}
+const docEdit=e=>{const t=e.target;if(t.dataset.i==null)return;const x=DOCS[+t.dataset.i];if(x)x[t.dataset.f]=t.value};
+$('#docList').addEventListener('input',docEdit);
+$('#docList').addEventListener('change',docEdit);
+$('#docList').addEventListener('click',e=>{const b=e.target.closest('button[data-rm]');if(b){DOCS.splice(+b.dataset.rm,1);renderDocs();renderTree()}});
+$('#docFile').addEventListener('change',e=>{addDocs(e.target.files);e.target.value=''});
+renderDocs();
+
+/* ---------- about dialog ---------- */
+const dlg=$('#about');
+const openAbout=tab=>{selTab(tab||'manual');try{dlg.showModal()}catch{dlg.setAttribute('open','')}};
+const selTab=k=>{for(const t of dlg.querySelectorAll('[role=tab]')){const on=t.id==='t-'+k;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;$('#'+t.getAttribute('aria-controls')).hidden=!on}dlg.scrollTop=0};
+$('#aboutBtn').addEventListener('click',()=>openAbout('manual'));
+$('#aboutLink').addEventListener('click',e=>{e.preventDefault();openAbout('legal')});
+$('#aboutClose').addEventListener('click',()=>dlg.close?dlg.close():dlg.removeAttribute('open'));
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+dlg.querySelector('nav').addEventListener('click',e=>{const t=e.target.closest('[role=tab]');if(t)selTab(t.id.slice(2))});
+dlg.querySelector('nav').addEventListener('keydown',e=>{if(!/Arrow(Left|Right)/.test(e.key))return;const ts=[...dlg.querySelectorAll('[role=tab]')],i=ts.findIndex(t=>t.getAttribute('aria-selected')==='true'),n=ts[(i+(e.key==='ArrowRight'?1:ts.length-1))%ts.length];selTab(n.id.slice(2));n.focus()});
+
+/* ---------- errors & events ---------- */
+function showErr(m){$('#errMsg').textContent=m;$('#err').classList.add('on')}
+function hideErr(){$('#err').classList.remove('on')}
+$('#file').addEventListener('change',e=>{handleFiles(e.target.files);e.target.value=''});
+$('#finderBtn').addEventListener('click',()=>{const on=$('#finder').classList.toggle('on');$('#finderBtn').setAttribute('aria-expanded',on)});
+$('#lang').addEventListener('change',e=>{S.lang=e.target.value;render()});
+$('#vars').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b){S.v=+b.dataset.v;render()}});
+$('#pfilter').addEventListener('input',renderParams);
+$('#save').addEventListener('click',save);
+$('#saveTop').addEventListener('click',save);
+$('#showXml').addEventListener('click',()=>{const b=$('#xmlBox'),on=b.style.display!=='block';b.style.display=on?'block':'none';$('#showXml').textContent=on?'Hide data.xml':'Show data.xml';renderTree()});
+$('#copyXml').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#xmlPre').textContent);$('#copyXml').textContent='Copied'}catch{$('#copyXml').textContent='Copy failed, select the text instead'}setTimeout(()=>$('#copyXml').textContent='Copy XML',2000)});
+const syncInst=()=>document.querySelectorAll('.inst').forEach(e=>e.style.display=$('#kind').value==='Instance'?'':'none');
+$('#kind').addEventListener('change',syncInst);
+$('#export').addEventListener('input',e=>{if(e.target.id!=='xmlPre')renderTree()});
+$('#export').addEventListener('change',renderTree);
+const inDoc=e=>!!(e.target&&e.target.closest&&e.target.closest('#docZone'));
+const hasFiles=e=>[...(e.dataTransfer?.types||[])].includes('Files');
+addEventListener('dragover',e=>{if(!hasFiles(e))return;e.preventDefault();const d=inDoc(e);$('#drop').classList.toggle('on',!d);$('#docZone').classList.toggle('over',d)});
+addEventListener('dragleave',e=>{if(!e.relatedTarget){$('#drop').classList.remove('on');$('#docZone').classList.remove('over')}});
+addEventListener('drop',e=>{e.preventDefault();$('#drop').classList.remove('on');$('#docZone').classList.remove('over');if(!e.dataTransfer?.files?.length)return;if(inDoc(e))addDocs(e.dataTransfer.files);else handleFiles(e.dataTransfer.files)});
+syncInst();
+try{load($('#sampleXml').textContent,'BALLUFF-BOD24K-LI0x-S92-20160812-IODD1.0.1.xml',{},null,true)}catch(e){showErr(e.message)}
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
