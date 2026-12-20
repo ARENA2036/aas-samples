@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AAS-Viewer</title>
-<meta name="claude:search" content="Ein Viewer für Verwaltungsschalen (Asset Administration Shell) im Browser. Man lädt AASX-, JSON- oder XML-Dateien (V2 und V3) per Dateiauswahl oder Drag-and-drop und betrachtet sie als Produktkatalog mit Karten und Datenblättern oder als Explorer mit Navigationsbaum und Detailansicht. Semantische IDs wie ECLASS-IRDIs und IDTA-URLs sind klickbar und werden über Concept Descriptions aufgelöst. Ähnlich dem AASX Package Explorer; mit ARENA2036-Logo, Über-Dialog und GPL-Lizenzhinweis.">
+<meta name="claude:search" content="Ein Viewer für Verwaltungsschalen (Asset Administration Shell) im Browser. Man lädt AASX-, JSON- oder XML-Dateien (V2 und V3) per Dateiauswahl oder Drag-and-drop und betrachtet sie als Produktkatalog mit Karten und Datenblättern oder als Explorer mit Navigationsbaum und Detailansicht. Semantische IDs wie ECLASS-IRDIs und IDTA-URLs sind klickbar und werden über Concept Descriptions aufgelöst. Prozessparameter nach IDTA 02031 werden grafisch dargestellt. Ähnlich dem AASX Package Explorer; mit ARENA2036-Logo, Über-Dialog und GPL-Lizenzhinweis.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
@@ -190,6 +190,46 @@ dialog::backdrop{background:rgb(6 34 46/.5)}
 dialog label{display:block;margin:12px 0 4px;font-weight:500}
 dialog input{width:100%;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:14px var(--mono)}
 </style>
+
+<style>
+.pp{display:grid;gap:14px;margin:0 0 18px}
+.ppsum{font-size:14px;color:var(--mute)}
+.ppflow{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.pps{min-width:160px;text-align:start;border:0;border-radius:10px;background:var(--band);color:#dff1f7;padding:10px 14px;display:grid;gap:2px}
+.pps small{color:#8fb3c1}.pps span{color:var(--acc);font-weight:600}
+.ppp{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--panel)}
+.pph{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
+.pph h3{font-size:24px}
+.ppn{font:600 12px var(--mono);background:var(--ink);color:var(--panel);border-radius:5px;padding:2px 7px}
+.ppt{margin-inline-start:auto;font-weight:600;color:var(--acc)}
+.ppr{display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr) 26px minmax(0,1fr);gap:8px;margin:14px 0}
+.arr{display:grid;place-items:center;color:var(--mute);font-size:22px}
+@media(max-width:900px){.ppr{grid-template-columns:minmax(0,1fr)}.arr{display:none}}
+.ppc{border:1px solid var(--line);border-top:5px solid var(--c);border-radius:10px;padding:12px;background:var(--soft)}
+.ppc.p{--c:var(--sem)}.ppc.x{--c:var(--acc)}.ppc.r{--c:#5c7f8c}
+.ppc h4,.ppblk h4{margin:0 0 8px;font:500 17px var(--head);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ppkv{margin:0;display:grid;gap:7px}.ppkv div{display:grid;gap:1px}.ppkv dt{font-size:12px;color:var(--mute)}.ppkv dd{margin:0;overflow-wrap:anywhere}
+.ppkv .w dd{color:var(--acc);font-weight:600}.ppkv .a dd{font-style:italic}
+.ppc .chips .chip,.bomsum .chip{cursor:pointer}
+.bomsum{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);display:grid;gap:4px;justify-items:start}
+.ppblk{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+.ppblk h5{margin:14px 0 6px;font:500 15px var(--head)}
+.bars{display:grid;gap:5px}
+.br{display:grid;grid-template-columns:minmax(110px,2fr) minmax(60px,3fr) 6.5em;gap:10px;align-items:center;font-size:14px}
+.bl{overflow:hidden;overflow-wrap:anywhere}.bl small{display:block;color:var(--mute);font-size:12px}
+.bt{height:14px;background:var(--soft);border-radius:4px;overflow:hidden}.bt i{display:block;height:100%;background:var(--c);border-radius:4px}
+.bv{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:end}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;margin-bottom:10px}.leg span{display:flex;gap:6px;align-items:baseline;max-width:62ch}.leg b{white-space:nowrap}.leg i{width:12px;height:12px;border-radius:3px;background:var(--c);flex:none;align-self:center}
+.plates{display:grid;gap:12px}
+.plate{border:2px solid var(--ink);border-radius:12px;padding:10px;background:repeating-linear-gradient(45deg,var(--soft) 0 8px,var(--panel) 8px 16px)}
+.ph2{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.slot{display:grid;gap:2px;align-content:start;text-align:start;background:var(--panel);border:1px solid var(--line);border-inline-start:6px solid var(--c);border-radius:8px;padding:8px 10px;min-height:44px}
+.slot b{font:600 18px var(--head)}.slot small{color:var(--mute);font-size:12px}
+.slot.w{border:2px dashed var(--acc);border-inline-start:6px solid var(--acc)}
+.slot.a{outline:2px dotted #e0a100;outline-offset:-4px}
+.ppnote{font-size:13px;color:var(--mute);margin:8px 0 0}
+</style>
 <aside id="sem" aria-label="Semantische Referenz"></aside>
 <dialog id="setDlg">
   <form method="dialog" id="setForm">
@@ -253,7 +293,15 @@ dialog input{width:100%;background:var(--soft);border:1px solid var(--line);bord
         <li>Die Suche findet Elemente über idShort, Wert, Anzeigename und Semantic ID.</li>
         <li>Die Detailansicht zeigt Pfad, Wert, Semantik, Qualifier, Unterelemente und die Rohdaten. Bei einer Concept Description sehen Sie, welche Elemente sie verwenden.</li>
       </ul>
-      <h3>4. Semantische Referenzen</h3>
+      <h3>4. Prozessparameter (IDTA 02031)</h3>
+      <ul>
+        <li>Submodelle nach <i>Process Parameters</i> (IDTA 02031) werden im Datenblatt und im Explorer grafisch dargestellt; die Tabelle bleibt im Datenblatt unter „Tabellarische Ansicht“ erreichbar.</li>
+        <li><b>Ablauf:</b> Bei mehreren Prozessen zeigt eine Leiste alle Schritte mit Planzeit (PlannedProcessTime) in der Breite ihrer Dauer.</li>
+        <li><b>Produkt → Prozess ← Ressource:</b> Je Prozess drei Karten mit den Werten aus ProductParameters, ProcessParameters und ResourceParameters, dazu eine Zusammenfassung der Prozess-Stückliste (Positionen und Summen je Einheit).</li>
+        <li><b>Listen</b> darunter werden je nach Inhalt gezeichnet: Einträge mit Träger- und Positionsangabe als Trägerplatten mit Positionen (Farbe = Station), Einträge mit Mengen oder Längen als Balken (Stückliste nach Kategorie gruppiert), alles andere als Tabelle. Werte, die in allen Einträgen gleich sind, stehen einmal darunter.</li>
+        <li>Offene Punkte („offen“, „kein …“, „TBD“) sind gestrichelt bzw. pink markiert, Annahmen gepunktet. Ein Klick auf eine Position, einen Balken oder einen Namen springt zum Element im Explorer.</li>
+      </ul>
+      <h3>5. Semantische Referenzen</h3>
       <ul>
         <li>Jede Semantic ID (auch Value IDs, Einheiten-IDs und Referenzen) ist anklickbar. Das Seitenfenster zeigt den Namen, die Definition, die Einheit und die Werteliste aus der passenden Concept Description, sofern sie in den geladenen Dateien enthalten ist.</li>
         <li>Von dort gelangen Sie zur Concept Description, zum Ziel einer Modellreferenz und zu allen Elementen mit derselben Semantik.</li>
@@ -490,7 +538,7 @@ function parseJson(o){
 /* ---------- Modellbaum ---------- */
 function mk(kind,obj,parent,pkg){const n={id:'n'+(++S.nid),kind,obj,parent,pkg,children:[]};S.nodes.set(n.id,n);if(parent)parent.children.push(n);return n}
 function use(ref,n){const v=semId(ref);if(!v)return;const k=nk(v);(S.usage.get(k)||S.usage.set(k,[]).get(k)).push(n.id)}
-function buildSme(e,parent,pkg){const n=mk('sme',e,parent,pkg);use(e.semanticId,n);(e.children||[]).forEach(c=>buildSme(c,n,pkg));return n}
+function buildSme(e,parent,pkg){const n=mk('sme',e,parent,pkg);if(e._g!==S.gen){e._g=S.gen;e._n=n.id}use(e.semanticId,n);(e.children||[]).forEach(c=>buildSme(c,n,pkg));return n}
 function buildSm(sm,parent,pkg){const n=mk('sm',sm,parent,pkg);if(!sm._n)sm._n=n.id;use(sm.semanticId,n);(sm.elements||[]).forEach(e=>buildSme(e,n,pkg));return n}
 function buildPkg(pkg){
   const root=mk('pkg',pkg,null,pkg);pkg.node=root.id;const e=pkg.env;
@@ -503,7 +551,7 @@ function buildPkg(pkg){
   if(e.cds.length){const f=mk('folder',{label:'Concept Descriptions'},root,pkg);for(const c of e.cds){const n=mk('cd',c,f,pkg);if(c.id){S.cd.set(nk(c.id),{obj:c,node:n.id});S.ids.set(nk(c.id),n.id)}}}
   return root;
 }
-function rebuild(){S.nodes.clear();S.cd.clear();S.usage.clear();S.ids.clear();for(const p of S.pkgs){p.env.submodels.forEach(s=>delete s._n);buildPkg(p)}}
+function rebuild(){S.gen=(S.gen||0)+1;S.nodes.clear();S.cd.clear();S.usage.clear();S.ids.clear();for(const p of S.pkgs){p.env.submodels.forEach(s=>delete s._n);buildPkg(p)}}
 function resolveRef(ref){
   if(!ref||!ref.keys||!ref.keys.length)return null;
   if(/External|Global/.test(ref.type||'')||/Global/.test(ref.keys[0].type||''))return S.ids.get(nk(ref.keys[0].value))||null;
@@ -516,7 +564,7 @@ function resolveRef(ref){
 }
 
 /* ---------- Werte ---------- */
-const unitOf=e=>(e.iec&&e.iec.unit)||cdFor(e.semanticId)?.iec?.unit||'';
+const unitOf=e=>(e.iec&&e.iec.unit)||cdFor(e.semanticId)?.iec?.unit||(e.qualifiers||[]).find(q=>/^(unit|einheit|uom)$/i.test(q.type||''))?.value||'';
 function valText(e){if(!e)return'';switch(e.modelType){
   case'Property':return e.value??'';case'MultiLanguageProperty':return pickLang(e.langValue);
   case'Range':return(e.min??'')+' … '+(e.max??'');case'File':return e.value||'';case'ReferenceElement':return refStr(e.refValue);
@@ -592,9 +640,9 @@ function renderDetail(){
       h+=`<table class="kv"><tbody>${row('ID',`<span class="mono">${esc(o.id||'')}</span>`)}${common}${row('Version',admin(o.administration))}${row('Asset-Art',esc(a.assetKind||''))}${row('Asset-Typ',esc(a.assetType||''))}${row('Global Asset ID',a.globalAssetId?`<span class="mono">${linkish(a.globalAssetId)}</span>`:'')}
         ${a.specificAssetIds&&a.specificAssetIds.length?row('Specific Asset IDs',a.specificAssetIds.map(s=>`<div><b>${esc(s.name)}</b>: ${esc(s.value)}</div>`).join('')):''}${o.derivedFrom?row('Abgeleitet von',refChip(o.derivedFrom)):''}</tbody></table>`;
       h+=childTable(n)+quals(o.qualifiers)+rawBlock(o);break}
-    case'sm':h+=cdBox(o.semanticId)+`<table class="kv"><tbody>${row('ID',`<span class="mono">${esc(o.id||'')}</span>`)}${common}${row('Art',esc(o.kind||''))}${row('Semantic ID',semChip(o.semanticId))}${(o.supplementalSemanticIds||[]).length?row('Zusätzliche Semantik',o.supplementalSemanticIds.map(r=>semChip(r)).join(' ')):''}${row('Version',admin(o.administration))}</tbody></table>`+childTable(n)+quals(o.qualifiers)+rawBlock(o);break;
+    case'sm':h+=ppForNode(n)+cdBox(o.semanticId)+`<table class="kv"><tbody>${row('ID',`<span class="mono">${esc(o.id||'')}</span>`)}${common}${row('Art',esc(o.kind||''))}${row('Semantic ID',semChip(o.semanticId))}${(o.supplementalSemanticIds||[]).length?row('Zusätzliche Semantik',o.supplementalSemanticIds.map(r=>semChip(r)).join(' ')):''}${row('Version',admin(o.administration))}</tbody></table>`+childTable(n)+quals(o.qualifiers)+rawBlock(o);break;
     case'sme':{const big=valHtml(o,n.pkg);
-      h+=cdBox(o.semanticId);
+      h+=ppForNode(n)+cdBox(o.semanticId);
       if(!/Collection|List|Operation|Capability/.test(o.modelType))h+=`<div class="box"><div class="note">Wert</div><div class="big">${big}</div></div>`;
       h+=`<table class="kv"><tbody>${row('Typ',esc(o.modelType))}${common}${row('Semantic ID',semChip(o.semanticId))}${(o.supplementalSemanticIds||[]).length?row('Zusätzliche Semantik',o.supplementalSemanticIds.map(r=>semChip(r)).join(' ')):''}
         ${row('Werttyp',esc(o.valueType||''))}${o.modelType==='MultiLanguageProperty'?langRows('Werte',o.langValue):''}${o.valueId?row('Value ID',semChip(o.valueId)):''}${row('Content-Type',esc(o.contentType||''))}
@@ -671,9 +719,94 @@ function renderProd(p){
       <div class="acts"><button class="pri" data-go="${p.n.id}">Im Explorer öffnen</button></div></div></div>
   ${p.sms.length>1?`<nav class="scroll secnav">${p.sms.map((s,i)=>`<button data-scroll="ps${i}">${esc(pickLang(s.displayName)||s.idShort||'Submodell')}</button>`).join('')}</nav>`:''}
   ${p.sms.map((s,i)=>`<section class="sec" id="ps${i}"><header><h3>${esc(pickLang(s.displayName)||s.idShort||'Submodell')}</h3>${semChip(s.semanticId)}<button class="go" data-go="${s._n}">im Explorer</button></header>
-    ${pickLang(s.description)?`<p class="note">${esc(pickLang(s.description))}</p>`:''}<table class="spec stack"><thead><tr><th>Merkmal</th><th>Wert</th><th>Semantik</th></tr></thead><tbody>${specRows(s.elements,p.pkg,0)}</tbody></table></section>`).join('')}
+    ${pickLang(s.description)?`<p class="note">${esc(pickLang(s.description))}</p>`:''}${isPP(s)?ppHtml(ppProcesses(s),p.pkg)+'<details><summary>Tabellarische Ansicht</summary>':''}<table class="spec stack"><thead><tr><th>Merkmal</th><th>Wert</th><th>Semantik</th></tr></thead><tbody>${specRows(s.elements,p.pkg,0)}</tbody></table>${isPP(s)?'</details>':''}</section>`).join('')}
   ${docs.length?`<section class="sec"><header><h3>Dokumente &amp; Dateien</h3></header><table class="stack"><thead><tr><th>Bezeichnung</th><th>Datei</th></tr></thead><tbody>${docs.map(e=>`<tr><td>${esc(lbl(e))}</td><td>${valHtml(e,p.pkg)}</td></tr>`).join('')}</tbody></table></section>`:''}`;
 }
+
+/* ---------- Grafik: Prozessparameter (IDTA 02031) ---------- */
+const ci=(els,...n)=>{n=n.map(x=>x.toLowerCase());return(els||[]).find(e=>n.includes((e.idShort||'').toLowerCase()))};
+const isPP=sm=>/SubmodelTemplate\/ProcessParameters/i.test(semId(sm.semanticId))||(/^processparameters$/i.test(sm.idShort||'')&&!!ci(sm.elements,'Processes'));
+const isProc=e=>!!(e&&e.children&&ci(e.children,'ProcessParameters','ProductParameters','ResourceParameters')&&ci(e.children,'ProcessId','ProcessName'));
+function ppProcesses(sm){const c=ci(sm.elements,'Processes')||(sm.elements||[]).find(e=>/ProcessParameters\/Processes/.test(semId(e.semanticId)));return((c?c.children:sm.elements)||[]).filter(isProc)}
+const isCont=e=>/SubmodelElementCollection|SubmodelElementList|Entity/.test(e.modelType);
+const isNum=e=>!!e&&e.modelType==='Property'&&/double|float|decimal|int|long|short|byte/i.test(e.valueType||'')&&e.value!=null&&e.value!==''&&!isNaN(+e.value);
+function listItems(e){const c=e&&e.children||[];if(!c.length)return null;const it=c.filter(isCont);return it.length===c.length&&it.every(x=>(x.children||[]).some(y=>!isCont(y)))?it:null}
+function cols(items){const m=new Map();for(const it of items)for(const c of it.children||[])if(!isCont(c)&&c.idShort&&!m.has(c.idShort))m.set(c.idShort,c);return[...m.values()]}
+const colv=(it,k)=>(it.children||[]).find(c=>c.idShort===k);
+const cvt=(it,c)=>c?valText(colv(it,c.idShort)):'';
+const pick=(cs,...res)=>{for(const r of res){const c=cs.find(c=>r.test(c.idShort));if(c)return c}return null};
+const pretty=s=>String(s||'').replace(/__\d+__$/,'').replace(/([a-z0-9])(?=[A-Z][a-z])/g,'$1 ').replace(/([a-z])(?=[A-Z]{2,})/g,'$1 ').replace(/_/g,' ');
+const hl=e=>pickLang(e.displayName)||pickLang(cdFor(e.semanticId)?.iec?.preferredName)||pretty(e.idShort);
+const nf=v=>{try{return new Intl.NumberFormat(S.lang==='de'?'de-DE':'en-US',{maximumFractionDigits:3}).format(v)}catch(x){return String(v)}};
+function fmtSec(s){const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),r=Math.round((s%60)*100)/100;return[d&&d+' d',h&&h+' h',m&&m+' min',r&&nf(r)+' s'].filter(Boolean).join(' ')||'0 s'}
+function dur(v){const m=/^P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:([\d.]+)S)?)?$/.exec(String(v??'').trim());if(!m||m[0]==='P'||m[0]==='PT')return null;
+  const[y,mo,w,d,h,mi,s]=m.slice(1).map(x=>+x||0);const sec=(((y*365+mo*30+w*7+d)*24+h)*60+mi)*60+s;return{sec,txt:fmtSec(sec)}}
+const WARN=/(^|[^a-zäöü])(offen|open|tbd|kein|keine|fehlt|missing|unklar)([^a-zäöü]|$)/i,ASSUME=/annahme|angenommen|assum/i;
+const PAL=['#0b6e8f','#d99a00','#2f9a5a','#7a5cc7','#5c7f8c','#c2410c','#0e7490'],COL=new Map();
+const catColor=k=>{if(!COL.has(k))COL.set(k,PAL[COL.size%PAL.length]);return COL.get(k)};
+let PKG=null,ALL=[];
+const goA=(e,txt)=>e&&e._n?`<button class="go" data-go="${e._n}">${txt}</button>`:txt;
+const flag=t=>WARN.test(t)?' w':ASSUME.test(t)?' a':'';
+function kvList(els){const s=(els||[]).filter(e=>!isCont(e));if(!s.length)return'';
+  return`<dl class="ppkv">${s.map(e=>`<div class="${flag(valText(e))}"><dt>${goA(e,esc(hl(e)))}</dt><dd>${valHtml(e,PKG)}</dd></div>`).join('')}</dl>`}
+function splitCommon(items,cs){if(items.length<3)return[[],cs];const com=[],vr=[];for(const c of cs)(new Set(items.map(it=>cvt(it,c))).size===1&&cvt(items[0],c)?com:vr).push(c);return[com,vr]}
+function tableHtml(items,vr){return`<div class="scroll"><table class="stack"><thead><tr><th>Eintrag</th>${vr.map(c=>`<th>${esc(hl(c))}</th>`).join('')}</tr></thead><tbody>${items.map(it=>`<tr><td>${goA(it,esc(pretty(it.idShort)))}</td>${vr.map(c=>{const x=colv(it,c.idShort);return`<td class="${x?flag(valText(x)):''}">${x?valHtml(x,PKG):''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`}
+function barsHtml(items,vr,num){
+  const cat=pick(vr.filter(c=>c!==num),/categor|kategor|klasse|class$/i);
+  const lab=pick(vr.filter(c=>c!==num&&c!==cat),/partnumber|part|article|artikel|material|sachnummer/i,/name$/i,/id$/i);
+  const rows=items.map(it=>{const n=colv(it,num.idShort);return{it,val:isNum(n)?+n.value:0,unit:n?unitOf(n):'',lab:lab?cvt(it,lab):pretty(it.idShort),cat:cat?cvt(it,cat):'',
+    rest:vr.filter(c=>c!==num&&c!==lab&&c!==cat).map(c=>cvt(it,c)).filter(Boolean).join(' · ')}});
+  const max={};rows.forEach(r=>max[r.unit]=Math.max(max[r.unit]||0,r.val));
+  const sumTxt=rs=>{const s={};rs.forEach(r=>s[r.unit]=(s[r.unit]||0)+r.val);return Object.entries(s).map(([u,v])=>nf(v)+(u?' '+u:'')).join(' / ')};
+  const groups=cat?[...new Set(rows.map(r=>r.cat))]:[''];
+  return groups.map(g=>{const rs=cat?rows.filter(r=>r.cat===g):rows;
+    return`${cat?`<h5>${esc(g||'—')} <span class="u">${rs.length} · Σ ${esc(sumTxt(rs))}</span></h5>`:''}<div class="bars">${rs.map(r=>`<div class="br"><span class="bl">${goA(r.it,esc(r.lab))}${r.rest?`<small>${esc(r.rest)}</small>`:''}</span><span class="bt"><i style="width:${max[r.unit]?Math.max(1.5,r.val/max[r.unit]*100):0}%;--c:${catColor(cat?g:hl(num))}"></i></span><span class="bv">${nf(r.val)}${r.unit?` <span class="u">${esc(r.unit)}</span>`:''}</span></div>`).join('')}</div>`}).join('')+(cat?'':`<p class="ppnote">Σ ${esc(sumTxt(rows))}</p>`)}
+function carrierHtml(items,vr,car,pos){
+  const st=pick(vr,/station/i),con=pick(vr,/connector|stecker|component|bauteil/i),pn=pick(vr,/partnumber|housing|geh(ä|ae)use|article|artikel/i),pl=pick(vr,/place|platz|fach|bin$/i);
+  const used=[car,pos,st,con,pn,pl],rest=vr.filter(c=>!used.includes(c));
+  const by=new Map();items.forEach(it=>{const k=cvt(it,car)||'—';(by.get(k)||by.set(k,[]).get(k)).push(it)});
+  const stOf=it=>{const s=cvt(it,st).split(/[\s(,;]/)[0];return WARN.test(s)?'':s};
+  const stations=st?[...new Set(items.map(stOf))].filter(Boolean):[];
+  let warn=0,ass=0;
+  const legend=stations.length?`<div class="leg">${stations.map(s=>{const d=ALL.find(e=>!isCont(e)&&('station'+s).toLowerCase().replace(/[^a-z0-9]/g,'')===(e.idShort||'').toLowerCase());return`<span><i style="--c:${catColor(s)}"></i><span><b>Station ${esc(s)}</b>${d?` – ${esc(valText(d))}`:''}</span></span>`}).join('')}</div>`:'';
+  const plates=[...by].map(([k,its])=>`<div class="plate"><div class="ph2"><b>${esc(k)}</b><span class="u">${its.length} Position${its.length>1?'en':''}</span></div><div class="slots">${its.map(it=>{
+    const all=(it.children||[]).map(valText).join(' '),f=flag(all),s=stOf(it);if(f===' w')warn++;else if(f===' a')ass++;
+    const tip=[...rest,pl,st].filter(Boolean).map(c=>hl(c)+': '+cvt(it,c)).join('\n');
+    return`<button class="slot${f}" data-go="${it._n||''}" style="--c:${s?catColor(s):'var(--line)'}" title="${esc(tip)}"><small>${esc(cvt(it,pos))}</small><b>${esc(cvt(it,con)||pretty(it.idShort))}</b>${pn?`<span class="mono">${esc(cvt(it,pn))}</span>`:''}<small>${esc([st&&cvt(it,st)&&'Station '+cvt(it,st),pl&&cvt(it,pl)&&'Platz '+cvt(it,pl)].filter(Boolean).join(' · '))}</small></button>`}).join('')}</div></div>`).join('');
+  return legend+`<div class="plates">${plates}</div>`+(warn||ass?`<p class="ppnote">${warn?`<b style="color:var(--acc)">${warn} offen</b> (gestrichelt)`:''}${warn&&ass?' · ':''}${ass?`${ass} mit Annahme (gepunktet)`:''}</p>`:'')}
+function blockFor(e,depth=0){
+  const items=listItems(e);let body='';
+  if(items){const cs=cols(items),[com,vr]=splitCommon(items,cs);
+    const comH=com.length?`<p class="ppnote">Für alle ${items.length} Einträge gleich: ${com.map(c=>`<b>${esc(hl(c))}</b>: ${esc(cvt(items[0],c))}`).join(' · ')}</p>`:'';
+    const car=pick(vr,/^carrier(id)?$/i,/^tr(a|ä|ae)ger(id|nr)?$/i),pos=pick(vr,/^position(id)?$/i,/^slot/i);
+    const num=pick(vr.filter(c=>items.filter(it=>isNum(colv(it,c.idShort))).length>=items.length/2),/quantity|menge|length|l(ä|ae)nge|amount|anzahl|count|weight|gewicht/i,/./);
+    body=(car&&pos?carrierHtml(items,vr,car,pos):num?barsHtml(items,vr,num):tableHtml(items,vr))+comH;
+  }else body=kvList(e.children)+(depth<2?(e.children||[]).filter(isCont).map(c=>blockFor(c,depth+1)).join(''):'');
+  return`<section class="ppblk" id="ppb-${e._n||''}"><h4>${goA(e,esc(hl(e)))}${items?` <span class="u">${items.length}</span>`:''} ${semChip(e.semanticId,true)}</h4>${body}</section>`}
+function bomItemsOf(bom){return bom?(listItems(bom)||(bom.children||[]).filter(isCont).flatMap(c=>listItems(c)||[])):[]}
+function ppProc(p,pkg){
+  PKG=pkg;ALL=allEls(p.children,()=>true);const g=k=>ci(p.children,k);
+  const pid=g('ProcessId'),pname=g('ProcessName'),pdesc=g('ProcessDescription'),pt=g('PlannedProcessTime'),d=pt&&dur(pt.value),bom=g('ProcessBoM');
+  const groups=[['Produkt','ProductParameters','p'],['Prozess','ProcessParameters','x'],['Ressource','ResourceParameters','r']].map(([t,k,c])=>({t,c,e:g(k)}));
+  const bi=bomItemsOf(bom),sums={};
+  bi.forEach(it=>{const n=(it.children||[]).find(c=>isNum(c)&&/quantity|menge|amount|anzahl/i.test(c.idShort))||(it.children||[]).find(isNum);if(n){const u=unitOf(n);sums[u]=(sums[u]||0)+(+n.value)}});
+  const bomT=bom&&(listItems(bom)?bom:(bom.children||[]).find(isCont));
+  const card=gr=>{const e=gr.e;if(!e)return`<div class="ppc ${gr.c}"><h4>${gr.t}</h4><p class="note">nicht vorhanden</p></div>`;const subs=(e.children||[]).filter(isCont);
+    return`<div class="ppc ${gr.c}"><h4>${goA(e,gr.t)} ${semChip(e.semanticId,true)}</h4>${kvList(e.children)}${subs.length?`<div class="chips">${subs.map(s=>`<button class="chip" data-scroll="ppb-${s._n}">${esc(hl(s))}${listItems(s)?' · '+listItems(s).length:''}</button>`).join('')}</div>`:''}
+      ${gr.c==='p'&&bom?`<div class="bomsum"><span class="note">${goA(bom,'Prozess-Stückliste')}</span><b>${bi.length?esc(bi.length+' Positionen'+(Object.keys(sums).length?' · Σ '+Object.entries(sums).map(([u,s])=>nf(s)+(u?' '+u:'')).join(' · '):'')):'leer'}</b>${bomT?`<button class="chip" data-scroll="ppb-${bomT._n}">Stückliste anzeigen</button>`:''}</div>`:''}</div>`};
+  const blocks=[...groups.map(x=>x.e),bom].filter(Boolean).flatMap(G=>listItems(G)?[G]:(G.children||[]).filter(isCont)).map(b=>blockFor(b)).join('');
+  return`<article class="ppp" id="ppp-${p._n||''}"><header class="pph">${pid?`<span class="ppn">${esc(valText(pid))}</span>`:''}<h3>${goA(p,esc(pname?valText(pname):pretty(p.idShort)))}</h3>${d?`<span class="ppt" title="PlannedProcessTime ${esc(pt.value)}">Planzeit ${esc(d.txt)}</span>`:''}</header>
+    ${pdesc&&valText(pdesc)?`<p>${esc(valText(pdesc))}</p>`:''}<div class="ppr">${card(groups[0])}<span class="arr" aria-hidden="true">→</span>${card(groups[1])}<span class="arr" aria-hidden="true">←</span>${card(groups[2])}</div>${blocks}</article>`}
+function ppHtml(procs,pkg){if(!procs.length)return'';
+  const ds=procs.map(p=>{const t=ci(p.children,'PlannedProcessTime');return t?dur(t.value):null}),tot=ds.reduce((a,d)=>a+(d?d.sec:0),0);
+  const flow=`<div class="ppflow">${procs.map((p,i)=>`<button class="pps" data-scroll="ppp-${p._n}" style="flex:${tot&&ds[i]?Math.max(ds[i].sec/tot*10,1.5):1.5} 1 0"><small>${esc(valText(ci(p.children,'ProcessId'))||'Schritt '+(i+1))}</small><b>${esc(valText(ci(p.children,'ProcessName'))||pretty(p.idShort))}</b><span>${ds[i]?esc(ds[i].txt):'—'}</span></button>`).join('')}</div>`;
+  return`<div class="pp"><div class="ppsum"><b>${procs.length} Prozess${procs.length>1?'e':''}</b>${tot?' · Planzeit gesamt '+esc(fmtSec(tot)):''} · Grafik nach IDTA 02031 Process Parameters</div>${procs.length>1?flow:''}${procs.map(p=>ppProc(p,pkg)).join('')}</div>`}
+function ppForNode(n){const o=n.obj;
+  if(n.kind==='sm'&&isPP(o))return ppHtml(ppProcesses(o),n.pkg);
+  if(n.kind!=='sme')return'';if(isProc(o))return ppHtml([o],n.pkg);
+  if(!isCont(o)||!(o.children||[]).length)return'';const path=pathOf(n);if(!path.some(x=>x.kind==='sm'&&isPP(x.obj)))return'';
+  const pr=path.slice().reverse().find(x=>x.kind==='sme'&&isProc(x.obj));PKG=n.pkg;ALL=pr?allEls(pr.obj.children,()=>true):[];
+  return`<div class="pp">${blockFor(o)}</div>`}
 
 /* ---------- Semantik-Panel ---------- */
 function extUrl(v){if(!v)return null;if(/^https?:\/\//i.test(v))return v;const enc=encodeURIComponent(v);
@@ -815,8 +948,9 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='catalo
 
 /* ---------- Über-Dialog ---------- */
 /* App-Version: APP und HISTORY bei jeder Änderung pflegen */
-const APP={name:'AAS-Viewer',version:'1.0.0',date:'2026-12-20'};
+const APP={name:'AAS-Viewer',version:'1.1.0',date:'2026-12-20'};
 const HISTORY=[
+  ['1.1.0','2026-12-20','Grafische Darstellung für das Submodell Process Parameters (IDTA 02031): Prozessablauf mit Planzeiten, Übersicht Produkt – Prozess – Ressource, Trägerbelegung als Platten mit Positionen und Stationen, Balkendiagramme für Mengen und Längen (Stückliste, Zuführung), Tabellen für weitere Listen. Einheiten werden auch aus Qualifiern (Unit) gelesen.'],
   ['1.0.0','2026-12-20','Erste Version: AASX, JSON und XML (AAS V2 und V3), Produktkatalog mit Datenblatt, Explorer mit Navigationsbaum und Suche, klickbare semantische Referenzen mit Auflösung über Concept Descriptions. ARENA2036-Logo, Über-Dialog mit Anleitung, Hinweisen, Lizenz (GPL-3.0-or-later) und Versionshistorie.']];
 const longDate=d=>{const[y,m,dd]=d.split('-').map(Number);return`${dd}. ${['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'][m-1]} ${y}`};
 $('aboutVer').textContent=`Version ${APP.version} · Stand ${longDate(APP.date)}`;
