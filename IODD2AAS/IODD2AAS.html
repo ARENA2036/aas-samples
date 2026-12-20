@@ -178,6 +178,11 @@ legend{color:var(--sky);font-size:14px;padding:0 6px}
 .doc .hd b{font-weight:600;overflow-wrap:anywhere}
 .doc .hd button{min-height:36px;font-size:14px;padding:0 12px}
 .doc .full{grid-column:1/-1}
+.doc .tgt{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--sky);color:var(--sky);white-space:nowrap}
+.doc .chk{display:flex;flex-wrap:wrap;gap:4px 14px}
+.doc .chk label{display:flex;align-items:center;gap:6px;color:var(--ink);font-size:14px;min-height:32px}
+.doc .chk input{width:18px;min-height:18px;height:18px;accent-color:var(--pink)}
+.doc .warn{color:var(--pink);font-size:13px}
 @media(max-width:480px){.doc{grid-template-columns:minmax(0,1fr)}}
 #xmlBox{display:none}
 #xmlBox pre{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;max-height:420px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -185,9 +190,9 @@ legend{color:var(--sky);font-size:14px;padding:0 6px}
 <section id="export"><div class="w">
   <div style="display:grid;gap:16px;align-content:start">
     <h2>Save as AASX</h2>
-    <p class="mute" style="margin:0">The package holds the AAS (metamodel V3.0, XML) with Digital Nameplate 3.0, Technical Data 1.2 and Handover Documentation 1.2. The IODD itself is attached as a handover document. Every value taken from the IODD carries an <code>IODD:Source</code> qualifier naming where it came from.</p>
+    <p class="mute" style="margin:0">The package holds the AAS (metamodel V3.0, XML) with Digital Nameplate 3.0, Technical Data 1.2 and Handover Documentation 1.2. The IODD itself is attached as a handover document. Every value taken from the IODD carries an <code>IODD:Source</code> qualifier naming where it came from. IO-Link specific properties use semantic ids from the IOLO ontology (<code>https://w3id.org/iolo/1/0/</code>), with matching ConceptDescriptions in the package.</p>
     <div class="form">
-      <label class="full">ID base (IRI prefix for AAS, asset and submodel ids)<input id="base" value="https://example.com/aas"></label>
+      <label class="full">ID base (IRI prefix for AAS, asset and submodel ids)<input id="base" value="https://example.com/aas"><span id="baseHint" class="mute" style="font-size:13px"></span></label>
       <label>Manufacturer name<input id="manu"></label>
       <label>Asset kind<select id="kind"><option value="Type">Type (device type)</option><option value="Instance">Instance (one device)</option></select></label>
       <label class="inst">Serial number<input id="serial" placeholder="read from ISDU index 21"></label>
@@ -207,7 +212,7 @@ legend{color:var(--sky);font-size:14px;padding:0 6px}
       <label><input type="checkbox" id="incImg" checked> Attach device picture and vendor logo</label>
     </fieldset>
     <fieldset id="docZone"><legend>Additional documents</legend>
-      <p class="mute" style="margin:0;font-size:14px">Manuals, data sheets, certificates, CAD files, drawings. Each file becomes a document in the Handover Documentation, classified by VDI 2770. Drop files on this box or add them here.</p>
+      <p class="mute" style="margin:0;font-size:14px">Manuals, data sheets, certificates, drawings, 3D CAD models and simulation models. Documents and 2D drawings go into the Handover Documentation (VDI 2770), 3D models into Provision of 3D Models (IDTA 02026), simulation models into Provision of Simulation Models (IDTA 02005). The target is guessed from the file type and can be changed per file. Drop files on this box or add them here.</p>
       <div class="row"><label class="btn" for="docFile" style="color:var(--ink);font-size:16px;display:inline-flex">Add files…</label><span class="mute" id="docSum" style="font-size:14px"></span></div>
       <input id="docFile" type="file" multiple hidden>
       <div id="docList" style="display:grid;gap:10px"></div>
@@ -242,11 +247,12 @@ legend{color:var(--sky);font-size:14px;padding:0 6px}
 </style>
 <dialog id="about" aria-labelledby="aboutTitle">
   <div class="top">
-    <div><h2 id="aboutTitle">About IODD2AAS</h2><button id="aboutClose" aria-label="Close">Close</button></div>
+    <div><div><h2 id="aboutTitle">About IODD2AAS</h2><p class="mute" id="aboutVer" style="margin:6px 0 0;font-size:14px"></p></div><button id="aboutClose" aria-label="Close">Close</button></div>
     <nav role="tablist">
       <button role="tab" id="t-manual" aria-controls="p-manual" aria-selected="true">Instructions</button>
       <button role="tab" id="t-legal" aria-controls="p-legal" aria-selected="false">Disclaimer</button>
       <button role="tab" id="t-license" aria-controls="p-license" aria-selected="false">License</button>
+      <button role="tab" id="t-versions" aria-controls="p-versions" aria-selected="false">Versions</button>
     </nav>
   </div>
   <div class="body">
@@ -264,12 +270,13 @@ legend{color:var(--sky);font-size:14px;padding:0 6px}
       </ul>
       <h3>3. Set up the AAS</h3>
       <ul>
-        <li><b>ID base</b> is the IRI prefix for the AAS, asset and submodel ids. Replace the example.com default with your own namespace.</li>
+        <li><b>ID base</b> is the IRI prefix for the AAS, asset and submodel ids. It is taken from the vendor URL in the IODD, e.g. <code>https://www.balluff.com/aas</code>, and falls back to <code>https://example.com/aas</code>. An ID base you type yourself is kept when you load another IODD; clear the field to return to the automatic value.</li>
         <li><b>Asset kind:</b> <i>Type</i> describes the device type. <i>Instance</i> describes one device and asks for serial number and hardware and firmware versions, which a device reports at ISDU indexes 21 to 23.</li>
         <li><b>Online product catalogue URL:</b> the device's page in the manufacturer's online catalogue. It is written to <code>URIOfTheProduct</code> in the Digital Nameplate and shown as a link at the top of the page. Left empty, the asset id is used instead.</li>
         <li><b>Manufacturer name</b> and address go into the Digital Nameplate. The IODD often holds only a short vendor name, so enter the legal name.</li>
         <li>Choose the submodels: Digital Nameplate 3.0, Technical Data 1.2, and the IODD as a document in Handover Documentation 1.2.</li>
         <li><b>Additional documents:</b> add manuals, data sheets, certificates, CAD files or drawings. Each becomes its own document in the Handover Documentation. Check the guessed VDI 2770 class, title, language and version.</li>
+        <li><b>3D models and simulation models:</b> 3D CAD files (STEP, IGES, STL, 3MF, JT, glTF, OBJ, VRML, COLLADA, Parasolid, ACIS and some native formats) go into the submodel <i>Provision of 3D Models</i> (IDTA 02026). For STEP files the app reads the application protocol (AP203, AP214, AP242) from the file header. Set representation, object type, origin, length unit and the purposes the model is suitable for. IDTA 02026 requires a preview image: add one per model, otherwise the device picture is used. Simulation models (FMU, Modelica, SSP, Simulink) go into <i>Provision of Simulation Models</i> (IDTA 02005). For FMUs the app reads FMI version, interface type, name and version from the model description. 2D drawings such as DXF, DWG or PDF dimension drawings stay in the Handover Documentation as VDI 2770 class 02-02, because IDTA 02026 covers 3D models only. The target can be changed per file.</li>
       </ul>
       <h3>4. Save</h3>
       <ul>
@@ -280,8 +287,10 @@ legend{color:var(--sky);font-size:14px;padding:0 6px}
       <ul>
         <li><b>Nameplate:</b> vendor name, product name and text, device family, product ID (order code and article number), vendor URL.</li>
         <li><b>Technical Data:</b> picture and logo, IO-Link Vendor ID and Device ID, IO-Link revision, transmission rate, cycle time, SIO, process data layout with value ranges and record items, connection and features.</li>
+        <li><b>Provision of 3D Models (IDTA 02026 v1.0) and Provision of Simulation Models (IDTA 02005 v1.1):</b> one entry per uploaded 3D or simulation file, with the mandatory elements of the templates. The semantic ids are taken verbatim from the official IDTA template files.</li>
         <li><b>Handover Documentation:</b> the IODD XML (and optionally its ZIP), classified as VDI 2770 02-01 and 03-01 and as "IODD", plus your additional documents.</li>
         <li>Every value taken from the IODD carries a qualifier <code>IODD:Source</code> that names where in the IODD it came from.</li>
+        <li><b>Semantics:</b> IO-Link specific properties use semantic ids from IOLO, the IO-Link Ontology (draft namespace <code>https://w3id.org/iolo/1/0/</code>). Where the AAS Asset Interfaces Description (IDTA 02017-1-1) has a matching IO-Link term, it is added as a supplemental semantic id. Values such as COM3 or UIntegerT also carry a value id. The package contains an IEC 61360 ConceptDescription for every IOLO term used.</li>
         <li>Optical, electrical and mechanical data (measuring range, supply voltage, housing) are not part of an IODD. Add them from the data sheet.</li>
       </ul>
     </section>
@@ -290,13 +299,17 @@ legend{color:var(--sky);font-size:14px;padding:0 6px}
       <p>IODD2AAS is provided "as is", without warranty of any kind, express or implied, including fitness for a particular purpose. Use is at your own risk. To the extent permitted by law, the authors accept no liability for damage resulting from its use or from the files it creates.</p>
       <h3>Check the results</h3>
       <p>The AAS is generated automatically from the IODD and from what you enter. It may be incomplete or contain errors. Check every generated package before using it in engineering, operation, procurement or any safety-related context. The generated files do not replace the manufacturer's official documentation, data sheets or declarations.</p>
-      <p class="note">Semantic ids for IO-Link specific properties use the placeholder namespace https://example.com/semantics/iolink/, and ids use example.com unless you change the ID base. Before you use the files productively, check the ECLASS IRDIs and IDTA template ids against the official IDTA submodel templates.</p>
+      <p class="note">IO-Link specific properties use semantic ids from IOLO, a draft ontology in the namespace https://w3id.org/iolo/1/0/. This namespace is proposed, not yet registered, so the IRIs do not resolve yet and may change before IOLO is published. AAS, asset and submodel ids are built from the vendor URL in the IODD (or example.com if there is none). They are generated by this tool, not issued by the vendor: check them before you publish a package under the vendor's domain. Before you use the files productively, check the ECLASS IRDIs and IDTA template ids against the official IDTA submodel templates.</p>
       <h3>Third-party content</h3>
       <p>IODDs, device pictures, logos and documents belong to their manufacturers and remain subject to their terms. Load and distribute only material you are allowed to use. The sample IODD shown at start (Balluff BOD 24K LI04-S92) was obtained from IODDfinder and is included for demonstration only.</p>
       <h3>Trademarks and affiliation</h3>
       <p>IO-Link is a registered trademark of PROFIBUS Nutzerorganisation e.V. (PNO). IODDfinder is a service of the IO-Link Community. Asset Administration Shell submodel templates are published by the Industrial Digital Twin Association (IDTA). All other names and trademarks belong to their owners. IODD2AAS is an independent tool, not affiliated with or endorsed by any of these organisations or by device manufacturers. The ARENA2036 name and logo belong to ARENA2036 e.V.</p>
       <h3>Privacy</h3>
       <p>Files you load are processed only in your browser. IODD2AAS sends no data to a server. Fonts and the ZIP library are loaded from public CDNs (fonts.googleapis.com, cdnjs.cloudflare.com).</p>
+    </section>
+    <section role="tabpanel" id="p-versions" aria-labelledby="t-versions" hidden>
+      <h3>Version history</h3>
+      <div class="scroll"><table class="stack" id="verTable"><thead><tr><th>Version</th><th>Date</th><th>Changes</th></tr></thead><tbody></tbody></table></div>
     </section>
     <section role="tabpanel" id="p-license" aria-labelledby="t-license" hidden>
       <h3>GNU General Public License, version 3 or later</h3>
@@ -326,7 +339,7 @@ along with this program.  If not, see &lt;https://www.gnu.org/licenses/&gt;.</pr
     </section>
   </div>
 </dialog>
-<footer style="border-top:1px solid var(--line)"><div class="w mute" style="padding-block:18px;font-size:14px">IODD2AAS · reads IODD 1.0.1 and 1.1 · writes AAS V3.0 XML in an AASX package. Semantic ids for IO-Link specific properties use the placeholder namespace https://example.com/semantics/iolink/ until a standard mapping exists. · Free software under GPL-3.0-or-later, without warranty. <a href="#about" id="aboutLink">About, disclaimer and license</a></div></footer>
+<footer style="border-top:1px solid var(--line)"><div class="w mute" style="padding-block:18px;font-size:14px">IODD2AAS <span id="footVer"></span> · reads IODD 1.0.1 and 1.1 · writes AAS V3.0 XML in an AASX package. IO-Link semantic ids from the IOLO ontology draft (https://w3id.org/iolo/1/0/). · Free software under GPL-3.0-or-later, without warranty. <a href="#about" id="aboutLink">About, disclaimer and license</a></div></footer>
 
 <script type="text/plain" id="sampleXml"><?xml version="1.0" encoding="UTF-8"?>
 <!-- *************************************** -->
@@ -930,6 +943,21 @@ along with this program.  If not, see &lt;https://www.gnu.org/licenses/&gt;.</pr
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const XSI='http://www.w3.org/2001/XMLSchema-instance',XMLNS='http://www.w3.org/XML/1998/namespace';
+/* app version: update APP and HISTORY with every release */
+const APP={name:'IODD2AAS',version:'1.5.1',date:'2026-12-20'};
+const HISTORY=[
+  ['1.5.1','2026-12-20','ID base taken from the vendor URL in the IODD instead of example.com. An own ID base is kept across IODDs.'],
+  ['1.5.0','2026-12-20','3D models go into Provision of 3D Models (IDTA 02026), simulation models into Provision of Simulation Models (IDTA 02005), with the target selectable per file. STEP application protocol and FMU metadata are read from the files. New IOLO term physicalLayer. Version, creation date and version history shown in the About dialog and footer.'],
+  ['1.4.0','2026-12-20','Semantic ids from the IOLO ontology (draft) for IO-Link properties, with supplemental semantic ids from AID 1.1, value ids and IEC 61360 ConceptDescriptions in the package.'],
+  ['1.3.1','2026-12-18','IODD 1.1: variant names read from Name and Description; manufacturer name no longer taken from a VendorText slogan.'],
+  ['1.3.0','2026-12-18','Online product catalogue URL written to URIOfTheProduct and shown as a link. ARENA2036 logo in the header.'],
+  ['1.2.0','2026-12-18','About dialog with instructions, disclaimer and GPL-3.0-or-later license notice.'],
+  ['1.1.0','2026-12-18','Additional handover documents (manuals, data sheets, certificates, drawings) with VDI 2770 classes.'],
+  ['1.0.0','2026-12-18','First version: IODD 1.0.1 and 1.1 import as XML or ZIP, catalogue view, AASX export with Digital Nameplate 3.0, Technical Data 1.2 and Handover Documentation 1.2.']];
+const longDate=d=>{const[y,m,dd]=d.split('-').map(Number);return `${dd} ${['January','February','March','April','May','June','July','August','September','October','November','December'].at(m-1)} ${y}`};
+$('#aboutVer').textContent=`Version ${APP.version} · created ${longDate(APP.date)}`;
+$('#footVer').textContent=`${APP.version} (${APP.date})`;
+$('#verTable tbody').innerHTML=HISTORY.map(([v,d,t])=>`<tr><td><b>${esc(v)}</b></td><td style="white-space:nowrap">${esc(d)}</td><td>${esc(t)}</td></tr>`).join('');
 const SAMPLE_IMG='data:image/jpeg;base64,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';
 const COM={COM1:['4.8 kbit/s',4800],COM2:['38.4 kbit/s',38400],COM3:['230.4 kbit/s',230400]};
 const STD={V_DirectParameters_1:[0,'Direct parameter page 1'],V_DirectParameters_2:[1,'Direct parameter page 2'],V_SystemCommand:[2,'System command'],V_DataStorageIndex:[3,'Data storage index'],V_DeviceAccessLocks:[12,'Device access locks'],V_ProfileCharacteristic:[13,'Profile characteristic'],V_PDInputDescriptor:[14,'PD input descriptor'],V_PDOutputDescriptor:[15,'PD output descriptor'],V_VendorName:[16,'Vendor name'],V_VendorText:[17,'Vendor text'],V_ProductName:[18,'Product name'],V_ProductID:[19,'Product ID'],V_ProductText:[20,'Product text'],V_SerialNumber:[21,'Serial number'],V_HardwareRevision:[22,'Hardware revision'],V_FirmwareRevision:[23,'Firmware revision'],V_ApplicationSpecificTag:[24,'Application specific tag'],V_FunctionTag:[25,'Function tag'],V_LocationTag:[26,'Location tag'],V_ErrorCount:[32,'Error count'],V_DeviceStatus:[36,'Device status'],V_DetailedDeviceStatus:[37,'Detailed device status'],V_ProcessDataInput:[40,'Process data input'],V_ProcessDataOutput:[41,'Process data output'],V_OffsetTime:[48,'Offset time']};
@@ -952,6 +980,22 @@ function guessClass(n){
 }
 function guessLang(n){const m=n.toLowerCase().match(/(?:^|[_\-. ])(en|de|fr|es|it|zh|ja|ko|pt|nl|pl|cs|sv|tr|ru)(?=[_\-. ]|$)/);return m?m[1]:(/\b(daten|anleitung|handbuch|zeichnung|zertifikat|erklärung)/i.test(n)?'de':'en')}
 let DOCS=[];
+/* targets for uploaded files */
+const SEM3D={"Models3D":"https://admin-shell.io/idta/Models3D/1/0","Model3D":"https://admin-shell.io/idta/Models3D/Model3D/1/0","Model3D/[]":"https://admin-shell.io/idta/Models3D/Model3D/1/0","Model3D/[]/File":"https://admin-shell.io/idta/Models3D/Model3D/File/1/0","Model3D/[]/File/FileId":"https://admin-shell.io/idta/Models3D/Model3D/File/FileId/1/0","Model3D/[]/File/FileId/[]":"https://admin-shell.io/idta/Models3D/Model3D/File/FileId/1/0","Model3D/[]/File/FileId/[]/FileDomainId":"https://admin-shell.io/idta/Models3D/Model3D/File/FileId/FileDomaniId/1/0","Model3D/[]/File/FileId/[]/ValueId":"https://admin-shell.io/idta/Models3D/Model3D/File/FileId/ValueId/1/0","Model3D/[]/File/FileId/[]/IsPrimary":"https://admin-shell.io/idta/Models3D/Model3D/File/FileId/IsPrimary/1/0","Model3D/[]/File/FileVersion":"https://admin-shell.io/idta/Models3D/Model3D/File/FileVersion/1/0","Model3D/[]/File/FileVersion/[]":"https://admin-shell.io/idta/Models3D/Model3D/File/FileVersion/1/0","Model3D/[]/File/FileVersion/[]/Title":"https://admin-shell.io/idta/Models3D/Model3D/File/FileVersion/Title/1/0","Model3D/[]/File/FileVersion/[]/FileName":"https://admin-shell.io/idta/Models3D/Model3D/File/FileVersion/FileName/1/0","Model3D/[]/File/FileVersion/[]/FileVersionId":"https://admin-shell.io/idta/Models3D/Model3D/File/FileVersion/FileVersionID/1/0","Model3D/[]/File/FileVersion/[]/StatusValue":"https://admin-shell.io/idta/Models3D/Model3D/File/FileVersion/StatusValue/1/0","Model3D/[]/File/FileVersion/[]/SetDate":"https://admin-shell.io/idta/Models3D/Model3D/File/FileVersion/SetDate/1/0","Model3D/[]/File/FileVersion/[]/PreviewFile":"https://admin-shell.io/idta/Models3D/Model3D/File/FileVersion/PreviewFile/1/0","Model3D/[]/File/FileVersion/[]/DigitalFile":"https://admin-shell.io/idta/Models3D/Model3D/File/FileVersion/DigitalFile/1/0","Model3D/[]/File/FileVersion/[]/FileFormat":"https://admin-shell.io/idta/Models3D/Model3D/File/FileVersion/FileFormat/1/0","Model3D/[]/File/FileVersion/[]/FileFormat/FormatName":"https://admin-shell.io/idta/Models3D/Model3D/File/FileVersion/FileFormat/FormatName/1/0","Model3D/[]/File/FileVersion/[]/FileFormat/FormatVersion":"https://admin-shell.io/idta/Models3D/Model3D/File/FileVersion/FileFormat/FormatVersion/1/0","Model3D/[]/File/FileVersion/[]/FileFormat/FormatQualifier":"https://admin-shell.io/idta/Models3D/Model3D/File/FileVersion/FileFormat/FormatQualifier/1/0","Model3D/[]/File/FileVersion/[]/ProvidingOrganization":"https://admin-shell.io/idta/Models3D/Model3D/File/FileVersion/ProvidingOrganization/1/0","Model3D/[]/File/FileVersion/[]/ProvidingOrganization/OrganizationName":"https://admin-shell.io/idta/Models3D/Model3D/File/FileVersion/ProvidingOrganization/OrganizationName/1/0","Model3D/[]/File/FileVersion/[]/ProvidingOrganization/OrganizationOfficialName":"https://admin-shell.io/idta/Models3D/Model3D/File/FileVersion/ProvidingOrganization//OrganizationOfficialName/1/0","Model3D/[]/File/FileClassification":"https://admin-shell.io/idta/Models3D/Model3D/File/FileClassification/1/0","Model3D/[]/File/FileClassification/[]":"https://admin-shell.io/idta/Models3D/Model3D/File/FileClassification/1/0","Model3D/[]/File/FileClassification/[]/ClassId":"https://admin-shell.io/idta/Models3D/Model3D/File/FileClassification/ClassId/1/0","Model3D/[]/File/FileClassification/[]/ClassName":"https://admin-shell.io/idta/Models3D/Model3D/File/FileClassification/ClassName/1/0","Model3D/[]/File/FileClassification/[]/ClassificationSystem":"https://admin-shell.io/idta/Models3D/Model3D/File/ClassificationSystem/1/0","Model3D/[]/Capability":"https://admin-shell.io/idta/Models3D/Model3D/Capability/1/0","Model3D/[]/Capability/PosModelPurpose":"https://admin-shell.io/idta/Models3D/Model3D/Capability/PosModelPurpose/1/0","Model3D/[]/Capability/PosModelPurpose/[]":"https://admin-shell.io/idta/Models3D/Model3D/Capability/PosModelPurpose/1/0","Model3D/[]/Capability/ObjectType":"https://admin-shell.io/idta/Models3D/Model3D/Capability/ObjectType/1/0","Model3D/[]/Capability/Origin":"https://admin-shell.io/idta/Models3D/Model3D/Capability/Origin/1/0","Model3D/[]/Geometry":"https://admin-shell.io/idta/Models3D/Model3D/Geometry/1/0","Model3D/[]/Geometry/Representation":"https://admin-shell.io/idta/Models3D/Model3D/Geometry/Representation/1/0","Model3D/[]/Geometry/LengthUnit":"https://admin-shell.io/idta/Models3D/Model3D/Geometry/LengthUnit/1/0"};
+const SEMSIM={"SimulationModels":"https://admin-shell.io/idta/SubmodelTemplate/SimulationModels/1/1","SimulationModel":"https://admin-shell.io/idta/SimulationModels/SimulationModel/1/1","SimulationModel/Summary":"https://admin-shell.io/idta/SimulationModels/Summary/1/0","SimulationModel/SimPurpose":"https://admin-shell.io/idta/SimulationModels/SimPurpose/1/0","SimulationModel/SimPurpose/PosSimPurpose":"https://admin-shell.io/idta/SimulationModels/PosSimPurpose/1/0","SimulationModel/TypeOfModel":"https://admin-shell.io/idta/SimulationModels/TypeOfModel/1/0","SimulationModel/ScopeOfModel":"https://admin-shell.io/idta/SimulationModels/ScopeOfModel/1/0","SimulationModel/ModelFile":"https://admin-shell.io/idta/SimulationModels/ModelFile/1/0","SimulationModel/ModelFile/ModelFileType":"https://admin-shell.io/idta/SimulationModels/ModelFileType/1/0","SimulationModel/ModelFile/ModelFileVersion":"https://admin-shell.io/idta/SimulationModels/ModelFileVersion/1/0","SimulationModel/ModelFile/ModelFileVersion/ModelVersionId":"https://admin-shell.io/idta/SimulationModels/ModelVersionId/1/0","SimulationModel/ModelFile/ModelFileVersion/ModelPreviewImage":"https://admin-shell.io/idta/SimulationModels/ModelPreviewImage/1/0","SimulationModel/ModelFile/ModelFileVersion/DigitalFile":"https://admin-shell.io/idta/SimulationModels/DigitalFile/1/0","SimulationModel/ParamMethod":"https://admin-shell.io/idta/SimulationModels/ParamMethod/1/0","SimulationModel/InitStateMethod":"https://admin-shell.io/idta/SimulationModels/InitStateMethod/1/0","SimulationModel/SimModManufacturerInformation":"https://admin-shell.io/idta/SimulationModels/SimModManufacturerInformation/1/0","SimulationModel/SimModManufacturerInformation/Company":"0173-1#02-AAW001#001","SimulationModel/SimModManufacturerInformation/Language":"0173-1#02-AAO895#003"};
+const S3=k=>SEM3D[k],SS=k=>SEMSIM[k];
+const TARGETS={ho:'Handover Documentation (VDI 2770)','3d':'3D model (IDTA 02026)',sim:'Simulation model (IDTA 02005)'};
+const EXT3D={step:['STEP','ISO 10303-21','SolidBody'],stp:['STEP','ISO 10303-21','SolidBody'],stpz:['STEP','ISO 10303-21','SolidBody'],igs:['IGES','IGES','SolidBody'],iges:['IGES','IGES','SolidBody'],stl:['STL','STL','Mesh'],'3mf':['3MF','3MF','Mesh'],jt:['JT','ISO 14306','Mesh'],gltf:['glTF','ISO/IEC 12113','Mesh'],glb:['glTF','ISO/IEC 12113','Mesh'],obj:['OBJ','Wavefront OBJ','Mesh'],wrl:['VRML','ISO/IEC 14772','Mesh'],vrml:['VRML','ISO/IEC 14772','Mesh'],dae:['COLLADA','ISO/PAS 17506','Mesh'],x_t:['Parasolid','Parasolid','SolidBody'],x_b:['Parasolid','Parasolid','SolidBody'],sat:['ACIS','ACIS','SolidBody'],sldprt:['SOLIDWORKS','SOLIDWORKS','SolidBody'],sldasm:['SOLIDWORKS','SOLIDWORKS','SolidBody'],ipt:['Autodesk Inventor','Autodesk Inventor','SolidBody'],iam:['Autodesk Inventor','Autodesk Inventor','SolidBody'],catpart:['CATIA V5','CATIA V5','SolidBody'],catproduct:['CATIA V5','CATIA V5','SolidBody']};
+const EXTSIM={fmu:'FMI',mo:'Modelica',ssp:'SSP',slx:'Simulink',mdl:'Simulink'};
+const MIME3D={step:'model/step',stp:'model/step',stpz:'model/step+zip',igs:'model/iges',iges:'model/iges',stl:'model/stl','3mf':'model/3mf',jt:'model/jt',gltf:'model/gltf+json',glb:'model/gltf-binary',obj:'model/obj',wrl:'model/vrml',vrml:'model/vrml',dae:'model/vnd.collada+xml'};
+const VL={rep:['SolidBody','WireFrame','Surface','Mesh','PointCloud'],obj:['Component','Assembly'],origin:['DesignEngineering','DesignGenerative','MeasureOptical','MeasureMechanical'],purpose:['Logistics','SimuMesh','VirtualCommisioning','3DPrintingSlicer','Rendering'],status:['Released','InReview'],
+  simPurpose:['Concept evaluation','Sizing','Energy consumption','Control design','Behaviour in fault condition','System dynamics','Virtual commissioning','Condition monitoring','Predictive maintenance','Operator Training','Teaching'],
+  typeOfModel:['','Linear model','Nonlinear model','Data-driven model','Lumped element model','Fixed causality model','Acausal model'],
+  scope:['Logic and timing behaviour','Geometry','Kinematics','Dynamics','Distribution networks','Communication networks','Visualization'],
+  param:['by technical data of asset','by technical data and userinterface','by user interface','by settings file','not necessary','by documentation file','pre-parameterized'],
+  init:['not necessary','by user interface','by setting file','set states within simulation environment','integrated in model','by documentation file']};
+const guessTarget=n=>{const e=ext(n);return EXT3D[e]?'3d':EXTSIM[e]?'sim':'ho'};
+
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const ext=n=>(n.match(/\.([^.]+)$/)||[,''])[1].toLowerCase();
 const base=n=>String(n||'').split(/[\\/]/).pop();
@@ -1066,6 +1110,10 @@ function load(xmlText,xmlName,files,zip,sample){
   for(const k in urls){URL.revokeObjectURL(urls[k]);delete urls[k]}
   S={dev,files,zip:zip?.blob||null,zipName:zip?.name||'',xmlName,xmlText,lang:dev.langs.includes(S.lang)?S.lang:(dev.langs.includes('en')?'en':dev.primary),v:0,sample};
   $('#manu').value=prettyVendor();
+  // ID base from the vendor URL, unless the user has typed an own base
+  const b=$('#base'),vb=vendorBase(dev);
+  if(!b.dataset.user){b.value=vb||DEFAULT_BASE}
+  baseHint();
   if(!sample){$('#uri').value=''}
   render();
 }
@@ -1145,19 +1193,57 @@ function renderEvents(){
 }
 
 /* ---------- AAS generation ---------- */
-const IOL='https://example.com/semantics/iolink/1/0/';
+/* IOLO – IO-Link Ontology (draft): https://w3id.org/iolo/1/0/ */
+const IOLO_NS='https://w3id.org/iolo/1/0/',AIDIO='https://admin-shell.io/idta/AssetInterfacesDescription/1/1/IO-Link/';
+const IOLO=t=>IOLO_NS+t;
+// term: [label de, label en, definition en, IEC 61360 dataType, unit, [AID term, exact|close], OPC UA BrowseName]
+const IOLO_T={
+  Device:['IO-Link-Gerät','IO-Link device','Device type described by an IODD.',null,null,null,'IOLinkDeviceType'],
+  DeviceDescription:['Gerätebeschreibung (IODD)','device description (IODD)','The IODD file with version and release date.'],
+  ProcessData:['Prozessdaten','process data','Cyclic process data set, optionally depending on a condition.'],
+  RecordItem:['Record-Element','record item','Field of a record with subindex and bit offset.',null,null,['payloadMapping','close']],
+  ValueRange:['Wertebereich','value range','Permitted range with lower and upper value.'],
+  SingleValue:['Einzelwert','single value','Named single value of a datatype.',null,null,['enumeratedValue','close']],
+  vendorId:['Vendor ID','vendor ID','Vendor identifier assigned by the IO-Link Community (1..65535).','INTEGER_COUNT',null,null,'VendorID'],
+  deviceId:['Device ID','device ID','Device identifier assigned by the vendor (24 bit).','INTEGER_COUNT',null,null,'DeviceID'],
+  ioLinkRevision:['IO-Link-Revision','IO-Link revision','IO-Link specification revision the device implements, e.g. 1.1.','STRING',null,null,'RevisionID'],
+  bitrate:['Bitrate (COM)','bitrate (COM)','Transmission rate class COM1, COM2 or COM3.','STRING'],
+  transmissionRate:['Übertragungsrate','transmission rate','Transmission rate in bit per second, derived from the bitrate class.','INTEGER_MEASURE','bit/s'],
+  minCycleTime:['Minimale Zykluszeit','minimum cycle time','Minimum cycle time of the device in microseconds.','INTEGER_MEASURE','µs',null,'MinCycleTime'],
+  sioSupported:['SIO-Modus unterstützt','SIO mode supported','Whether the device supports standard I/O (SIO) mode.','BOOLEAN'],
+  physicalLayer:['Physikalische Schicht','physical layer','Physical layer variant (physics) of the device as stated in the IODD.','STRING'],
+  mSequenceCapability:['M-Sequence-Fähigkeit','M-sequence capability','M-sequence capability byte of the device.','INTEGER_COUNT'],
+  processDataInLength:['Länge Prozessdaten Eingang','process data input length','Length of the input process data in bits.','INTEGER_MEASURE','bit',null,'ProcessDataLength'],
+  processDataOutLength:['Länge Prozessdaten Ausgang','process data output length','Length of the output process data in bits.','INTEGER_MEASURE','bit',null,'ProcessDataLength'],
+  connectionType:['Anschlussart','connection type','Type of physical connection, e.g. M12-4.','STRING'],
+  dataStorage:['Data Storage','data storage','Whether the device supports IO-Link data storage.','BOOLEAN'],
+  blockParameter:['Blockparametrierung','block parameter','Whether the device supports block parameterization.','BOOLEAN'],
+  profileCharacteristic:['Profilkennung','profile characteristic','IO-Link profiles supported by the device.','STRING',null,null,'ProfileCharacteristic'],
+  datatype:['Datentyp','datatype','IODD datatype of a variable, process data or record item.','STRING',null,['hasPayloadDataType','close']],
+  bitLength:['Bitlänge','bit length','Length in bits.','INTEGER_MEASURE','bit',['bitLength','exact']],
+  bitOffset:['Bit-Offset','bit offset','Bit position of a record item within the record, counted from the least significant bit.','INTEGER_MEASURE','bit',['bitOffset','exact']],
+  subindex:['Subindex','subindex','Subindex of a record item or of a variable access.','INTEGER_COUNT'],
+  condition:['Bedingung','condition','Variable and value that select this process data layout.','STRING']
+};
+const IOLO_VALUES={bitrate:['COM1','COM2','COM3'],datatype:['BooleanT','UIntegerT','IntegerT','Float32T','StringT','OctetStringT','TimeT','TimeSpanT','RecordT','ArrayT'],connectionType:['M5','M8_3','M8_4','M12_4','M12_5','Cable','OtherConnection']};
+const RDFS_LABEL='http://www.w3.org/2000/01/rdf-schema#label';
+let USED=new Set();
 const TD='https://admin-shell.io/ZVEI/TechnicalData/';
 const idS=s=>{let r=String(s).replace(/[^A-Za-z0-9_]/g,'_');if(!/^[A-Za-z]/.test(r))r='X'+r;return r};
 const slug=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-const sem=i=>`<semanticId><type>ExternalReference</type><keys><key><type>GlobalReference</type><value>${esc(i)}</value></key></keys></semanticId>`;
+const gref=i=>`<type>ExternalReference</type><keys><key><type>GlobalReference</type><value>${esc(i)}</value></key></keys>`;
+const sem=i=>{let x=`<semanticId>${gref(i)}</semanticId>`;if(String(i).startsWith(IOLO_NS)){const t=i.slice(IOLO_NS.length);USED.add(t);const a=IOLO_T[t]?.[5];if(a)x+=`<supplementalSemanticIds><reference>${gref(AIDIO+a[0])}</reference></supplementalSemanticIds>`}return x};
+const vidOf=(term,val)=>{const c=val&&String(val).replace(/-/g,'_');return c&&IOLO_VALUES[term]?.includes(c)?IOLO(c):null};
 const qual=s=>s?`<qualifiers><qualifier><kind>ConceptQualifier</kind><type>IODD:Source</type><valueType>xs:string</valueType><value>${esc(s)}</value></qualifier></qualifiers>`:'';
 const ls=m=>Object.entries(m).filter(([,t])=>t!=null&&String(t).trim()).map(([l,t])=>`<langStringTextType><language>${esc(l)}</language><text>${esc(String(t).slice(0,1023))}</text></langStringTextType>`).join('');
 const dsc=m=>m&&ls(m)?`<description>${ls(m)}</description>`:'';
-const P=(id,v,s,o={})=>`<property><idShort>${id}</idShort>${dsc(o.d)}${sem(s)}${qual(o.src)}<valueType>${o.vt||'xs:string'}</valueType>${v!=null&&String(v)!==''?`<value>${esc(v)}</value>`:''}</property>`;
-const M=(id,m,s,o={})=>ls(m)?`<multiLanguageProperty><idShort>${id}</idShort>${dsc(o.d)}${sem(s)}${qual(o.src)}<value>${ls(m)}</value></multiLanguageProperty>`:'';
-const F=(id,path,mime,s,o={})=>`<file><idShort>${id}</idShort>${dsc(o.d)}${sem(s)}${qual(o.src)}<value>${esc(path)}</value><contentType>${esc(mime)}</contentType></file>`;
+const IDS=id=>id==null?'':`<idShort>${id}</idShort>`;
+const P=(id,v,s,o={})=>{const has=v!=null&&String(v)!=='';return `<property>${IDS(id)}${dsc(o.d)}${sem(s)}${qual(o.src)}<valueType>${o.vt||'xs:string'}</valueType>${has?`<value>${esc(v)}</value>`:''}${has&&o.vid?`<valueId>${gref(o.vid)}</valueId>`:''}</property>`};
+const M=(id,m,s,o={})=>ls(m)?`<multiLanguageProperty>${IDS(id)}${dsc(o.d)}${sem(s)}${qual(o.src)}<value>${ls(m)}</value></multiLanguageProperty>`:'';
+const F=(id,path,mime,s,o={})=>`<file>${IDS(id)}${dsc(o.d)}${sem(s)}${qual(o.src)}<value>${esc(path)}</value><contentType>${esc(mime)}</contentType></file>`;
 const R=(id,vt,mn,mx,s,o={})=>`<range><idShort>${id}</idShort>${sem(s)}${qual(o.src)}<valueType>${vt}</valueType><min>${esc(mn)}</min><max>${esc(mx)}</max></range>`;
-const C=(id,els,s,o={})=>{const v=els.filter(Boolean).join('');return `<submodelElementCollection><idShort>${id}</idShort>${dsc(o.d)}${s?sem(s):''}${v?`<value>${v}</value>`:''}</submodelElementCollection>`};
+const C=(id,els,s,o={})=>{const v=els.filter(Boolean).join('');return `<submodelElementCollection>${IDS(id)}${dsc(o.d)}${s?sem(s):''}${v?`<value>${v}</value>`:''}</submodelElementCollection>`};
+const SML=(id,items,s,type,vt)=>{const v=items.filter(Boolean).join('');return `<submodelElementList>${IDS(id)}${sem(s)}<orderRelevant>true</orderRelevant><typeValueListElement>${type}</typeValueListElement>${vt?`<valueTypeListElement>${vt}</valueTypeListElement>`:''}${v?`<value>${v}</value>`:''}</submodelElementList>`};
 const RE=(id,keys,s,d)=>`<referenceElement><idShort>${id}</idShort>${dsc(d)}${sem(s)}<value><type>ModelReference</type><keys>${keys.map(([t,v])=>`<key><type>${t}</type><value>${esc(v)}</value></key>`).join('')}</keys></value></referenceElement>`;
 const SM=(id,idShort,s,ver,rev,els)=>`<submodel><idShort>${idShort}</idShort><administration><version>${ver}</version><revision>${rev}</revision></administration><id>${esc(id)}</id><kind>Instance</kind>${sem(s)}<submodelElements>${els.filter(Boolean).join('')}</submodelElements></submodel>`;
 const xsType=dt=>{const t=dt.type||'';if(/^UInteger/.test(t))return 'xs:unsignedLong';if(/^Integer/.test(t))return 'xs:long';if(/^Float/.test(t))return 'xs:float';if(/^Boolean/.test(t))return 'xs:boolean';return 'xs:string'};
@@ -1183,19 +1269,21 @@ function packFiles(o){
   }
   const used=new Set(out.map(x=>x.path.toLowerCase()));
   DOCS.forEach((doc,i)=>{
-    let p='/aasx/files/docs/'+safeName(doc.name),k=1;
-    while(used.has(p.toLowerCase())) p='/aasx/files/docs/'+safeName(doc.name).replace(/(\.[^.]+)?$/,`_${++k}$1`);
-    used.add(p.toLowerCase());
-    out.push({key:'doc'+i,doc,path:p,mime:MIME[ext(doc.name)]||'application/octet-stream',data:doc.data});
+    const dir=doc.target==='3d'?'models3d':doc.target==='sim'?'simulation':'docs';
+    const uniq=name=>{let p=`/aasx/files/${dir}/${safeName(name)}`,k=1;const b=p;while(used.has(p.toLowerCase()))p=b.replace(/(\.[^.\/]+)?$/,`_${++k}$1`);used.add(p.toLowerCase());return p};
+    const e=ext(doc.name);
+    out.push({key:'doc'+i,doc,path:uniq(doc.name),mime:doc.target==='3d'?(MIME3D[e]||'application/octet-stream'):doc.target==='sim'?(e==='mo'?'text/plain':'application/octet-stream'):(MIME[e]||'application/octet-stream'),data:doc.data});
+    if(doc.target==='3d'&&doc.preview) out.push({key:'prev'+i,path:uniq(doc.preview.name),mime:MIME[ext(doc.preview.name)]||'image/png',data:doc.preview.data});
   });
   return out;
 }
 function dataUrlBytes(u){const b=atob(u.split(',')[1]);const a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
 
 function buildXml(o,files){
+  USED=new Set();
   const d=S.dev,v=d.variants[S.v]||{},L=d.langs;
   const f=k=>files.find(x=>x.key===k);
-  const root=`${o.base}/${slug(d.vendorName||'vendor')}/${slug(tx(v.name,d.primary)||v.productId||'device')}`;
+  const root=`${o.base}${o.base===vendorBase(d)?'':'/'+slug(d.vendorName||'vendor')}/${slug(tx(v.name,d.primary)||v.productId||'device')}`;
   const inst=o.kind==='Instance';
   const assetId=root+'/asset'+(inst?'/'+(slug(o.serial)||'instance-1'):'');
   const aasId=root+'/aas'+(inst?'/'+(slug(o.serial)||'instance-1'):'');
@@ -1229,20 +1317,20 @@ function buildXml(o,files){
       if(!p) return '';
       const dt=p.dt;
       return C(id,[
-        M('Name',mlt(p.name),IOL+'ProcessData/Name',{src:dir+'/Name'}),
-        P('DataType',dt.type,IOL+'ProcessData/DataType',{src:dir+'/Datatype/@xsi:type'}),
-        P('BitLength',p.bits,IOL+'ProcessData/BitLength',{vt:'xs:unsignedShort',src:dir+'/@bitLength'}),
-        ...(dt.vr||[]).map((r,k)=>R(k?'ValueRange'+(k+1):'ValueRange',xsType(dt),r[0],r[1],IOL+'ProcessData/ValueRange',{src:dir+'/Datatype/ValueRange'})),
-        dt.sv?.length&&C('SingleValues',dt.sv.map(s=>P(idS('Value_'+String(s.v).replace('-','m')),tx(s.n,d.primary)||s.v,IOL+'ProcessData/SingleValue',{src:`${dir}/Datatype/SingleValue[@value='${s.v}']`})),IOL+'ProcessData/SingleValues'),
+        M('Name',mlt(p.name),RDFS_LABEL,{src:dir+'/Name'}),
+        P('DataType',dt.type,IOLO('datatype'),{src:dir+'/Datatype/@xsi:type',vid:vidOf('datatype',dt.type+'T')}),
+        P('BitLength',p.bits,IOLO('bitLength'),{vt:'xs:unsignedShort',src:dir+'/@bitLength'}),
+        ...(dt.vr||[]).map((r,k)=>R(k?'ValueRange'+(k+1):'ValueRange',xsType(dt),r[0],r[1],IOLO('ValueRange'),{src:dir+'/Datatype/ValueRange'})),
+        dt.sv?.length&&C('SingleValues',dt.sv.map(s=>P(idS('Value_'+String(s.v).replace('-','m')),tx(s.n,d.primary)||s.v,IOLO('SingleValue'),{src:`${dir}/Datatype/SingleValue[@value='${s.v}']`})),IOLO('SingleValue')),
         dt.items?.length&&C('RecordItems',dt.items.map(i=>C(idS('RecordItem'+i.sub),[
-          M('Name',mlt(i.name),IOL+'ProcessData/RecordItem/Name'),
-          P('Subindex',i.sub,IOL+'ProcessData/RecordItem/Subindex',{vt:'xs:unsignedByte'}),
-          P('BitOffset',i.off,IOL+'ProcessData/RecordItem/BitOffset',{vt:'xs:unsignedShort'}),
-          P('DataType',i.dt.type,IOL+'ProcessData/DataType'),
-          i.dt.bits&&P('BitLength',i.dt.bits,IOL+'ProcessData/BitLength',{vt:'xs:unsignedShort'}),
-          ...(i.dt.vr||[]).map((r,k)=>R(k?'ValueRange'+(k+1):'ValueRange',xsType(i.dt),r[0],r[1],IOL+'ProcessData/ValueRange'))
-        ],IOL+'ProcessData/RecordItem')),IOL+'ProcessData/RecordItems')
-      ],IOL+'ProcessData'+dir.replace('ProcessData',''));
+          M('Name',mlt(i.name),RDFS_LABEL),
+          P('Subindex',i.sub,IOLO('subindex'),{vt:'xs:unsignedByte'}),
+          P('BitOffset',i.off,IOLO('bitOffset'),{vt:'xs:unsignedShort'}),
+          P('DataType',i.dt.type,IOLO('datatype'),{vid:vidOf('datatype',i.dt.type+'T')}),
+          i.dt.bits&&P('BitLength',i.dt.bits,IOLO('bitLength'),{vt:'xs:unsignedShort'}),
+          ...(i.dt.vr||[]).map((r,k)=>R(k?'ValueRange'+(k+1):'ValueRange',xsType(i.dt),r[0],r[1],IOLO('ValueRange')))
+        ],IOLO('RecordItem'))),IOLO('RecordItem'))
+      ],IOLO('ProcessData'),{d:{en:dir==='ProcessDataIn'?'Input process data (device to master)':'Output process data (master to device)'}});
     };
     const img=f('img'),logo=f('logo'),pd0=d.pd[0]||{};
     sms.push(SM(smId('technicaldata'),'TechnicalData',TD+'Submodel/1/2',1,2,[
@@ -1257,36 +1345,36 @@ function buildXml(o,files){
       C('ProductClassifications',[],TD+'ProductClassifications/1/1',{d:{en:'No product class in the IODD. Add an ECLASS or IEC CDD class from the manufacturer data.'}}),
       C('TechnicalProperties',[
         C('IOLinkCommunication',[
-          P('IOLinkVendorID',d.vendorId,IOL+'VendorID',{vt:'xs:unsignedShort',src:'DeviceIdentity/@vendorId'}),
-          P('IOLinkDeviceID',d.deviceId,IOL+'DeviceID',{vt:'xs:unsignedInt',src:'DeviceIdentity/@deviceId'}),
-          P('IOLinkRevision',(d.comm.rev||'').replace(/^V/,''),IOL+'IOLinkRevision',{src:'CommNetworkProfile/@iolinkRevision'}),
-          d.comm.rate&&P('TransmissionRate',d.comm.rate,IOL+'TransmissionRate',{src:'PhysicalLayer/@bitrate',d:COM[d.comm.rate]?{en:d.comm.rate+' = '+COM[d.comm.rate][0]}:null}),
-          COM[d.comm.rate]&&P('TransmissionRateValue',COM[d.comm.rate][1],IOL+'TransmissionRateValue',{vt:'xs:unsignedInt',src:'PhysicalLayer/@bitrate, mapped to bit/s'}),
-          d.comm.minCycle!=null&&P('MinCycleTime',d.comm.minCycle,IOL+'MinCycleTime',{vt:'xs:unsignedInt',src:'PhysicalLayer/@minCycleTime',d:{en:'Microseconds, as stated in the IODD'}}),
-          d.comm.sio!=null&&P('SIOModeSupported',d.comm.sio,IOL+'SIOSupported',{vt:'xs:boolean',src:'PhysicalLayer/@sioSupported'}),
-          d.comm.physics&&P('PhysicalLayer',d.comm.physics,IOL+'PhysicalLayer',{src:'PhysicalLayer/@physics'}),
-          d.comm.msc&&P('MSequenceCapability',d.comm.msc,IOL+'MSequenceCapability',{src:'PhysicalLayer/@mSequenceCapability'}),
-          P('ProcessDataInLength',pd0.in?pd0.in.bits:0,IOL+'ProcessDataInBitLength',{vt:'xs:unsignedShort',src:'ProcessDataIn/@bitLength'}),
-          P('ProcessDataOutLength',pd0.out?pd0.out.bits:0,IOL+'ProcessDataOutBitLength',{vt:'xs:unsignedShort',src:'ProcessDataOut/@bitLength'}),
-          d.connection&&P('ConnectionType',d.connection.type,IOL+'ConnectionType',{src:'Connection/@xsi:type'}),
-          d.features&&P('DataStorage',d.features.ds||'false',IOL+'DataStorage',{vt:'xs:boolean',src:'Features/@dataStorage'}),
-          d.features&&P('BlockParameter',d.features.block||'false',IOL+'BlockParameter',{vt:'xs:boolean',src:'Features/@blockParameter'}),
-          d.features?.profile&&P('ProfileCharacteristic',d.features.profile,IOL+'ProfileCharacteristic',{src:'Features/@profileCharacteristic'})
-        ],IOL+'Communication'),
+          P('IOLinkVendorID',d.vendorId,IOLO('vendorId'),{vt:'xs:unsignedShort',src:'DeviceIdentity/@vendorId'}),
+          P('IOLinkDeviceID',d.deviceId,IOLO('deviceId'),{vt:'xs:unsignedInt',src:'DeviceIdentity/@deviceId'}),
+          P('IOLinkRevision',(d.comm.rev||'').replace(/^V/,''),IOLO('ioLinkRevision'),{src:'CommNetworkProfile/@iolinkRevision'}),
+          d.comm.rate&&P('TransmissionRate',d.comm.rate,IOLO('bitrate'),{src:'PhysicalLayer/@bitrate',vid:vidOf('bitrate',d.comm.rate),d:COM[d.comm.rate]?{en:d.comm.rate+' = '+COM[d.comm.rate][0]}:null}),
+          COM[d.comm.rate]&&P('TransmissionRateValue',COM[d.comm.rate][1],IOLO('transmissionRate'),{vt:'xs:unsignedInt',src:'PhysicalLayer/@bitrate, mapped to bit/s'}),
+          d.comm.minCycle!=null&&P('MinCycleTime',d.comm.minCycle,IOLO('minCycleTime'),{vt:'xs:unsignedInt',src:'PhysicalLayer/@minCycleTime',d:{en:'Microseconds, as stated in the IODD'}}),
+          d.comm.sio!=null&&P('SIOModeSupported',d.comm.sio,IOLO('sioSupported'),{vt:'xs:boolean',src:'PhysicalLayer/@sioSupported'}),
+          d.comm.physics&&P('PhysicalLayer',d.comm.physics,IOLO('physicalLayer'),{src:'PhysicalLayer/@physics'}),
+          d.comm.msc&&P('MSequenceCapability',d.comm.msc,IOLO('mSequenceCapability'),{src:'PhysicalLayer/@mSequenceCapability'}),
+          P('ProcessDataInLength',pd0.in?pd0.in.bits:0,IOLO('processDataInLength'),{vt:'xs:unsignedShort',src:'ProcessDataIn/@bitLength'}),
+          P('ProcessDataOutLength',pd0.out?pd0.out.bits:0,IOLO('processDataOutLength'),{vt:'xs:unsignedShort',src:'ProcessDataOut/@bitLength'}),
+          d.connection&&P('ConnectionType',d.connection.type,IOLO('connectionType'),{src:'Connection/@xsi:type',vid:vidOf('connectionType',d.connection.type)}),
+          d.features&&P('DataStorage',d.features.ds||'false',IOLO('dataStorage'),{vt:'xs:boolean',src:'Features/@dataStorage'}),
+          d.features&&P('BlockParameter',d.features.block||'false',IOLO('blockParameter'),{vt:'xs:boolean',src:'Features/@blockParameter'}),
+          d.features?.profile&&P('ProfileCharacteristic',d.features.profile,IOLO('profileCharacteristic'),{src:'Features/@profileCharacteristic'})
+        ],IOLO('Device'),{d:{en:'IO-Link identification and communication properties of the device'}}),
         ...d.pd.map((p,k)=>C(idS('ProcessData'+String(k+1).padStart(2,'0')),[
-          p.cond&&P('Condition',`${p.cond.v}${p.cond.sub?'.'+p.cond.sub:''} = ${p.cond.val}`,IOL+'ProcessData/Condition',{src:`ProcessData[@id='${p.id}']/Condition`}),
+          p.cond&&P('Condition',`${p.cond.v}${p.cond.sub?'.'+p.cond.sub:''} = ${p.cond.val}`,IOLO('condition'),{src:`ProcessData[@id='${p.id}']/Condition`}),
           pdC(p.in,'ProcessDataIn','ProcessDataIn'),
           pdC(p.out,'ProcessDataOut','ProcessDataOut')
-        ],IOL+'ProcessDataSet')),
-        o.ho&&RE('DeviceDescription',[['Submodel',smId('handover')],['SubmodelElementCollection','Document01']],IOL+'IODDReference',{en:'The IODD these values come from, in the Handover Documentation'})
+        ],IOLO('ProcessData'))),
+        o.ho&&RE('DeviceDescription',[['Submodel',smId('handover')],['SubmodelElementCollection','Document01']],IOLO('DeviceDescription'),{en:'The IODD these values come from, in the Handover Documentation'})
       ],TD+'TechnicalProperties/1/1'),
       C('FurtherInformation',[
-        M('TextStatement01',{en:`Values derived from ${S.xmlName} (${d.schema}, document version ${d.info.version||'?'}) by IODD2AAS. Optical, electrical and mechanical data such as measuring range, supply voltage or housing are not part of an IODD; add them from the data sheet.`},TD+'TextStatement/1/1'),
+        M('TextStatement01',{en:`Values derived from ${S.xmlName} (${d.schema}, document version ${d.info.version||'?'}) by IODD2AAS ${APP.version} (${APP.date}). Optical, electrical and mechanical data such as measuring range, supply voltage or housing are not part of an IODD; add them from the data sheet.`},TD+'TextStatement/1/1'),
         d.info.date&&P('ValidDate',d.info.date,TD+'ValidDate/1/1',{vt:'xs:date',src:'DocumentInfo/@releaseDate'})
       ],TD+'FurtherInformation/1/1')
     ]));
   }
-  const hoDocs=files.filter(x=>x.doc);
+  const hoDocs=files.filter(x=>x.doc&&x.doc.target==='ho');
   if(o.ho||hoDocs.length){
     const cls=(n,id,names,sys)=>C('DocumentClassification'+String(n).padStart(2,'0'),[P('ClassId',id,'0173-1#02-ABH996#001'),M('ClassName',names,'0173-1#02-AAO102#003'),P('ClassificationSystem',sys,'0173-1#02-ABH997#001')],'0173-1#02-ABI502#001/0173-1#01-AHF581#001');
     const vdi=(n,c)=>cls(n,c,{en:VDI[c][0],de:VDI[c][1]},'VDI2770:2018');
@@ -1339,9 +1427,73 @@ function buildXml(o,files){
       docs.map((els,i)=>C('Document'+String(i+1).padStart(2,'0'),els,'0173-1#02-ABI500#001/0173-1#01-AHF579#001'))));
   }
   const img=f('img');
-  const ids=[o.np&&smId('nameplate'),o.td&&smId('technicaldata'),(o.ho||hoDocs.length)&&smId('handover')].filter(Boolean);
+  // ---- IDTA 02026 Provision of 3D Models
+  const m3Docs=files.filter(x=>x.doc&&x.doc.target==='3d');
+  const devImg=files.find(x=>x.key==='img');
+  if(m3Docs.length) sms.push(SM(smId('models3d'),'Models3D',S3('Models3D'),1,0,[
+    SML('Model3D',m3Docs.map(x=>{
+      const dc=x.doc,i=files.indexOf(x),prev=files.find(y=>y.key==='prev'+DOCS.indexOf(dc))||devImg,t=dc.title||dc.name;
+      return C(null,[
+        C('File',[
+          SML('FileId',[C(null,[P('FileDomainId',o.manu||'Manufacturer',S3('Model3D/[]/File/FileId/[]/FileDomainId')),P('ValueId',dc.id||dc.name,S3('Model3D/[]/File/FileId/[]/ValueId')),P('IsPrimary','true',S3('Model3D/[]/File/FileId/[]/IsPrimary'),{vt:'xs:boolean'})],S3('Model3D/[]/File/FileId/[]'))],S3('Model3D/[]/File/FileId'),'SubmodelElementCollection'),
+          SML('FileVersion',[C(null,[
+            M('Title',{en:t},S3('Model3D/[]/File/FileVersion/[]/Title')),
+            P('FileName',dc.name,S3('Model3D/[]/File/FileVersion/[]/FileName')),
+            P('FileVersionId',dc.ver||'1',S3('Model3D/[]/File/FileVersion/[]/FileVersionId')),
+            P('StatusValue',dc.status||'Released',S3('Model3D/[]/File/FileVersion/[]/StatusValue')),
+            P('SetDate',dc.date||today(),S3('Model3D/[]/File/FileVersion/[]/SetDate'),{vt:'xs:date'}),
+            prev&&F('PreviewFile',prev.path,prev.mime,S3('Model3D/[]/File/FileVersion/[]/PreviewFile')),
+            F('DigitalFile',x.path,x.mime,S3('Model3D/[]/File/FileVersion/[]/DigitalFile')),
+            C('FileFormat',[P('FormatName',dc.fmtName||ext(dc.name).toUpperCase(),S3('Model3D/[]/File/FileVersion/[]/FileFormat/FormatName')),P('FormatVersion',dc.fmtVer||'unspecified',S3('Model3D/[]/File/FileVersion/[]/FileFormat/FormatVersion')),P('FormatQualifier',dc.fmtQual||ext(dc.name).toUpperCase(),S3('Model3D/[]/File/FileVersion/[]/FileFormat/FormatQualifier'))],S3('Model3D/[]/File/FileVersion/[]/FileFormat')),
+            C('ProvidingOrganization',[P('OrganizationName',d.vendorName||o.manu,S3('Model3D/[]/File/FileVersion/[]/ProvidingOrganization/OrganizationName')),P('OrganizationOfficialName',o.manu,S3('Model3D/[]/File/FileVersion/[]/ProvidingOrganization/OrganizationOfficialName'))],S3('Model3D/[]/File/FileVersion/[]/ProvidingOrganization'))
+          ],S3('Model3D/[]/File/FileVersion/[]'))],S3('Model3D/[]/File/FileVersion'),'SubmodelElementCollection'),
+          SML('FileClassification',[C(null,[P('ClassId','02-02',S3('Model3D/[]/File/FileClassification/[]/ClassId')),M('ClassName',{en:'Drawings, plans',de:'Zeichnungen, Pläne'},S3('Model3D/[]/File/FileClassification/[]/ClassName')),P('ClassificationSystem','VDI2770:2020',S3('Model3D/[]/File/FileClassification/[]/ClassificationSystem'))],S3('Model3D/[]/File/FileClassification/[]'))],S3('Model3D/[]/File/FileClassification'),'SubmodelElementCollection')
+        ],S3('Model3D/[]/File')),
+        C('Capability',[
+          SML('PosModelPurpose',dc.purposes.map(p=>P(null,p,S3('Model3D/[]/Capability/PosModelPurpose/[]'))),S3('Model3D/[]/Capability/PosModelPurpose'),'Property','xs:string'),
+          P('ObjectType',dc.objType,S3('Model3D/[]/Capability/ObjectType')),
+          P('Origin',dc.origin,S3('Model3D/[]/Capability/Origin'))
+        ],S3('Model3D/[]/Capability')),
+        C('Geometry',[P('Representation',dc.rep,S3('Model3D/[]/Geometry/Representation')),P('LengthUnit',dc.unit||'mm',S3('Model3D/[]/Geometry/LengthUnit'))],S3('Model3D/[]/Geometry'))
+      ],S3('Model3D/[]'));
+    }),S3('Model3D'),'SubmodelElementCollection')
+  ]));
+  // ---- IDTA 02005 Provision of Simulation Models
+  const simDocs=files.filter(x=>x.doc&&x.doc.target==='sim');
+  if(simDocs.length) sms.push(SM(smId('simulationmodels'),'SimulationModels',SS('SimulationModels'),1,1,simDocs.map((x,k)=>{
+    const dc=x.doc;
+    return C(simDocs.length>1?'SimulationModel'+String(k+1).padStart(2,'0'):'SimulationModel',[
+      M('Summary',{en:[dc.title,dc.summary].filter(Boolean).join(': ')},SS('SimulationModel/Summary')),
+      C('SimPurpose',[P('PosSimPurpose',dc.simPurpose,SS('SimulationModel/SimPurpose/PosSimPurpose'))],SS('SimulationModel/SimPurpose')),
+      dc.typeOfModel&&P('TypeOfModel',dc.typeOfModel,SS('SimulationModel/TypeOfModel')),
+      P('ScopeOfModel',dc.scope,SS('SimulationModel/ScopeOfModel')),
+      C('ModelFile',[
+        dc.simType&&P('ModelFileType',dc.simType,SS('SimulationModel/ModelFile/ModelFileType')),
+        C('ModelFileVersion',[
+          P('ModelVersionId',dc.ver||'1',SS('SimulationModel/ModelFile/ModelFileVersion/ModelVersionId')),
+          devImg&&F('ModelPreviewImage',devImg.path,devImg.mime,SS('SimulationModel/ModelFile/ModelFileVersion/ModelPreviewImage')),
+          F('DigitalFile',x.path,x.mime,SS('SimulationModel/ModelFile/ModelFileVersion/DigitalFile'))
+        ],SS('SimulationModel/ModelFile/ModelFileVersion'))
+      ],SS('SimulationModel/ModelFile')),
+      P('ParamMethod',dc.param,SS('SimulationModel/ParamMethod')),
+      P('InitStateMethod',dc.init,SS('SimulationModel/InitStateMethod')),
+      C('SimModManufacturerInformation',[P('Company',o.manu,SS('SimulationModel/SimModManufacturerInformation/Company')),P('Language','en',SS('SimulationModel/SimModManufacturerInformation/Language'))],SS('SimulationModel/SimModManufacturerInformation'))
+    ],SS('SimulationModel'));
+  })));
+  const ids=[o.np&&smId('nameplate'),o.td&&smId('technicaldata'),(o.ho||hoDocs.length)&&smId('handover'),m3Docs.length&&smId('models3d'),simDocs.length&&smId('simulationmodels')].filter(Boolean);
   const aas=`<assetAdministrationShell><idShort>${idS(tx(v.name,d.primary)||'IOLinkDevice')}</idShort>${dsc(Object.fromEntries(L.map(l=>[l,[tx(v.name,l),tx(v.text,l)].filter(Boolean).join(' - ')+' (generated from IODD)'])))}<id>${esc(aasId)}</id><assetInformation><assetKind>${inst?'Instance':'Type'}</assetKind><globalAssetId>${esc(assetId)}</globalAssetId><specificAssetIds>${[['ManufacturerPartId',v.productId],['IOLinkVendorID',d.vendorId],['IOLinkDeviceID',d.deviceId],inst&&o.serial&&['SerialNumber',o.serial]].filter(x=>x&&x[1]).map(([n,x])=>`<specificAssetId><name>${n}</name><value>${esc(x)}</value></specificAssetId>`).join('')}</specificAssetIds>${img?`<defaultThumbnail><path>${esc(img.path)}</path><contentType>${img.mime}</contentType></defaultThumbnail>`:''}</assetInformation>${ids.length?`<submodels>${ids.map(i=>`<reference><type>ModelReference</type><keys><key><type>Submodel</type><value>${esc(i)}</value></key></keys></reference>`).join('')}</submodels>`:''}</assetAdministrationShell>`;
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<environment xmlns="https://admin-shell.io/aas/3/0"><assetAdministrationShells>${aas}</assetAdministrationShells>${sms.length?`<submodels>${sms.join('')}</submodels>`:''}</environment>`;
+  const cds=[...USED].filter(t=>IOLO_T[t]).sort().map(conceptDescription).join('');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<environment xmlns="https://admin-shell.io/aas/3/0"><assetAdministrationShells>${aas}</assetAdministrationShells>${sms.length?`<submodels>${sms.join('')}</submodels>`:''}${cds?`<conceptDescriptions>${cds}</conceptDescriptions>`:''}</environment>`;
+}
+/* IEC 61360 ConceptDescription for an IOLO term */
+function conceptDescription(t){
+  const [de,en,def,dt,unit,aid,opc]=IOLO_T[t];
+  const pn=`<preferredName><langStringPreferredNameTypeIec61360><language>en</language><text>${esc(en)}</text></langStringPreferredNameTypeIec61360><langStringPreferredNameTypeIec61360><language>de</language><text>${esc(de)}</text></langStringPreferredNameTypeIec61360></preferredName>`;
+  const vl=IOLO_VALUES[t]?`<valueList><valueReferencePairs>${IOLO_VALUES[t].map(x=>`<valueReferencePair><value>${esc(x.replace(/_/g,'-'))}</value><valueId>${gref(IOLO(x))}</valueId></valueReferencePair>`).join('')}</valueReferencePairs></valueList>`:'';
+  const defn=`<definition><langStringDefinitionTypeIec61360><language>en</language><text>${esc(def+(opc?` Corresponds to OPC UA BrowseName ${opc} (OPC 30120).`:''))}</text></langStringDefinitionTypeIec61360></definition>`;
+  const spec=`<embeddedDataSpecifications><embeddedDataSpecification><dataSpecification>${gref('https://admin-shell.io/DataSpecificationTemplates/DataSpecificationIec61360/3/0')}</dataSpecification><dataSpecificationContent><dataSpecificationIec61360>${pn}${unit?`<unit>${esc(unit)}</unit>`:''}${dt?`<dataType>${dt}</dataType>`:''}${defn}${vl}</dataSpecificationIec61360></dataSpecificationContent></embeddedDataSpecification></embeddedDataSpecifications>`;
+  const caseOf=aid&&aid[1]==='exact'?`<isCaseOf><reference>${gref(AIDIO+aid[0])}</reference></isCaseOf>`:'';
+  return `<conceptDescription><idShort>${t}</idShort><description><langStringTextType><language>en</language><text>IOLO (IO-Link Ontology, draft) concept ${esc(IOLO(t))}</text></langStringTextType></description><id>${esc(IOLO(t))}</id>${spec}${caseOf}</conceptDescription>`;
 }
 async function buildAASX(){
   const o=opts(),files=packFiles(o),xml=buildXml(o,files);
@@ -1378,10 +1530,10 @@ function renderTree(){
     if(t==='referenceElement') return [...(v?.getElementsByTagNameNS('*','value')||[])].map(x=>x.textContent).join(' › ');
     return v?.textContent||'';
   };
-  const short={property:'Prop',multiLanguageProperty:'MLP',file:'File',range:'Range',referenceElement:'Ref',submodelElementCollection:'SMC'};
+  const short={property:'Prop',multiLanguageProperty:'MLP',file:'File',range:'Range',referenceElement:'Ref',submodelElementCollection:'SMC',submodelElementList:'SML'};
   const node=e=>{
     const id=kid(e,'idShort')?.textContent||'';
-    if(e.localName==='submodelElementCollection'){const v=kid(e,'value');const ch=v?[...v.children]:[];return `<details><summary><span class="k">${esc(id)}</span> <span class="t">SMC · ${ch.length}</span></summary>${ch.map(node).join('')}</details>`}
+    if(e.localName==='submodelElementCollection'||e.localName==='submodelElementList'){const v=kid(e,'value');const ch=v?[...v.children]:[];return `<details><summary><span class="k">${esc(id||'[item]')}</span> <span class="t">${e.localName==='submodelElementList'?'SML':'SMC'} · ${ch.length}</span></summary>${ch.map(node).join('')}</details>`}
     const vv=val(e),lk=e.localName==='property'&&/^https?:\/\//i.test(vv);
     return `<div class="el"><span class="k">${esc(id)}</span><span class="t">${short[e.localName]||e.localName}</span>${lk?`<a class="v" href="${esc(vv)}" target="_blank" rel="noopener">${esc(vv)}</a>`:`<span class="v">${esc(vv)}</span>`}</div>`;
   };
@@ -1392,6 +1544,8 @@ function renderTree(){
     const els=[...kid(sm,'submodelElements').children];
     h+=`<details open><summary><span class="k">${esc(kid(sm,'idShort').textContent)}</span> <span class="t">Submodel · ${els.length}</span></summary>${els.map(node).join('')}</details>`;
   }
+  const cdl=[...doc.getElementsByTagNameNS('*','conceptDescription')];
+  if(cdl.length) h+=`<details><summary><span class="k">ConceptDescriptions</span> <span class="t">IOLO · ${cdl.length}</span></summary>${cdl.map(c=>`<div class="el"><span class="k">${esc(kid(c,'idShort').textContent)}</span><span class="v">${esc(kid(c,'id').textContent)}</span></div>`).join('')}</details>`;
   $('#tree').innerHTML=h;
   if($('#xmlBox').style.display==='block') $('#xmlPre').textContent=xml;
 }
@@ -1421,6 +1575,20 @@ async function save(){
 }
 const msg=e=>({declined:'Saving was cancelled.',rate_limited:'A save prompt is already open. Try again in a moment.',host_unavailable:'This app cannot save files. Open the page in a browser or on a computer.',too_large:'The file is too large for this viewer.'}[e?.code]||'Saving is not available here'+(e?.message?': '+e.message:'.'));
 
+/* ---------- ID base ---------- */
+const DEFAULT_BASE='https://example.com/aas';
+function vendorBase(dev){
+  const raw=(dev&&(dev.T[dev.primary]?.[dev.vendorUrl]||Object.values(dev.T).map(m=>m[dev.vendorUrl]).find(Boolean)))||'';
+  if(!raw.trim()) return '';
+  try{const u=new URL(/^https?:\/\//i.test(raw.trim())?raw.trim():'https://'+raw.trim());if(!u.hostname.includes('.'))return '';return `https://${u.hostname.toLowerCase()}/aas`}catch(e){return ''}
+}
+function baseHint(){
+  const b=$('#base'),v=b.value.trim(),vb=vendorBase(S.dev);
+  $('#baseHint').textContent=b.dataset.user?'Own ID base.':vb&&v===vb?'Taken from the vendor URL in the IODD.':'No vendor URL in the IODD: example.com is used.';
+}
+$('#base').addEventListener('change',e=>{if(!e.target.value.trim()){delete e.target.dataset.user;e.target.value=vendorBase(S.dev)||DEFAULT_BASE;baseHint();renderTree()}});
+$('#base').addEventListener('input',e=>{const v=e.target.value.trim();if(v&&v!==vendorBase(S.dev)&&v!==DEFAULT_BASE)e.target.dataset.user='1';else delete e.target.dataset.user;baseHint()});
+
 /* ---------- product catalogue link ---------- */
 const okUrl=u=>/^https?:\/\/[^\s/$.?#][^\s]*$/i.test(u);
 function renderCat(){
@@ -1438,26 +1606,83 @@ const kbs=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024
 async function addDocs(list){
   for(const fl of [...list]){
     if(!fl.size) continue;
-    DOCS.push({name:fl.name,data:new Uint8Array(await fl.arrayBuffer()),size:fl.size,title:fl.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' '),cls:guessClass(fl.name),lang:guessLang(fl.name),ver:'1',date:today()});
+    const data=new Uint8Array(await fl.arrayBuffer()),e=ext(fl.name),f3=EXT3D[e]||['','',''];
+    const x={name:fl.name,data,size:fl.size,title:fl.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' '),cls:guessClass(fl.name),lang:guessLang(fl.name),ver:'1',date:today(),target:guessTarget(fl.name),
+      fmtName:f3[0]||e.toUpperCase(),fmtVer:'',fmtQual:f3[1]||e.toUpperCase(),rep:f3[2]||'SolidBody',objType:'Component',origin:'DesignEngineering',purposes:[],unit:'mm',status:'Released',preview:null,
+      simType:EXTSIM[e]||'',simPurpose:'System dynamics',scope:'Dynamics',typeOfModel:'',param:'pre-parameterized',init:'integrated in model',summary:''};
+    if(f3[0]==='STEP'){ // read the application protocol from the STEP header
+      const head=new TextDecoder().decode(data.slice(0,8192)).toUpperCase();
+      x.fmtVer=/AP242|MANAGED_MODEL_BASED_3D_ENGINEERING/.test(head)?'AP242':/AUTOMOTIVE_DESIGN|AP214/.test(head)?'AP214':/CONFIG_CONTROL_DESIGN|AP203/.test(head)?'AP203':'';
+    }
+    if(e==='fmu'){ // read FMI version, interface types, name and description from modelDescription.xml
+      try{const z=await JSZip.loadAsync(data),md=z.file('modelDescription.xml');
+        if(md){const doc=new DOMParser().parseFromString(await md.async('string'),'application/xml'),r=doc.documentElement;
+          const kinds=['ModelExchange','CoSimulation','ScheduledExecution'].filter(k=>doc.getElementsByTagName(k).length);
+          x.simType=`FMI ${r.getAttribute('fmiVersion')||''}${kinds.length?', '+kinds.join(', '):''}`.trim();
+          if(r.getAttribute('modelName'))x.title=r.getAttribute('modelName');
+          if(r.getAttribute('description'))x.summary=r.getAttribute('description');
+          if(r.getAttribute('version'))x.ver=r.getAttribute('version');}}catch(err){}
+    }
+    DOCS.push(x);
   }
   renderDocs();renderTree();
 }
+const sel=(i,f,vals,cur,labels)=>`<select data-i="${i}" data-f="${f}">${vals.map(v=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(labels?labels[v]:(v||'–'))}</option>`).join('')}</select>`;
+function devicePic(){const v=S.dev?.variants[S.v]||{};return fileFor(v.symbol)||(S.sample?{name:'sample-device.jpg'}:null)}
 function renderDocs(){
   const tot=DOCS.reduce((a,x)=>a+x.size,0);
-  $('#docSum').textContent=DOCS.length?`${DOCS.length} file${DOCS.length>1?'s':''} · ${kbs(tot)}`:'No files added';
-  $('#docList').innerHTML=DOCS.map((x,i)=>`<div class="doc">
-    <div class="hd"><b>${esc(x.name)} <span class="mute" style="font-weight:400;font-size:13px">${kbs(x.size)}</span></b><button data-rm="${i}" aria-label="Remove ${esc(x.name)}">Remove</button></div>
+  const n=t=>DOCS.filter(x=>x.target===t).length;
+  $('#docSum').textContent=DOCS.length?`${DOCS.length} file${DOCS.length>1?'s':''} · ${kbs(tot)}`+(n('3d')?` · ${n('3d')} 3D`:'')+(n('sim')?` · ${n('sim')} simulation`:''):'No files added';
+  $('#docList').innerHTML=DOCS.map((x,i)=>{
+    const head=`<div class="hd"><b>${esc(x.name)} <span class="mute" style="font-weight:400;font-size:13px">${kbs(x.size)}</span></b><button data-rm="${i}" aria-label="Remove ${esc(x.name)}">Remove</button></div>
+    <label class="full">Target submodel${sel(i,'target',Object.keys(TARGETS),x.target,TARGETS)}</label>`;
+    if(x.target==='3d'){
+      const pv=x.preview?x.preview.name:(devicePic()?'device picture (from the IODD)':'');
+      return `<div class="doc">${head}
+      <label class="full">Title<input data-i="${i}" data-f="title" value="${esc(x.title)}"></label>
+      <label>Format name<input data-i="${i}" data-f="fmtName" value="${esc(x.fmtName)}"></label>
+      <label>Format version<input data-i="${i}" data-f="fmtVer" value="${esc(x.fmtVer)}" placeholder="e.g. AP242"></label>
+      <label>Format qualifier<input data-i="${i}" data-f="fmtQual" value="${esc(x.fmtQual)}"></label>
+      <label>Representation${sel(i,'rep',VL.rep,x.rep)}</label>
+      <label>Object type${sel(i,'objType',VL.obj,x.objType)}</label>
+      <label>Origin${sel(i,'origin',VL.origin,x.origin)}</label>
+      <label>Length unit<input data-i="${i}" data-f="unit" value="${esc(x.unit)}"></label>
+      <label>File version<input data-i="${i}" data-f="ver" value="${esc(x.ver)}"></label>
+      <label>Status${sel(i,'status',VL.status,x.status)}</label>
+      <label>Status date<input type="date" data-i="${i}" data-f="date" value="${esc(x.date)}"></label>
+      <div class="full"><span class="mute" style="font-size:14px">Suitable for (PosModelPurpose)</span><div class="chk">${VL.purpose.map(p=>`<label><input type="checkbox" data-i="${i}" data-f="purpose" data-v="${p}" ${x.purposes.includes(p)?'checked':''}>${p}</label>`).join('')}</div></div>
+      <div class="full row"><label class="btn" style="color:var(--ink);font-size:14px;min-height:36px;display:inline-flex">Preview image…<input type="file" accept="image/png,image/jpeg,image/gif,image/bmp,image/webp" data-prev="${i}" hidden></label><span class="${pv?'mute':'warn'}" style="font-size:13px">${pv?'Preview: '+esc(pv):'IDTA 02026 requires a preview image. Add one, or load the IODD as ZIP to use the device picture.'}</span></div>
+      </div>`;
+    }
+    if(x.target==='sim') return `<div class="doc">${head}
+      <label class="full">Title<input data-i="${i}" data-f="title" value="${esc(x.title)}"></label>
+      <label class="full">Summary<input data-i="${i}" data-f="summary" value="${esc(x.summary)}" placeholder="optional"></label>
+      <label class="full">Model file type<input data-i="${i}" data-f="simType" value="${esc(x.simType)}" placeholder="e.g. FMI 2.0.2, Model Exchange"></label>
+      <label>Purpose (PosSimPurpose)${sel(i,'simPurpose',VL.simPurpose,x.simPurpose)}</label>
+      <label>Scope of model${sel(i,'scope',VL.scope,x.scope)}</label>
+      <label>Type of model${sel(i,'typeOfModel',VL.typeOfModel,x.typeOfModel)}</label>
+      <label>Model version<input data-i="${i}" data-f="ver" value="${esc(x.ver)}"></label>
+      <label>Parameterization${sel(i,'param',VL.param,x.param)}</label>
+      <label>Initial states${sel(i,'init',VL.init,x.init)}</label>
+      </div>`;
+    return `<div class="doc">${head}
     <label class="full">Title<input data-i="${i}" data-f="title" value="${esc(x.title)}"></label>
     <label class="full">Document class (VDI 2770)<select data-i="${i}" data-f="cls">${Object.entries(VDI).map(([k,n])=>`<option value="${k}" ${k===x.cls?'selected':''}>${k} ${esc(n[0])}</option>`).join('')}</select></label>
     <label>Language<select data-i="${i}" data-f="lang">${DOCLANGS.map(l=>`<option ${l===x.lang?'selected':''}>${l}</option>`).join('')}</select></label>
     <label>Version<input data-i="${i}" data-f="ver" value="${esc(x.ver)}"></label>
     <label>Document number (optional)<input data-i="${i}" data-f="id" value="${esc(x.id||'')}" placeholder="file name is used"></label>
     <label>Status date<input type="date" data-i="${i}" data-f="date" value="${esc(x.date)}"></label>
-  </div>`).join('');
+  </div>`;}).join('');
 }
-const docEdit=e=>{const t=e.target;if(t.dataset.i==null)return;const x=DOCS[+t.dataset.i];if(x)x[t.dataset.f]=t.value};
+const docEdit=e=>{
+  const t=e.target;if(t.dataset.i==null)return;const x=DOCS[+t.dataset.i];if(!x)return;
+  if(t.dataset.f==='purpose'){if(e.type!=='change')return;const v=t.dataset.v;x.purposes=t.checked?[...new Set([...x.purposes,v])]:x.purposes.filter(p=>p!==v);return}
+  x[t.dataset.f]=t.value;
+  if(t.dataset.f==='target'&&e.type==='change'){renderDocs()}
+};
 $('#docList').addEventListener('input',docEdit);
 $('#docList').addEventListener('change',docEdit);
+$('#docList').addEventListener('change',async e=>{const t=e.target;if(t.dataset.prev==null||!t.files?.[0])return;const fl=t.files[0],x=DOCS[+t.dataset.prev];if(!x)return;x.preview={name:fl.name,data:new Uint8Array(await fl.arrayBuffer())};renderDocs();renderTree()});
 $('#docList').addEventListener('click',e=>{const b=e.target.closest('button[data-rm]');if(b){DOCS.splice(+b.dataset.rm,1);renderDocs();renderTree()}});
 $('#docFile').addEventListener('change',e=>{addDocs(e.target.files);e.target.value=''});
 renderDocs();
